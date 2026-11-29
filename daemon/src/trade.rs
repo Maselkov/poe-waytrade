@@ -62,6 +62,8 @@ pub enum Section {
     Fractured,
     /// A crafted mod, searched as crafted: the layer colors it.
     Crafted,
+    /// A veiled mod, searched by its veiled affix: the layer colors it.
+    Veiled,
     /// Base item properties: item level, fractured/synthesised.
     Base,
     /// An influence flag, by its trade key ("shaper"): the layer colors it.
@@ -87,6 +89,7 @@ impl Section {
             Section::Enchant => "enchant",
             Section::Fractured => "fractured",
             Section::Crafted => "crafted",
+            Section::Veiled => "veiled",
             Section::Base => "base",
             Section::Influence(influence) => influence,
             Section::Armour => "armour",
@@ -1853,6 +1856,12 @@ fn unique_filters(item: &Item, data: &TradeData) -> Vec<Filter> {
         if picked.contains(&i) {
             continue;
         }
+        // A veiled affix has no roll: searched by whether it's there. On a unique
+        // it's what sets copies apart (a master's unveil), so it starts ticked.
+        if m.kind == ModKind::Veiled {
+            filters.extend(mod_filter(m, data, local, true, Section::Mod));
+            continue;
+        }
         let (template, values) = templatize(&m.text);
         let Some(found) = find_stat(data, m.kind, &template, &values, local) else { continue };
         let Some((value, Some((lo, hi)))) = found.roll(&values, &m.ranges) else { continue };
@@ -2012,6 +2021,7 @@ fn kind_section(kind: ModKind, section: Section) -> Section {
         (ModKind::Implicit, Section::Mod) => Section::Implicit,
         (ModKind::Enchant, Section::Mod) => Section::Enchant,
         (ModKind::Crafted, Section::Mod) => Section::Crafted,
+        (ModKind::Veiled, Section::Mod) => Section::Veiled,
         // PoE2's rune mods: like enchants, they come from outside the item's
         // own mods.
         (ModKind::Rune, Section::Mod) => Section::Enchant,
@@ -4020,6 +4030,60 @@ mod tests {
         // Without a name there's nothing to search by.
         let unnamed = crate::item::parse(&text.replace("Watcher's Eye\n", "")).unwrap();
         assert!(!searchable(&unnamed));
+    }
+
+    #[test]
+    fn veiled_mods() {
+        let data = real_data();
+        let opts = SearchOptions {
+            six_link: false,
+            unidentified: false,
+            orbs_only: false,
+            base_only: false,
+            corrupted: Corrupted::No,
+            preset: Preset::Normal,
+            status: Status::Instant,
+        };
+        // Advanced copy names the veiled affix: ticked on a unique, searched as
+        // the veiled stat of that name.
+        let text = "Item Class: Utility Flasks\nRarity: Unique\nCinderswallow Urn\nSilver Flask\n--------\n\
+                    Lasts 6 Seconds\n--------\nRequirements:\nLevel: 27\n--------\nItem Level: 85\n--------\n\
+                    { Unique Modifier }\n+11(10-20) to Maximum Charges\n\
+                    { Prefix Modifier \"Catarina's Veiled\" }\nVeiled Prefix\n--------\n\
+                    A controlled burn is sometimes necessary for new life.\n";
+        let item = crate::item::parse(text).unwrap();
+        let veiled = item.mods.iter().find(|m| m.kind == ModKind::Veiled).unwrap();
+        assert_eq!(veiled.text, "Catarina's Veiled");
+        let filters = build_filters(&item, &data, Preset::Normal);
+        let f = filters.iter().find(|f| f.label == "Catarina's Veiled").unwrap();
+        assert_eq!(
+            (&f.target, f.min, f.default_on, f.section),
+            (&Target::Stat("veiled.mod_63772".into()), None, true, Section::Veiled)
+        );
+        let chosen: Vec<Option<Bounds>> =
+            filters.iter().map(|f| (f.label == "Catarina's Veiled").then_some((None, None))).collect();
+        let q = query(&item, &filters, &chosen, opts);
+        assert_eq!(stat_ids(&q), vec![json!({ "id": "veiled.mod_63772" })]);
+
+        // A rare's veiled suffix, likewise.
+        let rare = "Item Class: Rings\nRarity: Rare\nDoom Loop\nSapphire Ring\n--------\nItem Level: 84\n--------\n\
+                    { Implicit Modifier — Elemental, Cold, Resistance }\n+20(20-30)% to Cold Resistance\n--------\n\
+                    { Suffix Modifier \"of Aisling's Veil\" }\nVeiled Suffix\n";
+        let item = crate::item::parse(rare).unwrap();
+        let filters = build_filters(&item, &data, Preset::Normal);
+        let f = filters.iter().find(|f| f.label == "of Aisling's Veil").unwrap();
+        assert_eq!(
+            (&f.target, f.default_on, f.section),
+            (&Target::Stat("veiled.mod_48007".into()), false, Section::Veiled)
+        );
+
+        // Plain copy doesn't say whose veil it is: nothing to search by.
+        let plain = "Item Class: Rings\nRarity: Rare\nDoom Loop\nSapphire Ring\n--------\nItem Level: 84\n--------\n\
+                     +20% to Cold Resistance (implicit)\n--------\nVeiled Suffix\n";
+        let item = crate::item::parse(plain).unwrap();
+        assert_eq!(item.mods[1].kind, ModKind::Veiled);
+        let filters = build_filters(&item, &data, Preset::Normal);
+        assert!(filters.iter().all(|f| f.section != Section::Veiled && !f.label.contains("Veil")));
     }
 
     #[test]

@@ -512,6 +512,11 @@ body.preview-right .preview { right: auto; left: 100%; margin-right: 0; margin-l
 .filter.sec-crafted .range-fill { background-color: #7a7ad6; }
 .filter.sec-crafted .range-handle { decorator: image(disc:#e2e2ff:#7a7ad6); }
 
+/* Veiled mods in the listings' veiled lilac. */
+.filter.sec-veiled .mod, .filter.sec-veiled .mod-full { color: #b8a3e0; }
+.filter.sec-veiled.on { border-left-color: #8a6fc0; background-color: #1a1524; }
+.filter.sec-veiled.off .mod, .filter.sec-veiled.off .mod-full { color: #8a7aa8; }
+
 /* Eldritch implicits in their altar's colours: the Searing Exarch's ember
    orange-red, the Eater of Worlds' deep blue. */
 .filter.sec-exarch .mod, .filter.sec-exarch .mod-full { color: #f2905e; }

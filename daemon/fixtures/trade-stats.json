@@ -721,7 +721,18 @@
   {
    "id": "veiled",
    "label": "Veiled",
-   "entries": []
+   "entries": [
+    {
+     "id": "veiled.mod_63772",
+     "text": "Catarina's Veiled",
+     "type": "veiled"
+    },
+    {
+     "id": "veiled.mod_48007",
+     "text": "of Aisling's Veil",
+     "type": "veiled"
+    }
+   ]
   },
   {
    "id": "delve",

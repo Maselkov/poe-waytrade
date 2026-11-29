@@ -206,7 +206,7 @@ struct UiFilter {
     bool has_max = false;  // a maximum is set: its handle shows; else the fill runs open to the end
     Rml::String tier;     // "T1"; empty: none
     Rml::String increased;  // "+20%": what a catalyst raised the mod by; empty: none
-    Rml::String section;  // weapon | base | armour | total | enchant | implicit | exarch | eater | corruption | mod | fractured | crafted | map | shaper, elder, ... (influence)
+    Rml::String section;  // weapon | base | armour | total | enchant | implicit | exarch | eater | corruption | mod | fractured | crafted | veiled | map | shaper, elder, ... (influence)
 };
 struct UiGroup {
     Rml::String label;
@@ -1357,7 +1357,8 @@ void OverlayUi::Impl::sync(PriceCheck& pc) {
                          : sec == "implicit" || sec == "exarch" || sec == "eater"
                                  || sec == "corruption"                           ? 2
                          : sec == "total"                                         ? 3
-                         : sec == "mod" || sec == "fractured" || sec == "crafted" ? 4 : 0;
+                         : sec == "mod" || sec == "fractured" || sec == "crafted"
+                                 || sec == "veiled"                               ? 4 : 0;
             m.filter_groups[group].filters.push_back(u);
         }
         // Each eldritch implicit's tier row next to its mods: plain, Exarch,

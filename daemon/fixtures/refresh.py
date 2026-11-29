@@ -91,6 +91,9 @@ STAT_TEXTS = {
     # Stats with fixed numbers in their text.
     "#% chance to gain Onslaught for 4 seconds on Kill",
     "Gain Unholy Might for 4 seconds on Critical Strike",
+    # Veiled affixes, searched by their name.
+    "Catarina's Veiled",
+    "of Aisling's Veil",
 }
 
 # Fields the daemon doesn't read and that only make the files big.

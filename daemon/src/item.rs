@@ -105,6 +105,11 @@ pub enum ModKind {
     Rune,
     /// PoE2: desecrated ("{ Desecrated Prefix Modifier … }", "(desecrated)").
     Desecrated,
+    /// A veiled affix ("Veiled Prefix"). Advanced copy names it in its
+    /// header (`{ Prefix Modifier "Catarina's Veiled" }`), and the trade site
+    /// has a veiled stat by that name, so its text is the name. Plain copy's
+    /// "Veiled Prefix" names no stat.
+    Veiled,
 }
 
 impl ModKind {
@@ -118,6 +123,7 @@ impl ModKind {
             ModKind::Enchant => "enchant",
             ModKind::Rune => "rune",
             ModKind::Desecrated => "desecrated",
+            ModKind::Veiled => "veiled",
         }
     }
 }
@@ -470,6 +476,7 @@ pub fn parse(text: &str) -> Option<Item> {
             let mut corruption = false;
             let mut tags = Vec::new();
             let mut increased = None;
+            let mut affix = None;
             for line in section {
                 // A property, wherever the game puts it. PoE2's granted
                 // skills come in a section of their own among the mods.
@@ -495,8 +502,9 @@ pub fn parse(text: &str) -> Option<Item> {
                         Some((Eldritch::Eater, t)) => item.tangled = Some(t),
                         None => {}
                     }
-                    if let Some(affix) = header_affix(line) {
-                        affixes.push(affix);
+                    affix = header_affix(line);
+                    if let Some(affix) = &affix {
+                        affixes.push(affix.clone());
                     }
                     continue;
                 }
@@ -509,6 +517,12 @@ pub fn parse(text: &str) -> Option<Item> {
                 let line = line.trim_end_matches(" — Unscalable Value");
                 let (text, mut ranges) = split_roll_ranges(line);
                 let mut m = mod_line(&text);
+                if m.kind == ModKind::Explicit && (m.text == "Veiled Prefix" || m.text == "Veiled Suffix") {
+                    m.kind = ModKind::Veiled;
+                    if let Some((_, name)) = affix.as_ref().filter(|_| headed) {
+                        m.text = name.clone();
+                    }
+                }
                 // Under a header every number that rolls shows its range, so
                 // one without is fixed ("target 1 additional nearby Enemy").
                 if headed {
