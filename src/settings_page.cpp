@@ -15,10 +15,10 @@ namespace {
 const char* const kHotkeyKeys[SettingsPage::kActions] = {
     "hotkey.quick",
     "hotkey.locked",
-    "hotkey.map_alias",
     "hotkey.settings",
     "hotkey.displays",
     "hotkey.wiki",
+    "hotkey.map_roll",
 };
 
 int index(SettingsPage::Action a) { return (int)a; }
@@ -34,24 +34,6 @@ SettingsPage::MapEffect parse_effect(const std::string& value, SettingsPage::Map
     return e;
 }
 
-// Digits only, so the keyboard layout doesn't matter: the top row and the
-// keypad.
-char digit(uint32_t code) {
-    switch (code) {
-    case KEY_1: case KEY_KP1: return '1';
-    case KEY_2: case KEY_KP2: return '2';
-    case KEY_3: case KEY_KP3: return '3';
-    case KEY_4: case KEY_KP4: return '4';
-    case KEY_5: case KEY_KP5: return '5';
-    case KEY_6: case KEY_KP6: return '6';
-    case KEY_7: case KEY_KP7: return '7';
-    case KEY_8: case KEY_KP8: return '8';
-    case KEY_9: case KEY_KP9: return '9';
-    case KEY_0: case KEY_KP0: return '0';
-    default: return 0;
-    }
-}
-
 std::string scale_text(double scale) {
     char buf[16];
     snprintf(buf, sizeof buf, "%.2f", scale);
@@ -64,27 +46,29 @@ std::string scale_text(double scale) {
 std::array<KeyCombo, SettingsPage::kActions> SettingsPage::Values::defaults() {
     // PoE2 can move with WASD, and the game sees every key we see: Ctrl+D
     // would walk the character away from the stash. The key under Esc
-    // isn't bound there. No map check alias or item displays in PoE2. The
-    // wiki is Ctrl+Shift+` there: W walks with WASD, and Ctrl+W is a skill.
+    // isn't bound there. No item displays or map roller in PoE2. The wiki
+    // is Ctrl+Shift+` there: W walks with WASD, and Ctrl+W is a skill.
     if (is_poe2())
-        return {KeyCombo{kModCtrl, KEY_GRAVE}, KeyCombo{kModCtrl | kModAlt, KEY_GRAVE}, KeyCombo{},
-                KeyCombo{kModCtrl | kModAlt, KEY_S}, KeyCombo{}, KeyCombo{kModCtrl | kModShift, KEY_GRAVE}};
-    return {KeyCombo{kModCtrl, KEY_D},           KeyCombo{kModCtrl | kModAlt, KEY_D}, KeyCombo{kModAlt, KEY_D},
-            KeyCombo{kModCtrl | kModAlt, KEY_S}, KeyCombo{kModCtrl | kModAlt, KEY_F}, KeyCombo{kModCtrl, KEY_W}};
+        return {KeyCombo{kModCtrl, KEY_GRAVE}, KeyCombo{kModCtrl | kModAlt, KEY_GRAVE},
+                KeyCombo{kModCtrl | kModAlt, KEY_S}, KeyCombo{},
+                KeyCombo{kModCtrl | kModShift, KEY_GRAVE}, KeyCombo{}};
+    // The map roller is Alt+D, once the old map check key.
+    return {KeyCombo{kModCtrl, KEY_D},           KeyCombo{kModCtrl | kModAlt, KEY_D}, KeyCombo{kModCtrl | kModAlt, KEY_S},
+            KeyCombo{kModCtrl | kModAlt, KEY_F}, KeyCombo{kModCtrl, KEY_W},           KeyCombo{kModAlt, KEY_D}};
 }
 
 bool SettingsPage::shown(Action action) {
-    return !is_poe2() || (action != Action::MapAlias && action != Action::Displays);
+    return !is_poe2() || (action != Action::Displays && action != Action::MapRoll);
 }
 
 const char* SettingsPage::action_label(Action action) {
     switch (action) {
     case Action::Quick: return "Quick look";
     case Action::Locked: return "Locked panel";
-    case Action::MapAlias: return "Locked panel, again";
     case Action::Settings: return "Open settings";
     case Action::Displays: return "Price displays";
     case Action::Wiki: return "Open on wiki";
+    case Action::MapRoll: return "Map roller";
     }
     return "";
 }
@@ -197,8 +181,8 @@ void SettingsPage::apply_reply(const PriceReply& reply) {
 }
 
 std::vector<HotkeyBinding> SettingsPage::bindings() const {
-    const Hotkey hotkeys[kActions] = {Hotkey::PriceCheck, Hotkey::PriceCheckLocked, Hotkey::MapCheck,
-                                      Hotkey::Settings, Hotkey::Displays,         Hotkey::Wiki};
+    const Hotkey hotkeys[kActions] = {Hotkey::PriceCheck, Hotkey::PriceCheckLocked, Hotkey::Settings,
+                                      Hotkey::Displays,   Hotkey::Wiki,             Hotkey::MapRoll};
     std::vector<HotkeyBinding> out;
     for (int i = 0; i < kActions; i++)
         if (shown((Action)i) && !values_.hotkeys[i].empty()) out.push_back({values_.hotkeys[i], hotkeys[i]});
@@ -502,7 +486,7 @@ void SettingsPage::handle_effect_keys() {
     std::vector<KeyboardGrab::Key> keys = grab_.take_keys();
     if (!editing_ || keys.empty()) return;
     for (const KeyboardGrab::Key& k : keys) {
-        if (char c = digit(k.code)) {
+        if (char c = key_digit(k.code)) {
             if (edit_fresh_ || edit_text_ == "0") edit_text_.clear();
             edit_fresh_ = false;
             if (edit_text_.size() < 3) edit_text_ += c;

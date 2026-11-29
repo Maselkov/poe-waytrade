@@ -152,6 +152,12 @@ PriceReply parse_reply(const std::string& body) {
         else if (f[0] == "area") reply.area = f[1];
         else if (f[0] == "entered") reply.entered = atoll(f[1].c_str());
         else if (f[0] == "watch") reply.watch = f[1];
+        else if (f[0] == "roll") reply.roll = f[1];
+        else if (f[0] == "effect") reply.effect = atoi(f[1].c_str());
+        else if (f[0] == "regex") reply.regex = f[1];
+        else if (f[0] == "length" && f.size() >= 3) reply.length = atoi(f[1].c_str()), reply.limit = atoi(f[2].c_str());
+        else if (f[0] == "deadly") reply.deadly = atoi(f[1].c_str());
+        else if (f[0] == "broad") reply.broad.push_back(f[1]);
     }
     if (reply.title == "Divine Orb")
         for (PriceLine& p : reply.prices) p.divine_orb = true;

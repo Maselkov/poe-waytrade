@@ -697,6 +697,66 @@ body.preview-right .preview { right: auto; left: 100%; margin-right: 0; margin-l
 .thread-dot:hover { border-color: $accent; }
 .thread-dot.on { background-color: $accent; border-color: $accent; }
 
+/* Map roller (map_roller.rml): the settings page's look, narrower. Dragged
+   by its header. */
+#roller { left: 34%; top: 14%; width: 380dp; }
+#roller-head {
+    position: relative;
+    padding: 12dp 20dp 10dp;
+    text-align: center;
+    border-bottom: 1dp $divider;
+    cursor: move;
+}
+.roller-profiles { display: flex; align-items: center; justify-content: flex-end; margin-bottom: 4dp; font-size: 11dp; color: $text-muted; }
+/* A property's tick: lit when the search wants it. */
+.tick {
+    flex-shrink: 0;
+    width: 14dp;
+    height: 14dp;
+    margin-right: 10dp;
+    border: 1dp $off;
+    border-radius: 4dp;
+    background-color: $chip;
+    cursor: pointer;
+}
+.tick:hover { border-color: $accent; }
+.tick.on { background-color: $accent; border-color: $accent; }
+.want { cursor: pointer; }
+.want .setting-name { color: $text-muted; }
+.want.on .setting-name { color: $text-strong; }
+.effect-field.roller-min { margin: 0 6dp; }
+.regex {
+    padding: 8dp 10dp;
+    border-radius: 8dp;
+    background-color: $chip;
+    border: 1dp $off;
+    color: $text-strong;
+    font-size: 11dp;
+    word-break: break-all;
+}
+.regex.pending { color: $text-muted; }
+.regex.over { border-color: #6a2a26; }
+.regex-meta { display: flex; justify-content: space-between; margin: 4dp 0 2dp; font-size: 11dp; color: $text-muted; }
+.regex-deadly { flex: 1 1 0; min-width: 0; }
+.regex-length { flex-shrink: 0; margin-left: 8dp; }
+.regex-length.over { color: $error; }
+.roller-actions { display: flex; justify-content: flex-end; margin-top: 12dp; }
+#roller .button {
+    width: 96dp;
+    margin-left: 8dp;
+    padding: 6dp 0;
+    text-align: center;
+    border-radius: 8dp;
+    border: 1dp $off;
+    background-color: transparent;
+    color: $text;
+    font-weight: normal;
+    cursor: pointer;
+}
+#roller .button:hover { background-color: $chip; color: $text-strong; }
+#roller .button.primary { background-color: $accent; border-color: $accent; color: $text-strong; }
+#roller .button.primary:hover { background-color: #6a5ec4; }
+
 .about-row { display: flex; padding: 5dp 0; border-bottom: 1dp #1a1d23; }
 .about-label { width: 110dp; flex-shrink: 0; color: $text-muted; }
 .about-value { flex: 1 1 0; min-width: 0; color: $text-strong; word-break: break-all; }

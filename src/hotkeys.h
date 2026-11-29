@@ -31,3 +31,7 @@ std::string format_combo(const KeyCombo& c);
 std::string combo_label(const KeyCombo& c);
 // "Ctrl + Alt" for a modifier set; "" for none.
 std::string mods_label(uint32_t mods);
+
+// A digit key's digit, or 0: the top row and the keypad, so typing a number
+// into a panel works whatever the keyboard layout.
+char key_digit(uint32_t code);

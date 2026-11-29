@@ -1,0 +1,459 @@
+#% Monster Chaos Resistance
+#% Monster Cold Resistance
+#% Monster Elemental Resistances
+#% Monster Fire Resistance
+#% Monster Lightning Resistance
+#% Monster Physical Damage Reduction
+#% chance for Rare Monsters to Fracture on death
+#% increased Atlas Drops in this Area
+#% increased Magic Monsters
+#% increased Monster Attack Speed
+#% increased Monster Cast Speed
+#% increased Monster Damage
+#% increased Monster Movement Speed
+#% increased Pack size
+#% increased Rarity of Items found in this Area
+#% increased number of Rare Monsters
+#% less effect of Curses on Monsters
+#% more Currency found in Area
+#% more Maps found in Area
+#% more Monster Life
+#% more Threads found in Area
+#% of Damage Players' Totems take from Hits is taken from their Summoner's Life instead
+#% reduced Effect of Curses on Monsters
+#% to Monster Critical Strike Multiplier
+Abomination Map
+Academy Map
+Acid Caverns Map
+All Damage from Monsters' Hits can Poison
+All Magic and Normal Monsters in Area are in a Union of Souls
+All Monster Damage can Ignite, Freeze and Shock
+All Monster Damage from Hits always Ignites
+Alleyways Map
+Ancient City Map
+Arachnid Nest Map
+Arachnid Tomb Map
+Arcade Map
+Area contains # additional Clusters of Highly Volatile Barrels
+Area contains Drowning Orbs
+Area contains Labyrinth Hazards
+Area contains Petrification Statues
+Area contains Runes of the Searing Exarch
+Area contains Unstable Tentacle Fiends
+Area contains a Mirage
+Area contains a Mirror of Delirium
+Area contains a buried Apex Sentinel
+Area contains a buried Pandemonium Sentinel
+Area contains a buried Stalker Sentinel
+Area contains an Evocator of Beidat
+Area contains an Evocator of Ghorr
+Area contains an Evocator of K'Tash
+Area contains many Totems
+Area contains patches of moving Marked Ground, inflicting random Marks
+Area contains the Viridian Wildwood
+Area contains two Unique Bosses
+Area has increased monster variety
+Area has patches of Awakeners' Desolation
+Area has patches of Burning Ground
+Area has patches of Chilled Ground
+Area has patches of Consecrated Ground
+Area has patches of Shocked Ground
+Area has patches of Shocked Ground which increase Damage taken by #%
+Area has patches of desecrated ground
+Area is influenced by The Eater of Worlds
+Area is influenced by The Elder
+Area is influenced by The Searing Exarch
+Area is influenced by The Shaper
+Area is influenced by the Originator's Memories
+Area is inhabited by # additional Rogue Exiles
+Area is inhabited by Abominations
+Area is inhabited by Animals
+Area is inhabited by Cultists of Kitava
+Area is inhabited by Demons
+Area is inhabited by Ghosts
+Area is inhabited by Goatmen
+Area is inhabited by Humanoids
+Area is inhabited by Lunaris fanatics
+Area is inhabited by Sea Witches and their Spawn
+Area is inhabited by Skeletons
+Area is inhabited by Solaris fanatics
+Area is inhabited by Undead
+Area is inhabited by ranged monsters
+Area is inhabited by the Vaal
+Arena Map
+Arid Lake Map
+Armoury Map
+Arsenal Map
+Ashen Wood Map
+Atlas Drops: #% (augmented)
+Atoll Map
+Auras from Player Skills which affect Allies also affect Enemies
+Barrows Map
+Basilica Map
+Bazaar Map
+Beach Map
+Belfry Map
+Bog Map
+Bone Crypt Map
+Bramble Valley Map
+Buffs on Players expire #% faster
+Burial Chambers Map
+Cage Map
+Caldera Map
+Canyon Map
+Carcass Map
+Castle Ruins Map
+Cells Map
+Cemetery Map
+Chambers of Impurity Map
+Channel Map
+Chateau Map
+Citadel Map
+City Square Map
+Cold River Map
+Colonnade Map
+Colosseum Map
+Conservatory Map
+Coral Ruins Map
+Core Map
+Corrupted
+Courthouse Map
+Courtyard Map
+Courtyard of Wasting Map
+Coves Map
+Crater Map
+Crimson Temple Map
+Crimson Township Map
+Crystal Ore Map
+Cursed Crypt Map
+DNT Sirus' Meteors rain down in Area
+Dark Forest Map
+Debuffs on Monsters expire #% faster
+Defiled Cathedral Map
+Delirium Reward Type: #
+Desert Map
+Desert Spring Map
+Dig Map
+Dry Sea Map
+Dunes Map
+Dungeon Map
+Engraved Ultimatum
+Estuary Map
+Excavation Map
+Factory Map
+Fields Map
+Flooded Mine Map
+Forbidden Woods Map
+Forge of the Phoenix Map
+Forking River Map
+Fortress Map
+Found Items have #% chance to drop Corrupted in Area
+Foundry Map
+Frozen Cabins Map
+Fungal Hollow Map
+Gardens Map
+Geode Map
+Ghetto Map
+Glacier Map
+Grave Trough Map
+Graveyard Map
+Grotto Map
+Harbinger Map
+Haunted Mansion Map
+Iceberg Map
+Impales are removed to Reflect their Physical Damage multiplied
+Infested Valley Map
+Item Class: Maps
+Item Level: #
+Item Quantity: #% (augmented)
+Item Rarity: #% (augmented)
+Ivory Temple Map
+Jungle Valley Map
+Laboratory Map
+Lair Map
+Lair of the Hydra Map
+Lava Chamber Map
+Lava Lake Map
+Leyline Map
+Lighthouse Map
+Lookout Map
+Malformation Map
+Map (Tier #)
+Map Boss is accompanied by a Synthesis Boss
+Map Tier: #
+Map is occupied by Al-Hezmin, the Hunter
+Map is occupied by Baran, the Crusader
+Map is occupied by Drox, the Warlord
+Map is occupied by The Constrictor
+Map is occupied by The Enslaver
+Map is occupied by The Eradicator
+Map is occupied by The Purifier
+Map is occupied by Veritania, the Redeemer
+Marshes Map
+Mausoleum Map
+Maven releases all Bosses at once
+Maze Map
+Maze of the Minotaur Map
+Mesa Map
+Mineral Pools Map
+Mirrored
+Monster Damage Penetrates #% Elemental Resistances
+Monster Level: #
+Monster Pack Size: #% (augmented)
+Monsters Blind on Hit
+Monsters Fracture
+Monsters Hinder on Hit with Spells
+Monsters Ignite, Freeze and Shock on Hit
+Monsters Inflict Withered for # seconds on Hit
+Monsters Maim on Hit with Attacks
+Monsters Overwhelm #% Physical Damage Reduction
+Monsters Poison on Hit
+Monsters are Hexproof
+Monsters cannot be Leeched from
+Monsters cannot be Stunned
+Monsters cannot be Taunted
+Monsters deal #% extra Physical Damage as Cold
+Monsters deal #% extra Physical Damage as Fire
+Monsters deal #% extra Physical Damage as Lightning
+Monsters fire # additional Projectiles
+Monsters gain # Endurance Charge every # seconds
+Monsters gain # Endurance Charges every # seconds
+Monsters gain # Frenzy Charge every # seconds
+Monsters gain # Frenzy Charges every # seconds
+Monsters gain # Power Charge every # seconds
+Monsters gain # Power Charges every # seconds
+Monsters gain #% of Maximum Life as Extra Maximum Energy Shield
+Monsters gain #% of their Physical Damage as Extra Chaos Damage
+Monsters gain #% of their Physical Damage as Extra Damage of a random Element
+Monsters gain a Frenzy Charge on Hit
+Monsters gain a Power Charge on Hit
+Monsters gain an Endurance Charge on Hit
+Monsters gain an Endurance Charge when hit
+Monsters have # to Maximum Endurance Charges
+Monsters have # to Maximum Frenzy Charges
+Monsters have # to Maximum Power Charges
+Monsters have #% Chance to Block Attack Damage
+Monsters have #% chance to Avoid Elemental Ailments
+Monsters have #% chance to Suppress Spell Damage
+Monsters have #% increased Accuracy Rating
+Monsters have #% increased Area of Effect
+Monsters have #% increased Critical Strike Chance
+Monsters have #% increased Poison Duration
+Monsters have a #% chance to Ignite, Freeze and Shock on Hit
+Monsters have a #% chance to avoid Poison, Impale, and Bleeding
+Monsters inflict # Grasping Vines on Hit
+Monsters steal Power, Frenzy and Endurance charges on Hit
+Monsters take #% reduced Extra Damage from Critical Strikes
+Monsters' Action Speed cannot be modified to below Base Value
+Monsters' Attacks Impale on Hit
+Monsters' Attacks have #% chance to Impale on Hit
+Monsters' Movement Speed cannot be modified to below Base Value
+Monsters' Projectiles can Chain when colliding with Terrain
+Monsters' skills Chain # additional times
+Moon Temple Map
+More Currency: #% (augmented)
+More Divination Cards: #% (augmented)
+More Maps: #% (augmented)
+More Scarabs: #% (augmented)
+Mud Geyser Map
+Museum Map
+Necropolis Map
+Orchard Map
+Overgrown Ruin Map
+Overgrown Shrine Map
+Palace Map
+Park Map
+Pen Map
+Peninsula Map
+Phantasmagoria Map
+Pier Map
+Pit Map
+Pit of the Chimera Map
+Plateau Map
+Player Skills which Throw Mines throw # fewer Mine
+Player Skills which Throw Traps throw # fewer Trap
+Players and their Minions deal no damage for # out of every # seconds
+Players are Cursed with Elemental Weakness
+Players are Cursed with Enfeeble
+Players are Cursed with Punishment
+Players are Cursed with Temporal Chains
+Players are Cursed with Vulnerability
+Players are Marked for Death for # seconds
+Players are assaulted by Bloodstained Sawblades
+Players are targeted by a Meteor when they use a Flask
+Players cannot Block
+Players cannot Recharge Energy Shield
+Players cannot Regenerate Life, Mana or Energy Shield
+Players cannot Suppress Spell Damage
+Players cannot gain Endurance Charges
+Players cannot gain Frenzy Charges
+Players cannot gain Power Charges
+Players cannot inflict Exposure
+Players gain #% reduced Flask Charges
+Players have # to maximum number of Summoned Totems
+Players have #% less Accuracy Rating
+Players have #% less Area of Effect
+Players have #% less Armour
+Players have #% less Cooldown Recovery Rate
+Players have #% less Defences
+Players have #% less Recovery Rate of Life and Energy Shield
+Players have #% less effect of Flasks applied to them
+Players have #% reduced Action Speed for each time they've used a Skill Recently
+Players have #% reduced Chance to Block
+Players have #% reduced Maximum total Life, Mana and Energy Shield Recovery per second from Leech
+Players have #% reduced effect of Non-Curse Auras from Skills
+Players have #% to all maximum Resistances
+Players have #% to amount of Suppressed Spell Damage Prevented
+Players have Blood Magic
+Players have Point Blank
+Players have no Life or Mana Regeneration
+Players in Area are #% Delirious
+Players in Area take #% increased Damage per Ally within # metres
+Players' Minions have #% less Attack Speed
+Players' Minions have #% less Cast Speed
+Players' Minions have #% less Movement Speed
+Plaza Map
+Port Map
+Precinct Map
+Primordial Blocks Map
+Primordial Pool Map
+Promenade Map
+Quality: #% (augmented)
+Racecourse Map
+Ramparts Map
+Rare Monsters each have # additional Modifier
+Rare Monsters have Elemental Thorns reflecting # Elemental Damage
+Rare Monsters have Physical Thorns reflecting # Physical Damage
+Rare Monsters have Volatile Cores
+Rare and Unique Monsters remove #% of Life, Mana and Energy Shield from Players or their Minions on Hit
+Rare monsters in area Temporarily Revive on death
+Rare monsters in area are Shaper-Touched
+Rarity: Magic
+Rarity: Normal
+Rarity: Rare
+Rarity: Unique
+Reef Map
+Relic Chambers Map
+Residence Map
+Sanctuary Map
+Scriptorium Map
+Sepulchre Map
+Shaped Academy Map
+Shaped Acid Caverns Map
+Shaped Ancient City Map
+Shaped Arachnid Nest Map
+Shaped Arachnid Tomb Map
+Shaped Arcade Map
+Shaped Arena Map
+Shaped Arid Lake Map
+Shaped Armoury Map
+Shaped Arsenal Map
+Shaped Ashen Wood Map
+Shaped Atoll Map
+Shaped Barrows Map
+Shaped Beach Map
+Shaped Bog Map
+Shaped Bone Crypt Map
+Shaped Burial Chambers Map
+Shaped Canyon Map
+Shaped Castle Ruins Map
+Shaped Cells Map
+Shaped Cemetery Map
+Shaped Channel Map
+Shaped Colonnade Map
+Shaped Courtyard Map
+Shaped Coves Map
+Shaped Crystal Ore Map
+Shaped Cursed Crypt Map
+Shaped Desert Map
+Shaped Desert Spring Map
+Shaped Dunes Map
+Shaped Dungeon Map
+Shaped Factory Map
+Shaped Flooded Mine Map
+Shaped Gardens Map
+Shaped Geode Map
+Shaped Ghetto Map
+Shaped Graveyard Map
+Shaped Grotto Map
+Shaped Jungle Valley Map
+Shaped Malformation Map
+Shaped Marshes Map
+Shaped Mesa Map
+Shaped Mud Geyser Map
+Shaped Museum Map
+Shaped Orchard Map
+Shaped Overgrown Shrine Map
+Shaped Peninsula Map
+Shaped Phantasmagoria Map
+Shaped Pier Map
+Shaped Pit Map
+Shaped Port Map
+Shaped Primordial Pool Map
+Shaped Promenade Map
+Shaped Racecourse Map
+Shaped Ramparts Map
+Shaped Reef Map
+Shaped Shore Map
+Shaped Spider Forest Map
+Shaped Spider Lair Map
+Shaped Strand Map
+Shaped Temple Map
+Shaped Thicket Map
+Shaped Tower Map
+Shaped Toxic Sewer Map
+Shaped Tropical Island Map
+Shaped Underground River Map
+Shaped Vaal Pyramid Map
+Shaped Villa Map
+Shaped Waste Pool Map
+Shaped Wharf Map
+Shipyard Map
+Shore Map
+Shrine Map
+Siege Map
+Silo Map
+Slaying Enemies close together can attract monsters from Beyond this realm
+Spider Forest Map
+Spider Lair Map
+Split
+Stagnation Map
+Strand Map
+Sulphur Vents Map
+Summit Map
+Sunken City Map
+Synthesised Map
+Temple Map
+Terrace Map
+The Maven interferes with Players
+The Shaper's Realm
+Theatre of Lies Map
+Thicket Map
+This Area's Modifiers to Atlas Drops also apply to Item Rarity
+Tower Map
+Toxic Sewer Map
+Travel to a Map of this tier or lower by using this in a personal Map Device. Maps can only be used once.
+Travel to this Map by using it in a personal Map Device. Maps can only be used once.
+Tropical Island Map
+Underground River Map
+Underground Sea Map
+Unidentified
+Unique Boss deals #% increased Damage
+Unique Boss has #% increased Area of Effect
+Unique Boss has #% increased Attack and Cast Speed
+Unique Boss has #% increased Life
+Unique Bosses are Possessed
+Unique Monsters have a random Shrine Buff
+Vaal Pyramid Map
+Vaal Temple Map
+Vault Map
+Villa Map
+Volcano Map
+Waste Pool Map
+Wasteland Map
+Waterways Map
+Wharf Map
+When a fifth Impale is inflicted on a Player,
+Ziggurat Map
+after killing a Rare or Unique monster
+by their remaining Hits to that Player and their Allies within # metres

@@ -164,6 +164,13 @@ struct PriceReply {
     std::string value_source;  // ninja | trade
     std::vector<std::string> lines;  // what was read, for the log
     int facts = 0;                   // how much of the price was read (SCANITEM)
+    // MAPROLL (see daemon/src/maproll.rs)
+    std::string roll;    // the profile's settings: "a1:70,r0:50,p0:20"
+    int effect = 0;      // its atlas tree's explicit mod effect, % (6 mods)
+    std::string regex;   // the stash search; empty: nothing to search for
+    int length = 0, limit = 250;
+    int deadly = 0;                  // deadly mods excluded
+    std::vector<std::string> broad;  // deadly mods excluded by their whole text
     // AREA
     std::string area;
     long long entered = -1;  // a new number: a new area

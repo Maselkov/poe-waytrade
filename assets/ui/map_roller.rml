@@ -1,0 +1,56 @@
+<rml>
+<head>
+    <title>Map roller</title>
+    <link type="text/rcss" href="theme.rcss"/>
+</head>
+<body id="roller" data-model="ui">
+<div id="panel">
+    <handle id="roller-head" move_target="#document">
+        <div id="close" data-event-click="roller_close">×</div>
+        <div class="title currency">Map roller</div>
+        <div class="subtitle">A stash search for rolled maps</div>
+    </handle>
+
+    <div class="settings-body">
+        <div class="roller-profiles">
+            <span class="profiles-label">Profile</span>
+            <div data-attr-class="r_profile == 1 ? 'profile active' : 'profile'" data-event-click="roller_profile(1)">I</div>
+            <div data-attr-class="r_profile == 2 ? 'profile active' : 'profile'" data-event-click="roller_profile(2)">II</div>
+            <div data-attr-class="r_profile == 3 ? 'profile active' : 'profile'" data-event-click="roller_profile(3)">III</div>
+        </div>
+
+        <div class="group-label">At least</div>
+        <div data-for="w : r_wants" data-attr-class="w.index > 0 ? 'setting-row ruled' : 'setting-row'">
+            <div data-attr-class="w.on ? 'tick on' : 'tick'" data-event-click="roller_toggle(w.index)"></div>
+            <div data-attr-class="w.on ? 'setting-text want on' : 'setting-text want'" data-event-click="roller_toggle(w.index)">
+                <div class="setting-name">{{w.label}}</div>
+                <div class="setting-desc" data-if="w.hint != ''">{{w.hint}} with your atlas tree</div>
+            </div>
+            <div class="stepper">
+                <div class="step" data-event-click="roller_step(w.index, -5)">−</div>
+                <div data-attr-class="w.editing ? 'effect-field roller-min editing' : 'effect-field roller-min'" data-event-click="roller_edit(w.index)" data-event-mousescroll="roller_scroll(w.index)">{{w.value}}%</div>
+                <div class="step" data-event-click="roller_step(w.index, 5)">+</div>
+            </div>
+        </div>
+
+        <div class="group-label spaced">Search</div>
+        <div data-attr-class="r_over ? 'regex over' : (r_pending ? 'regex pending' : 'regex')">{{r_empty ? 'Nothing to search for' : r_regex}}</div>
+        <div class="regex-meta">
+            <div class="regex-deadly">{{r_deadly}}</div>
+            <div data-attr-class="r_over ? 'regex-length over' : 'regex-length'">{{r_length}}</div>
+        </div>
+        <div class="setting-desc warn" data-if="r_broad != ''">{{r_broad}}</div>
+        <div class="setting-desc warn" data-if="r_over">Too long for the game's search: unmark some deadly mods or untick a property</div>
+
+        <div class="roller-actions">
+            <div class="button" data-event-click="roller_copy">Copy</div>
+            <div class="button primary" data-event-click="roller_submit">Submit</div>
+        </div>
+    </div>
+
+    <div class="settings-foot">
+        <div data-attr-class="r_note_error ? 'note error' : 'note'">{{r_note != '' ? r_note : r_hint}}</div>
+    </div>
+</div>
+</body>
+</rml>
