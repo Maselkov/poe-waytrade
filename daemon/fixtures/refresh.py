@@ -91,6 +91,9 @@ STAT_TEXTS = {
     # Stats with fixed numbers in their text.
     "#% chance to gain Onslaught for 4 seconds on Kill",
     "Gain Unholy Might for 4 seconds on Critical Strike",
+    # Veiled affixes, searched by their name.
+    "Catarina's Veiled",
+    "of Aisling's Veil",
     # An imbued gem's built-in support (trade.rs's imbued gem test).
     "Supported by Level 1 Lifetap",
 }
