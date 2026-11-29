@@ -141,6 +141,11 @@
 //!   request:  "OPEN\n" + url: open a pathofexile.com trade URL in the
 //!             user's browser (the layer can't, from inside the game).
 //!
+//!   request:  "WIKI\n" + item text: open the item's page on the wiki
+//!             (poewiki.net, or poe2wiki.net) in the user's browser
+//!   response: status ok (or not_item, error)
+//!     title    <the page's title>
+//!
 //!   request:  "MAPCHECK\n" + item text: the map danger check
 //!   response: status   map | not_map | bad_request
 //!     title    <map name>
@@ -491,6 +496,8 @@ fn handle(state: &State, mut stream: UnixStream) -> io::Result<()> {
         history_reply(state, what.trim())
     } else if let Some(url) = request.strip_prefix("OPEN\n") {
         open_trade_url(url.trim())
+    } else if let Some(text) = request.strip_prefix("WIKI\n") {
+        open_wiki(text)
     } else if let Some(text) = request.strip_prefix("MAPCHECK\n") {
         map_check(state, text)
     } else if let Some(rest) = request.strip_prefix("MAPMARK\n") {
@@ -772,6 +779,19 @@ fn open_trade_url(url: &str) -> String {
     }
     match std::process::Command::new("xdg-open").arg(url).spawn() {
         Ok(_) => "status\tok\n".to_string(),
+        Err(e) => format!("status\terror\nmessage\txdg-open: {}\n", clean(&e.to_string())),
+    }
+}
+
+/// The item's page on the wiki, opened in the browser.
+fn open_wiki(text: &str) -> String {
+    let Some(item) = item::parse(text) else {
+        return "status\tnot_item\nmessage\tNot a PoE item\n".to_string();
+    };
+    let title = item::wiki_title(&item);
+    let url = format!("{}{}", game::current().wiki(), ninja::encode(&title.replace(' ', "_")));
+    match std::process::Command::new("xdg-open").arg(&url).spawn() {
+        Ok(_) => format!("status\tok\ntitle\t{}\n", clean(&title)),
         Err(e) => format!("status\terror\nmessage\txdg-open: {}\n", clean(&e.to_string())),
     }
 }

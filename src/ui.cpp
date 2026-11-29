@@ -1524,6 +1524,7 @@ void OverlayUi::Impl::sync_settings(PriceCheck& pc, Model& m) {
         "Same as the locked panel, for old habits",
         "This page",
         "Prices the item displays on screen (vault reliquaries) until you leave the area",
+        "The hovered item's page on the wiki, in your browser",
     };
     for (int i = 0; i < SettingsPage::kActions; i++) {
         if (!SettingsPage::shown((Action)i)) continue;

@@ -30,6 +30,7 @@ pub const KEYS: &[&str] = &[
     "stash_scroll",
     "cursor",
     "hotkey.displays",
+    "hotkey.wiki",
     "auto_watch",
     "auto_watch_areas",
     "client_log",
@@ -106,6 +107,8 @@ pub struct Hotkeys {
     /// Prices the item displays on screen until the area changes; "" turns
     /// it off.
     pub displays: String,
+    /// Opens the hovered item's page on the wiki; "" turns it off.
+    pub wiki: String,
 }
 
 impl Default for Settings {
@@ -145,6 +148,8 @@ impl Default for Hotkeys {
                 map_alias: String::new(),
                 settings: "ctrl+alt+31".to_string(),
                 displays: String::new(),
+                // Ctrl+Shift+`: W walks with WASD, and Ctrl+W is a skill.
+                wiki: "ctrl+shift+41".to_string(),
             };
         }
         Hotkeys {
@@ -153,6 +158,7 @@ impl Default for Hotkeys {
             map_alias: "alt+32".to_string(),
             settings: "ctrl+alt+31".to_string(),
             displays: "ctrl+alt+33".to_string(),
+            wiki: "ctrl+17".to_string(),
         }
     }
 }
@@ -250,6 +256,7 @@ impl Settings {
             "stash_scroll" => if self.stash_scroll { "on" } else { "off" }.to_string(),
             "cursor" => self.cursor.clone(),
             "hotkey.displays" => self.hotkeys.displays.clone(),
+            "hotkey.wiki" => self.hotkeys.wiki.clone(),
             "auto_watch" => if self.auto_watch { "on" } else { "off" }.to_string(),
             "auto_watch_areas" => self.auto_watch_areas.join(";"),
             "client_log" => self.client_log.clone(),
@@ -304,6 +311,9 @@ impl Settings {
             }
             "hotkey.displays" => {
                 self.hotkeys.displays = if value.is_empty() { String::new() } else { parse_combo(value)? };
+            }
+            "hotkey.wiki" => {
+                self.hotkeys.wiki = if value.is_empty() { String::new() } else { parse_combo(value)? };
             }
             "auto_watch" => match value {
                 "on" => self.auto_watch = true,
@@ -463,6 +473,8 @@ mod tests {
         assert_eq!(s.get("auto_watch_areas"), "Zealot's Vault;Arkhon's Vault");
         assert!(!s.auto_watch);
         assert_eq!(s.hotkeys.displays, "");
+        s.set("hotkey.wiki", "").unwrap();
+        assert_eq!(s.get("hotkey.wiki"), "", "the wiki key can be off");
         assert_eq!(s.min_percent, 80);
         assert_eq!(s.get("cursor"), "desktop");
         assert!(!s.stash_scroll);
@@ -511,6 +523,7 @@ mod tests {
         assert_eq!(s.min_percent, 85);
         assert_eq!(s.hotkeys.quick, "alt+33");
         assert_eq!(s.hotkeys.locked, Hotkeys::default().locked);
+        assert_eq!(s.hotkeys.wiki, "ctrl+17", "missing from older files: Ctrl+W");
         assert_eq!(s.league, "auto");
         assert!(s.stash_scroll, "missing from older files: on");
         assert_eq!(s.cursor, "game", "missing from older files: the game's");
