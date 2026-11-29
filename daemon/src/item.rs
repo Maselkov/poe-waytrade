@@ -673,6 +673,27 @@ pub fn parse(text: &str) -> Option<Item> {
     Some(item)
 }
 
+/// The item's page on the wiki: a unique's own (Foulborn ones share their
+/// original's), else its base's ("Superior", a blighted map's prefix and a
+/// waystone's tier left off, as the wiki has one page for them all).
+pub fn wiki_title(item: &Item) -> String {
+    if item.rarity == "Unique"
+        && let Some(name) = &item.name
+    {
+        return name.strip_prefix("Foulborn ").unwrap_or(name).to_string();
+    }
+    let mut base = item.base.as_str();
+    for prefix in ["Superior ", "Blighted ", "Blight-ravaged "] {
+        base = base.strip_prefix(prefix).unwrap_or(base);
+    }
+    if let Some((rest, tier)) = base.rsplit_once(" (Tier ")
+        && tier.ends_with(')')
+    {
+        base = rest;
+    }
+    base.to_string()
+}
+
 /// `{ Prefix Modifier "Fecund" (Tier: 2) — Life }` -> (true, "Fecund");
 /// suffixes give false. Unnamed (implicit, unique) headers give None.
 fn header_affix(header: &str) -> Option<(bool, String)> {
@@ -1026,6 +1047,25 @@ pub(crate) mod tests {
         { Fractured Prefix Modifier \"Fecund\" (Tier: 2) — Life }\n+143(130-144) to maximum Life\n\
         { Suffix Modifier \"of the Genius\" (Tier: 2) — Attribute }\n+52(51-55) to Intelligence\n--------\n\
         Fractured Item\n";
+
+    #[test]
+    fn wiki_titles() {
+        let title = |text: &str| wiki_title(&parse(text).unwrap());
+        assert_eq!(title(FRACTURED_CROWN), "Paladin Crown", "a magic item's base");
+        assert_eq!(
+            title("Item Class: Body Armours\nRarity: Unique\nFoulborn Soul Mantle\nFlamewood Robe\n"),
+            "Soul Mantle"
+        );
+        assert_eq!(
+            title("Item Class: Body Armours\nRarity: Unique\nFlamewood Robe\n--------\nUnidentified\n"),
+            "Flamewood Robe"
+        );
+        assert_eq!(title("Item Class: Belts\nRarity: Rare\nWoe Cord\nLeather Belt\n"), "Leather Belt");
+        assert_eq!(title("Item Class: Belts\nRarity: Normal\nSuperior Leather Belt\n"), "Leather Belt");
+        assert_eq!(title("Item Class: Maps\nRarity: Normal\nBlighted Strand Map\n"), "Strand Map");
+        assert_eq!(title("Item Class: Waystones\nRarity: Normal\nWaystone (Tier 14)\n"), "Waystone");
+        assert_eq!(title("Item Class: Stackable Currency\nRarity: Currency\nDivine Orb\n"), "Divine Orb");
+    }
 
     #[test]
     fn magic_base_and_markers() {

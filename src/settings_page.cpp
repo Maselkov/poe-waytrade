@@ -18,6 +18,7 @@ const char* const kHotkeyKeys[SettingsPage::kActions] = {
     "hotkey.map_alias",
     "hotkey.settings",
     "hotkey.displays",
+    "hotkey.wiki",
 };
 
 int index(SettingsPage::Action a) { return (int)a; }
@@ -63,12 +64,13 @@ std::string scale_text(double scale) {
 std::array<KeyCombo, SettingsPage::kActions> SettingsPage::Values::defaults() {
     // PoE2 can move with WASD, and the game sees every key we see: Ctrl+D
     // would walk the character away from the stash. The key under Esc
-    // isn't bound there. No map check alias or item displays in PoE2.
+    // isn't bound there. No map check alias or item displays in PoE2. The
+    // wiki is Ctrl+Shift+` there: W walks with WASD, and Ctrl+W is a skill.
     if (is_poe2())
         return {KeyCombo{kModCtrl, KEY_GRAVE}, KeyCombo{kModCtrl | kModAlt, KEY_GRAVE}, KeyCombo{},
-                KeyCombo{kModCtrl | kModAlt, KEY_S}, KeyCombo{}};
-    return {KeyCombo{kModCtrl, KEY_D}, KeyCombo{kModCtrl | kModAlt, KEY_D}, KeyCombo{kModAlt, KEY_D},
-            KeyCombo{kModCtrl | kModAlt, KEY_S}, KeyCombo{kModCtrl | kModAlt, KEY_F}};
+                KeyCombo{kModCtrl | kModAlt, KEY_S}, KeyCombo{}, KeyCombo{kModCtrl | kModShift, KEY_GRAVE}};
+    return {KeyCombo{kModCtrl, KEY_D},           KeyCombo{kModCtrl | kModAlt, KEY_D}, KeyCombo{kModAlt, KEY_D},
+            KeyCombo{kModCtrl | kModAlt, KEY_S}, KeyCombo{kModCtrl | kModAlt, KEY_F}, KeyCombo{kModCtrl, KEY_W}};
 }
 
 bool SettingsPage::shown(Action action) {
@@ -82,6 +84,7 @@ const char* SettingsPage::action_label(Action action) {
     case Action::MapAlias: return "Locked panel, again";
     case Action::Settings: return "Open settings";
     case Action::Displays: return "Price displays";
+    case Action::Wiki: return "Open on wiki";
     }
     return "";
 }
@@ -195,7 +198,7 @@ void SettingsPage::apply_reply(const PriceReply& reply) {
 
 std::vector<HotkeyBinding> SettingsPage::bindings() const {
     const Hotkey hotkeys[kActions] = {Hotkey::PriceCheck, Hotkey::PriceCheckLocked, Hotkey::MapCheck,
-                                      Hotkey::Settings, Hotkey::Displays};
+                                      Hotkey::Settings, Hotkey::Displays,         Hotkey::Wiki};
     std::vector<HotkeyBinding> out;
     for (int i = 0; i < kActions; i++)
         if (shown((Action)i) && !values_.hotkeys[i].empty()) out.push_back({values_.hotkeys[i], hotkeys[i]});

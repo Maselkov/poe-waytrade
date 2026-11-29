@@ -112,6 +112,9 @@ void PriceCheck::update(WaylandInput& input, Clock::time_point now, int frame_he
         case Hotkey::Displays:
             displays_toggles_++;
             break;
+        case Hotkey::Wiki:
+            request_copy(input, Mode::Locked, Purpose::Wiki);
+            break;
         case Hotkey::Settings:
             if (settings_.visible())
                 settings_.close();
@@ -199,6 +202,7 @@ void PriceCheck::update(WaylandInput& input, Clock::time_point now, int frame_he
         }
     }
     if (opener_.poll(&reply) && reply.status != "ok") poe_log("open trade site: %s", reply.message.c_str());
+    if (wiki_.poll(&reply)) poe_log("wiki: %s", reply.status == "ok" ? reply.title.c_str() : reply.message.c_str());
     if (sender_.poll(&reply) && reply.status != "ok") poe_log("daemon: %s", reply.message.c_str());
     if (!sender_.busy() && !outbox_.empty()) {
         sender_.send_raw(outbox_.front());
@@ -267,7 +271,7 @@ void PriceCheck::request_copy(WaylandInput& input, Mode mode, Purpose purpose) {
                                                  : ". Turn on Ctrl+C in the settings and press it on the item instead.");
         item_.reset();
         pending_mode_ = Mode::Locked;  // there's nothing to move toward
-        pending_purpose_ = purpose;
+        pending_purpose_ = purpose == Purpose::Wiki ? Purpose::Price : purpose;
         open();
         return;
     }
@@ -380,6 +384,14 @@ void PriceCheck::wait_for_clipboard(WaylandInput& input, Clock::time_point now) 
     if (input.clipboard_seq() != seq_at_request_) {
         waiting_ = false;
         if (std::exchange(restore_clipboard_, false)) input.restore_selection();
+        if (pending_purpose_ == Purpose::Wiki) {
+            // Only the browser opens; the panel says why when it can't.
+            if (parse_item_text(input.clipboard_text())) {
+                wiki_.send_raw("WIKI\n" + input.clipboard_text());
+                return;
+            }
+            pending_purpose_ = Purpose::Price;
+        }
         item_ = parse_item_text(input.clipboard_text());
         status_ = item_ ? "" : "Copied text isn't a PoE item";
         reply_.reset();
@@ -394,6 +406,7 @@ void PriceCheck::wait_for_clipboard(WaylandInput& input, Clock::time_point now) 
         item_.reset();
         reply_.reset();
         status_ = "Nothing was copied. Is the cursor over an item?";
+        if (pending_purpose_ == Purpose::Wiki) pending_purpose_ = Purpose::Price;
         open();
     }
 }

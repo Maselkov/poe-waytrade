@@ -69,6 +69,14 @@ impl Game {
         }
     }
 
+    /// The community wiki's page address, before the page title.
+    pub fn wiki(self) -> &'static str {
+        match self {
+            Game::Poe1 => "https://www.poewiki.net/wiki/",
+            Game::Poe2 => "https://www.poe2wiki.net/wiki/",
+        }
+    }
+
     /// The currency prices are counted in below a Divine Orb: its trade id,
     /// and the short suffix after an amount ("12c", "40ex").
     pub fn small_unit(self) -> &'static str {

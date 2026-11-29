@@ -52,7 +52,8 @@ public:
     // picks from the item (maps, contracts and invitations open the map
     // check; everything else, logbooks included, the price) and
     // switch_view() flips between them on map-like items.
-    enum class Purpose { Price, Map };
+    // Wiki: no panel; the copied item's wiki page opens in the browser.
+    enum class Purpose { Price, Map, Wiki };
 
     // Created with the game's device: wakes the daemon right away.
     PriceCheck();
@@ -218,6 +219,7 @@ private:
     std::string daemon_state_, daemon_error_;
     Clock::time_point wake_at_;
     DaemonClient opener_;  // "open on trade site"; only failures logged
+    DaemonClient wiki_;    // "open on wiki"; logged
     // One-off saves (map marks, profile) go out one at a time, in order.
     DaemonClient sender_;
     std::deque<std::string> outbox_;

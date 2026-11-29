@@ -24,8 +24,8 @@ public:
 
     enum class Tab { Hotkeys, General, Price, Map, About };
     // The rebindable hotkeys, in the order shown.
-    enum class Action { Quick, Locked, MapAlias, Settings, Displays };
-    static constexpr int kActions = 5;
+    enum class Action { Quick, Locked, MapAlias, Settings, Displays, Wiki };
+    static constexpr int kActions = 6;
 
     struct MapEffect {
         std::array<int, 3> fields = {10, 5, 2};  // by EffectField
@@ -101,8 +101,10 @@ public:
     void warning_retry();   // press another
     void warning_accept();  // use it anyway
     void warning_keep();    // keep the old one
-    void clear_hotkey(Action action);  // only MapAlias and Displays can be off
-    static bool can_be_off(Action action) { return action == Action::MapAlias || action == Action::Displays; }
+    void clear_hotkey(Action action);  // only MapAlias, Displays and Wiki can be off
+    static bool can_be_off(Action action) {
+        return action == Action::MapAlias || action == Action::Displays || action == Action::Wiki;
+    }
     // PoE2 has no item displays, and needs no second map check key: those
     // aren't listed or bound there.
     static bool shown(Action action);
