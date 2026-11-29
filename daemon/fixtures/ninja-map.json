@@ -6,23 +6,121 @@
    "variant": "Gen-24",
    "itemClass": 2,
    "sparkLine": {
-    "totalChange": 7.14,
+    "totalChange": -42.86,
     "data": [
      0,
-     7.14,
-     21.43,
-     0,
-     0,
-     7.14,
-     7.14
+     -2.86,
+     -14.29,
+     -14.29,
+     -15.71,
+     -34.29,
+     -42.86
     ]
    },
-   "chaosValue": 75.0,
-   "exaltedValue": 87.58,
-   "divineValue": 0.36,
+   "chaosValue": 40.0,
+   "exaltedValue": 46.72,
+   "divineValue": 0.29,
    "count": 399,
    "detailsId": "nightmare-map-t0-gen-24",
-   "listingCount": 25981
+   "listingCount": 87552
+  },
+  {
+   "id": 169845,
+   "name": "Drox Map (Tier 16)",
+   "baseType": "Map (Tier 16)",
+   "variant": "Gen-24",
+   "itemClass": 2,
+   "sparkLine": {
+    "totalChange": -40,
+    "data": [
+     0,
+     22.5,
+     -12.5,
+     -30,
+     -50,
+     -37.5,
+     -40
+    ]
+   },
+   "chaosValue": 24.0,
+   "exaltedValue": 28.03,
+   "divineValue": 0.17,
+   "count": 399,
+   "detailsId": "drox-map-tier-16-t0-gen-24",
+   "listingCount": 5112
+  },
+  {
+   "id": 169842,
+   "name": "The Enslaver Map (Tier 16)",
+   "baseType": "Map (Tier 16)",
+   "variant": "Gen-24",
+   "itemClass": 2,
+   "sparkLine": {
+    "totalChange": -40,
+    "data": [
+     0,
+     -10,
+     -30,
+     -40,
+     -50,
+     -40,
+     -40
+    ]
+   },
+   "chaosValue": 6.0,
+   "exaltedValue": 7.01,
+   "divineValue": 0.04,
+   "count": 399,
+   "detailsId": "the-enslaver-map-tier-16-t0-gen-24",
+   "listingCount": 4091
+  },
+  {
+   "id": 135805,
+   "name": "Shaper Guardian Map",
+   "variant": "Gen-24",
+   "itemClass": 2,
+   "sparkLine": {
+    "totalChange": 0,
+    "data": [
+     0,
+     0,
+     0,
+     -25,
+     -25,
+     0,
+     0
+    ]
+   },
+   "chaosValue": 4.0,
+   "exaltedValue": 4.67,
+   "divineValue": 0.03,
+   "count": 399,
+   "detailsId": "shaper-guardian-map-t0-gen-24",
+   "listingCount": 18807
+  },
+  {
+   "id": 135350,
+   "name": "Map (Tier 16)",
+   "variant": "Gen-24",
+   "itemClass": 2,
+   "sparkLine": {
+    "totalChange": 0,
+    "data": [
+     0,
+     0,
+     50,
+     50,
+     50,
+     30,
+     0
+    ]
+   },
+   "chaosValue": 2.0,
+   "exaltedValue": 2.34,
+   "divineValue": 0.01,
+   "count": 399,
+   "detailsId": "map-tier-16-t0-gen-24",
+   "listingCount": 371919
   }
  ]
 }

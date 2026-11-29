@@ -198,6 +198,11 @@ pub fn lookup(db: &PriceDb, item: &Item) -> Outcome {
         };
     }
 
+    // A conqueror's or Elder guardian's map: its own line, not its base's.
+    if let Some(line) = special_map_line(db, item) {
+        return found(title, vec![line_price(db, line)]);
+    }
+
     // Maps, invitations, beasts: listed by name.
     let named = item.name.as_ref().and_then(|n| db.items.get(n));
     if let Some(lines) = named.or_else(|| db.items.get(&item.base)) {
@@ -217,6 +222,12 @@ pub fn lookup(db: &PriceDb, item: &Item) -> Outcome {
 /// and influences) and white or magic cluster jewels (by enchant, passive
 /// count and item level bracket). Empty for anything else.
 pub fn base_prices(db: &PriceDb, item: &Item) -> Vec<Price> {
+    // A magic or rare map is worth at least its conqueror, guardian or base.
+    if crate::mapcheck::is_map_like(item) {
+        let line = special_map_line(db, item)
+            .or_else(|| db.items.get(&item.base).filter(|_| item.base == SHAPER_GUARDIAN_MAP).and_then(|l| l.first()));
+        return line.map(|l| Price { label: l.name.clone(), ..line_price(db, l) }).into_iter().collect();
+    }
     if item.base.contains("Cluster Jewel") && matches!(item.rarity.as_str(), "Normal" | "Magic") {
         return cluster_price(db, item).into_iter().collect();
     }
@@ -243,6 +254,27 @@ pub fn base_prices(db: &PriceDb, item: &Item) -> Vec<Price> {
     })
     .into_iter()
     .collect()
+}
+
+/// A map base poe.ninja prices on its own, whatever its tier and mods.
+const SHAPER_GUARDIAN_MAP: &str = "Shaper Guardian Map";
+
+/// poe.ninja's line for a map its implicit sets apart: a conqueror's citadel
+/// ("Map contains Drox's Citadel") or an Elder guardian ("Map is occupied by
+/// The Enslaver"), listed by who and base: "Drox Map (Tier 16)", "The
+/// Enslaver Vaal Temple Map".
+fn special_map_line<'a>(db: &'a PriceDb, item: &Item) -> Option<&'a ItemLine> {
+    if !crate::mapcheck::is_map_like(item) {
+        return None;
+    }
+    let who = item.mods.iter().find_map(|m| {
+        let text = m.text.as_str();
+        match text.strip_prefix("Map contains ") {
+            Some(rest) => rest.split_once("'s Citadel").map(|(who, _)| who),
+            None => text.strip_prefix("Map is occupied by "),
+        }
+    })?;
+    db.items.get(&format!("{} {}", who.trim(), item.base))?.first()
 }
 
 /// A Valdo map: a rare map that's worth its reward ("Foil Mageblood"), not
@@ -1124,6 +1156,54 @@ pub(crate) mod tests {
         let got = look("Item Class: Maps\nRarity: Normal\nNightmare Map\n--------\nItem Level: 84\n");
         let l = line("Map", "Nightmare Map", |_| true);
         assert_eq!(got, vec![(l["variant"].as_str().unwrap().to_string(), chaos(&l))]);
+    }
+
+    /// A Tier 16 map's text, `rarity` and its `implicit` (none if empty).
+    fn tier16_map(rarity: &str, base: &str, implicit: &str) -> String {
+        let name = if rarity == "Rare" { "Savage Path\n" } else { "" };
+        let mods = if rarity == "Normal" {
+            String::new()
+        } else {
+            "--------\n{ Prefix Modifier \"Savage\" (Tier: 1) — Damage }\n24(22-25)% increased Monster Damage\n\
+             { Suffix Modifier \"of Endurance\" (Tier: 1) }\nMonsters gain an Endurance Charge on Hit\n"
+                .to_string()
+        };
+        let implicit = if implicit.is_empty() {
+            String::new()
+        } else {
+            format!("--------\n{{ Implicit Modifier }}\n{implicit} — Unscalable Value\n")
+        };
+        format!(
+            "Item Class: Maps\nRarity: {rarity}\n{name}{base}\n--------\nItem Level: 83\n--------\n\
+             Monster Level: 83\n{implicit}{mods}--------\nTravel to a Map of this tier or lower by using this in a \
+             personal Map Device. Maps can only be used once.\n"
+        )
+    }
+
+    fn base_look(text: &str) -> Vec<(String, f64)> {
+        base_prices(&fixture_db(), &parse(text).expect("item text")).into_iter().map(|p| (p.label, p.chaos)).collect()
+    }
+
+    #[test]
+    fn conqueror_and_guardian_maps() {
+        let drox = line("Map", "Drox Map (Tier 16)", |_| true);
+        let enslaver = line("Map", "The Enslaver Map (Tier 16)", |_| true);
+        let shaper = line("Map", "Shaper Guardian Map", |_| true);
+        let citadel = "Map contains Drox's Citadel";
+        let occupied = "Map is occupied by The Enslaver";
+        // White ones: their own line, not a plain Tier 16 map's.
+        let own = |l: &Value| vec![(l["variant"].as_str().unwrap().to_string(), chaos(l))];
+        assert_eq!(look(&tier16_map("Normal", "Map (Tier 16)", citadel)), own(&drox));
+        assert_eq!(look(&tier16_map("Normal", "Map (Tier 16)", occupied)), own(&enslaver));
+        // Rare ones: that line next to their trade filters.
+        let named = |l: &Value| vec![(l["name"].as_str().unwrap().to_string(), chaos(l))];
+        assert_eq!(base_look(&tier16_map("Rare", "Map (Tier 16)", citadel)), named(&drox));
+        assert_eq!(base_look(&tier16_map("Magic", "Map (Tier 16)", occupied)), named(&enslaver));
+        assert_eq!(base_look(&tier16_map("Rare", "Shaper Guardian Map", "")), named(&shaper));
+        // A plain rare map: no poe.ninja price.
+        assert_eq!(base_look(&tier16_map("Rare", "Map (Tier 16)", "")), vec![]);
+        // The user's copy, with the citadel's reminder elided.
+        assert_eq!(base_look(&tier16_map("Rare", "Map (Tier 16)", "Map contains Drox's Citadel(...)")), named(&drox));
     }
 
     #[test]
