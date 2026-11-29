@@ -476,6 +476,7 @@ body.preview-right .preview { right: auto; left: 100%; margin-right: 0; margin-l
 .pv-line { color: #8888ff; padding: 1dp 0; }
 .pv-line.quality { color: $text-muted; }
 .pv-line.enchant { color: #b8daf2; }
+.pv-line.imbued { color: #b8daf2; margin-top: 4dp; }
 .pv-line.crafted { color: #b4b4ff; }
 .pv-line.fractured { color: #a29162; }
 .pv-line.veiled { color: #b8a3e0; }

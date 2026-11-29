@@ -107,6 +107,10 @@ const MAX_PRICES: usize = 4;
 pub fn lookup(db: &PriceDb, item: &Item) -> Outcome {
     let title = item.name.clone().unwrap_or_else(|| item.base.clone());
 
+    // poe.ninja doesn't tell imbued gems apart: its price is a plain gem's.
+    if item.rarity == "Gem" && (item.imbued || item.imbued_support.is_some()) {
+        return Outcome::Unsupported("poe.ninja has no price for imbued gems".into());
+    }
     if item.rarity == "Gem" {
         return match db.items.get(&item.base).and_then(|lines| best_gem(lines, item)) {
             Some(line) => found(title, vec![line_price(db, line)]),
@@ -992,6 +996,13 @@ pub(crate) mod tests {
             text += "--------\nCorrupted\n";
         }
         look(&text)
+    }
+
+    #[test]
+    fn imbued_gem_unpriced() {
+        // poe.ninja's Autoexertion lines are plain gems': no price for an imbued one.
+        let item = parse(crate::item::tests::AUTOEXERTION).unwrap();
+        assert!(matches!(lookup(&fixture_db(), &item), Outcome::Unsupported(_)));
     }
 
     #[test]
