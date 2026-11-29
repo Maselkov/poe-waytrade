@@ -326,6 +326,8 @@ The settings page's Map check tab has your atlas tree's "increased effect of
 Explicit Modifiers on your Maps" under **Explicit**: a flat %, a % per Thread
 and a % per modifier (10, 5 and 2 to start), as the game's summary of your
 atlas stats lists them, and the dots for how many different Threads you use.
+Each profile has its own, for the atlas tree you use with it; the panel's
+I/II/III switch them too.
 Click a number to type it (on compositors with layer-shell), or use the
 mouse wheel. The tooltip doesn't include this bonus. The result is an
 estimate: rounded down, and a total that partly comes from elsewhere

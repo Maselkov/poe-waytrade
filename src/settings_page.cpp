@@ -22,8 +22,16 @@ const char* const kHotkeyKeys[SettingsPage::kActions] = {
 
 int index(SettingsPage::Action a) { return (int)a; }
 
-const char* const kEffectKeys[SettingsPage::kEffectFields] = {"map_effect", "map_effect_thread", "map_effect_mod"};
 constexpr int kEffectMax = 999;  // the daemon's limit too
+
+// "10,5,2,3": flat, per Thread, per modifier, Threads (mapcheck.rs: ModEffect).
+SettingsPage::MapEffect parse_effect(const std::string& value, SettingsPage::MapEffect e) {
+    int n[4];
+    if (sscanf(value.c_str(), "%d,%d,%d,%d", &n[0], &n[1], &n[2], &n[3]) != 4) return e;
+    for (int i = 0; i < 3; i++) e.fields[i] = std::clamp(n[i], 0, kEffectMax);
+    e.threads = std::clamp(n[3], 0, 3);
+    return e;
+}
 
 // Digits only, so the keyboard layout doesn't matter: the top row and the
 // keypad.
@@ -165,9 +173,8 @@ void SettingsPage::apply_reply(const PriceReply& reply) {
         else if (key == "startup_notice") v.startup_notice = value != "off";
         else if (key == "copy_check") v.copy_check = value == "on";
         else if (key == "compact_graph") v.compact_graph = value == "on";
-        else if (key == "map_threads") v.map_threads = std::clamp(atoi(value.c_str()), 0, 3);
-        for (int i = 0; i < kEffectFields; i++)
-            if (key == kEffectKeys[i]) v.map_effect[i] = std::clamp(atoi(value.c_str()), 0, kEffectMax);
+        for (int p = 0; p < 3; p++)
+            if (key == "map_effect." + std::to_string(p + 1)) v.map_effects[p] = parse_effect(value, v.map_effects[p]);
         for (int i = 0; i < kActions; i++)
             if (key == kHotkeyKeys[i]) v.hotkeys[i] = parse_combo(value);
     }
@@ -412,6 +419,7 @@ void SettingsPage::step_min(int delta) {
 
 void SettingsPage::set_map_profile(int profile) {
     if (profile < 1 || profile > 3 || profile == map_profile_) return;
+    end_effect_edit(true);  // into the profile it was typed for
     map_profile_ = profile;
     reset_armed_ = false;
     send("MAPPROFILE\n" + std::to_string(profile));
@@ -427,27 +435,34 @@ const char* SettingsPage::effect_label(int field) {
     return "";
 }
 
+void SettingsPage::send_effect() {
+    const MapEffect& e = active_effect();
+    char buf[64];
+    snprintf(buf, sizeof buf, "%d,%d,%d,%d", e.fields[0], e.fields[1], e.fields[2], e.threads);
+    set("map_effect." + std::to_string(std::clamp(map_profile_, 1, 3)), buf);
+    set_note("");
+}
+
 void SettingsPage::pick_map_threads(int n) {
     if (n < 1 || n > 3) return;
-    if (n == values_.map_threads) n--;
-    values_.map_threads = n;
-    set("map_threads", std::to_string(n));
-    set_note("");
+    MapEffect& e = active_effect();
+    e.threads = n == e.threads ? n - 1 : n;
+    send_effect();
 }
 
 void SettingsPage::set_effect(int field, int value) {
     if (field < 0 || field >= kEffectFields) return;
     value = std::clamp(value, 0, kEffectMax);
-    if (value == values_.map_effect[field]) return;
-    values_.map_effect[field] = value;
-    set(kEffectKeys[field], std::to_string(value));
-    set_note("");
+    MapEffect& e = active_effect();
+    if (value == e.fields[field]) return;
+    e.fields[field] = value;
+    send_effect();
 }
 
 void SettingsPage::step_effect(int field, int delta) {
     if (field < 0 || field >= kEffectFields || delta == 0) return;
     if (editing_ == field) end_effect_edit(true);
-    set_effect(field, values_.map_effect[field] + delta);
+    set_effect(field, active_effect().fields[field] + delta);
 }
 
 void SettingsPage::edit_effect(int field) {
@@ -464,7 +479,7 @@ void SettingsPage::edit_effect(int field) {
         grab_.take();
     }
     editing_ = field;
-    edit_text_ = std::to_string(values_.map_effect[field]);
+    edit_text_ = std::to_string(active_effect().fields[field]);
     edit_fresh_ = true;
     reset_armed_ = false;
     set_note("");
@@ -526,8 +541,7 @@ void SettingsPage::reset_defaults() {
     Values defaults;
     // The map check's atlas numbers are on the Map tab: the reset keeps
     // them (so does the daemon's).
-    defaults.map_effect = values_.map_effect;
-    defaults.map_threads = values_.map_threads;
+    defaults.map_effects = values_.map_effects;
     if (defaults.hotkeys != values_.hotkeys) bindings_dirty_ = true;
     values_ = defaults;
     send("SET\nreset");

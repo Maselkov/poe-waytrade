@@ -192,7 +192,7 @@
             <div data-attr-class="s_reset_armed ? 'button warn' : 'button'" data-event-click="map_reset">{{s_reset_armed ? 'Click again to reset' : 'Reset…'}}</div>
         </div>
         <div data-if="s_atlas">
-            <div class="group-label spaced">Explicit</div>
+            <div class="group-label spaced">Explicit · profile {{s_profile_name}}</div>
             <div data-for="e : s_effects" data-attr-class="e.index > 0 ? 'setting-row ruled' : 'setting-row'">
                 <div class="setting-text"><div class="setting-name">{{e.label}}</div></div>
                 <div data-attr-class="e.editing ? 'effect-field editing' : 'effect-field'" data-event-click="effect_edit(e.index)" data-event-mousescroll="effect_scroll(e.index)">{{e.value}}</div>
@@ -205,7 +205,7 @@
                     <div data-attr-class="s_threads &gt;= 3 ? 'thread-dot on' : 'thread-dot'" data-event-click="threads_pick(3)"></div>
                 </div>
             </div>
-            <div class="setting-foot">Your atlas tree's increased effect of Explicit Modifiers on your Maps. Atlas Drops, rarity and pack size show with it.</div>
+            <div class="setting-foot">Your atlas tree's increased effect of Explicit Modifiers on your Maps, for this profile: give each profile the numbers of the atlas tree you use with it. Atlas Drops, rarity and pack size show with it.</div>
         </div>
     </div>
 

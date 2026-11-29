@@ -89,9 +89,14 @@ pub struct MapInfo {
     pub modifiers: usize,
 }
 
-/// The atlas tree's "increased effect of Explicit Modifiers on your Maps"
-/// (settings.rs): flat, per different Thread used, per explicit modifier.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
+/// The atlas tree's "increased effect of Explicit Modifiers on your Maps",
+/// as the game's summary of allocated atlas stats lists it: a flat
+/// percentage, one per different Thread used with the map (`threads`, 0 to
+/// 3), and one per explicit modifier. Numbers rather than passives, so a
+/// patch only changes values. One per profile (settings.rs), as the game
+/// keeps more than one atlas tree.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
+#[serde(default)]
 pub struct ModEffect {
     pub flat: u32,
     pub per_thread: u32,
@@ -99,7 +104,29 @@ pub struct ModEffect {
     pub threads: u32,
 }
 
+impl Default for ModEffect {
+    /// A tree with the notables and a couple of small nodes, three Threads.
+    fn default() -> ModEffect {
+        ModEffect { flat: 10, per_thread: 5, per_mod: 2, threads: 3 }
+    }
+}
+
 impl ModEffect {
+    pub const NONE: ModEffect = ModEffect { flat: 0, per_thread: 0, per_mod: 0, threads: 0 };
+    pub const MAX: u32 = 999;
+
+    /// "10,5,2,3": flat, per Thread, per modifier, Threads.
+    pub fn parse(value: &str) -> Option<ModEffect> {
+        let n: Vec<u32> = value.split(',').map(|v| v.trim().parse().ok()).collect::<Option<_>>()?;
+        let [flat, per_thread, per_mod, threads] = n[..] else { return None };
+        let ok = [flat, per_thread, per_mod].iter().all(|&v| v <= Self::MAX) && threads <= 3;
+        ok.then_some(ModEffect { flat, per_thread, per_mod, threads })
+    }
+
+    pub fn format(&self) -> String {
+        format!("{},{},{},{}", self.flat, self.per_thread, self.per_mod, self.threads)
+    }
+
     pub fn percent(&self, modifiers: usize) -> u32 {
         self.flat + self.per_thread * self.threads + self.per_mod * modifiers as u32
     }
@@ -341,7 +368,8 @@ mod tests {
         let info = analyse(&item::parse(GLYPH).unwrap());
         assert_eq!(info.modifiers, 6);
         // 10 + 3 × 5 + 6 × 2 = 37%.
-        let effect = ModEffect { flat: 10, per_thread: 5, per_mod: 2, threads: 3 };
+        let effect = ModEffect::default();
+        assert_eq!(effect, ModEffect { flat: 10, per_thread: 5, per_mod: 2, threads: 3 });
         assert_eq!(effect.percent(info.modifiers), 37);
         let props = with_effect(&info, &effect);
         let props: Vec<(&str, &str)> = props.iter().map(|(l, v)| (l.as_str(), v.as_str())).collect();
@@ -350,14 +378,26 @@ mod tests {
             [("Atlas Drops", "+75% → +102%"), ("Item Rarity", "+45% → +61%"), ("Monster Pack Size", "+29% → +39%")]
         );
         // None at all: as the tooltip says.
-        assert_eq!(with_effect(&info, &ModEffect::default()), info.props);
+        assert_eq!(with_effect(&info, &ModEffect::NONE), info.props);
+    }
+
+    #[test]
+    fn effect_text() {
+        assert_eq!(
+            ModEffect::parse(" 16, 0,3 ,1"),
+            Some(ModEffect { flat: 16, per_thread: 0, per_mod: 3, threads: 1 })
+        );
+        assert_eq!(ModEffect::default().format(), "10,5,2,3");
+        for bad in ["", "10,5,2", "10,5,2,3,4", "10,5,2,4", "1000,5,2,3", "-1,5,2,3", "a,5,2,3"] {
+            assert_eq!(ModEffect::parse(bad), None, "{bad:?}");
+        }
     }
 
     #[test]
     fn plain_copy_counts_lines() {
         let info = analyse(&item::parse(MAP).unwrap());
         assert_eq!(info.modifiers, 3);
-        let effect = ModEffect { flat: 10, ..Default::default() };
+        let effect = ModEffect { flat: 10, ..ModEffect::NONE };
         assert_eq!(with_effect(&info, &effect)[0].1, "+85% → +93%");
     }
 

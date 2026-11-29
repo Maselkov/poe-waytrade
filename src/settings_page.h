@@ -27,6 +27,11 @@ public:
     enum class Action { Quick, Locked, MapAlias, Settings, Displays };
     static constexpr int kActions = 5;
 
+    struct MapEffect {
+        std::array<int, 3> fields = {10, 5, 2};  // by EffectField
+        int threads = 3;                         // different Threads used with a map, 0-3
+        bool operator==(const MapEffect&) const = default;
+    };
     struct Values {
         std::string league = "auto";
         std::string status = "instant";  // instant | available | any
@@ -41,10 +46,9 @@ public:
         bool startup_notice = true;   // the "Waytrade is running" toast
         bool copy_check = false;      // the user's own Ctrl+C opens a quick look
         bool compact_graph = false;   // a single price's week as a small graph in its row
-        // The atlas tree's increased effect of explicit modifiers on maps,
-        // by EffectField; the map check scales drop bonuses by it.
-        std::array<int, 3> map_effect = {10, 5, 2};
-        int map_threads = 3;  // different Threads used with a map, 0-3
+        // Per map check profile: the atlas tree's increased effect of
+        // explicit modifiers on maps; the map check scales drop bonuses by it.
+        std::array<MapEffect, 3> map_effects;
         static std::array<KeyCombo, kActions> defaults();
     };
 
@@ -121,7 +125,7 @@ public:
     void set_status(const std::string& status);
     void step_min(int delta);  // percent
 
-    // Map check
+    // Map check. The atlas numbers below are the active profile's.
     enum EffectField { Flat, PerThread, PerMod };
     static constexpr int kEffectFields = 3;
     static const char* effect_label(int field);
@@ -152,6 +156,8 @@ private:
     void set_note(std::string note, bool error = false);
     std::vector<HotkeyBinding> bindings() const;
     void set_effect(int field, int value);
+    MapEffect& active_effect() { return values_.map_effects[std::clamp(map_profile_, 1, 3) - 1]; }
+    void send_effect();
     void end_effect_edit(bool apply);
     void handle_effect_keys();
 

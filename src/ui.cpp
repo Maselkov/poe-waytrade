@@ -336,6 +336,7 @@ struct Model {
     bool s_reset_armed = false;
     Rml::Vector<UiEffect> s_effects;
     int s_threads = 3;
+    Rml::String s_profile_name;  // the active profile's: "II"
     bool s_atlas = true;  // the atlas numbers (PoE1's maps)
     Rml::Vector<UiAbout> s_about;
     Rml::String s_note;
@@ -919,6 +920,7 @@ void OverlayUi::Impl::bind_model() {
     c.Bind("s_reset_armed", &model.s_reset_armed);
     c.Bind("s_effects", &model.s_effects);
     c.Bind("s_threads", &model.s_threads);
+    c.Bind("s_profile_name", &model.s_profile_name);
     c.Bind("s_atlas", &model.s_atlas);
     c.Bind("s_about", &model.s_about);
     c.Bind("s_note", &model.s_note);
@@ -1571,10 +1573,12 @@ void OverlayUi::Impl::sync_settings(PriceCheck& pc, Model& m) {
     m.s_profile = s.map_profile();
     m.s_reset_armed = s.reset_armed();
     m.s_atlas = !is_poe2();
-    m.s_threads = v.map_threads;
+    const SettingsPage::MapEffect& effect = v.map_effects[std::clamp(s.map_profile(), 1, 3) - 1];
+    m.s_threads = effect.threads;
+    m.s_profile_name = m.s_profiles[std::clamp(s.map_profile(), 1, 3) - 1];
     for (int i = 0; i < SettingsPage::kEffectFields; i++) {
         bool editing = s.effect_editing() == i;
-        Rml::String value = editing ? s.effect_text() : std::to_string(v.map_effect[i]);
+        Rml::String value = editing ? s.effect_text() : std::to_string(effect.fields[i]);
         m.s_effects.push_back({i, SettingsPage::effect_label(i), value, editing});
     }
 
@@ -1887,7 +1891,9 @@ void OverlayUi::Impl::sync_map(const PriceReply& reply, uint64_t check_id, Model
         if (label == "Item Quantity") label = "Quantity";
         else if (label == "Item Rarity") label = "Rarity";
         else if (label == "Monster Pack Size") label = "Pack size";
-        m.map_stats.push_back({label, s.value});
+        // The profile picked on the panel, before the daemon has it.
+        size_t p = (size_t)m.profile - 1;
+        m.map_stats.push_back({label, p < s.by_profile.size() ? s.by_profile[p] : s.value});
     }
 
     int deadly = 0, warnings = 0, good = 0, unmarked = 0;
