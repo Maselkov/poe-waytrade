@@ -755,10 +755,10 @@ fn open_trade_search(state: &State, search: &TradeRequest, text: &str) -> String
     let Some(item) = item::parse(text) else {
         return "status\tbad_request\nmessage\tNot PoE item text\n".to_string();
     };
-    let Some(league) = state.db.read().unwrap().as_ref().map(|db| db.league.clone()) else {
+    let Some(db) = state.db.read().unwrap().clone() else {
         return "status\terror\nmessage\tStill loading league data, try again in a moment\n".to_string();
     };
-    match state.trade.lock().unwrap().site_url(&item, &search.enabled, search.options, &league) {
+    match state.trade.lock().unwrap().site_url(&item, &search.enabled, search.options, &db.league, Some(&db)) {
         Ok(url) => open_trade_url(&url),
         Err(e) => format!("status\terror\nmessage\t{}\n", clean(&e)),
     }
@@ -799,7 +799,7 @@ fn trade_response(
         eprintln!("trade: {e}");
         format!("status\terror\ntitle\t{}\nmessage\t{}\n", clean(&title), clean(&e))
     };
-    let mut prepared = match trade.prepare(item, preset) {
+    let mut prepared = match trade.prepare(item, preset, db) {
         Ok(p) => p,
         Err(e) => return fail(e),
     };
@@ -1391,7 +1391,7 @@ fn price_screen_item(state: &State, db: &ninja::PriceDb, read: &scan::ScreenItem
     if enchanted || (gear && item.rarity == "Rare") || item.stored_experience.is_some() {
         let preset = if enchanted { trade::Preset::Base } else { trade::Preset::Normal };
         let mut trade = state.trade.lock().unwrap();
-        let prepared = match trade.prepare(item, preset) {
+        let prepared = match trade.prepare(item, preset, Some(db)) {
             Ok(p) => p,
             Err(e) => return format!("status\terror\n{head}message\t{}\n", clean(&e)),
         };

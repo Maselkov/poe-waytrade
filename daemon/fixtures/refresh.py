@@ -142,6 +142,8 @@ def main():
         # Pillars of Arun's lines name different tiers but share their art.
         ("UniqueMap", "ninja-unique-map.json",
          lambda line: "Pillars of Arun" in line["name"] or line["name"] == "Cortex"),
+        # The Light of Meaning: one line for its 13 alternative mods.
+        ("UniqueJewel", "ninja-unique-jewel.json", lambda line: line["name"] == "The Light of Meaning"),
         ("SkillGem", "ninja-skill-gem.json", lambda line: line["name"] == "Arc"),
         ("Map", "ninja-map.json", lambda line: line["name"] == "Nightmare Map"),
         ("Viscera", "ninja-viscera.json", lambda line: line["name"] == "Coven Queen's Crown"),
