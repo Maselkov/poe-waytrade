@@ -663,6 +663,34 @@ body.preview-right .preview { right: auto; left: 100%; margin-right: 0; margin-l
 }
 .step-value.fixed { width: auto; margin: 0; }
 
+/* The map check's atlas numbers: click to type, or the wheel. */
+.effect-field {
+    flex-shrink: 0;
+    width: 58dp;
+    padding: 4dp 0;
+    text-align: center;
+    border: 1dp transparent;
+    border-radius: 6dp;
+    background-color: $chip;
+    color: $text-strong;
+    font-weight: 500;
+    cursor: pointer;
+}
+.effect-field:hover { border-color: $off; }
+.effect-field.editing { border-color: $accent; background-color: #1d1a33; color: $accent-text; }
+/* Threads used with a map: the first n lit. */
+.thread-dots { display: flex; flex-shrink: 0; width: 58dp; justify-content: space-between; }
+.thread-dot {
+    width: 14dp;
+    height: 14dp;
+    border: 1dp $off;
+    border-radius: 7dp;
+    background-color: $chip;
+    cursor: pointer;
+}
+.thread-dot:hover { border-color: $accent; }
+.thread-dot.on { background-color: $accent; border-color: $accent; }
+
 .about-row { display: flex; padding: 5dp 0; border-bottom: 1dp #1a1d23; }
 .about-label { width: 110dp; flex-shrink: 0; color: $text-muted; }
 .about-value { flex: 1 1 0; min-width: 0; color: $text-strong; word-break: break-all; }

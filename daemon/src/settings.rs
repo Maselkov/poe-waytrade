@@ -38,6 +38,10 @@ pub const KEYS: &[&str] = &[
     "copy_check",
     "compact_graph",
     "orbs_only",
+    "map_effect",
+    "map_effect_thread",
+    "map_effect_mod",
+    "map_threads",
 ];
 
 /// Areas where the display price check starts by itself: mob-free rooms of
@@ -84,6 +88,16 @@ pub struct Settings {
     /// exalted or divines). Not on the settings page: the price panel's
     /// "Price" header switches it, and the last choice is kept.
     pub orbs_only: bool,
+    /// The atlas tree's "increased effect of Explicit Modifiers on your
+    /// Maps", as the game's summary of allocated atlas stats lists it: a flat
+    /// percentage, a percentage per different Thread used with the map, and
+    /// one per explicit modifier. The map check scales its drop bonuses by
+    /// them. Numbers rather than passives, so a patch only changes values.
+    pub map_effect: u32,
+    pub map_effect_thread: u32,
+    pub map_effect_mod: u32,
+    /// Different Threads used with a map, 0 to 3.
+    pub map_threads: u32,
 }
 
 /// Each a key combination as the layer matches it: modifiers and an evdev
@@ -120,6 +134,10 @@ impl Default for Settings {
             copy_check: false,
             compact_graph: false,
             orbs_only: true,
+            map_effect: 10,
+            map_effect_thread: 5,
+            map_effect_mod: 2,
+            map_threads: 3,
         }
     }
 }
@@ -251,6 +269,10 @@ impl Settings {
             "copy_check" => if self.copy_check { "on" } else { "off" }.to_string(),
             "compact_graph" => if self.compact_graph { "on" } else { "off" }.to_string(),
             "orbs_only" => if self.orbs_only { "on" } else { "off" }.to_string(),
+            "map_effect" => self.map_effect.to_string(),
+            "map_effect_thread" => self.map_effect_thread.to_string(),
+            "map_effect_mod" => self.map_effect_mod.to_string(),
+            "map_threads" => self.map_threads.to_string(),
             _ => String::new(),
         }
     }
@@ -351,6 +373,21 @@ impl Settings {
                 }
                 self.cursor = value.to_string();
             }
+            "map_effect" | "map_effect_thread" | "map_effect_mod" => {
+                let n = match value.parse::<u32>() {
+                    Ok(n) if n <= 999 => n,
+                    _ => return Err("Explicit modifier effect is 0 to 999%".to_string()),
+                };
+                match key {
+                    "map_effect" => self.map_effect = n,
+                    "map_effect_thread" => self.map_effect_thread = n,
+                    _ => self.map_effect_mod = n,
+                }
+            }
+            "map_threads" => match value.parse::<u32>() {
+                Ok(n) if n <= 3 => self.map_threads = n,
+                _ => return Err("Threads are 0 to 3".to_string()),
+            },
             _ => return Err(format!("Unknown setting {key}")),
         }
         Ok(())
@@ -447,6 +484,13 @@ mod tests {
         assert_eq!(s.get("ui_scale"), "1.25");
         assert_eq!(s.hotkeys.quick, "alt+shift+33");
         assert_eq!(s.hotkeys.map_alias, "");
+        assert_eq!((s.map_effect, s.map_effect_thread, s.map_effect_mod, s.map_threads), (10, 5, 2, 3));
+        s.set("map_effect", "16").unwrap();
+        s.set("map_effect_thread", "0").unwrap();
+        s.set("map_effect_mod", "3").unwrap();
+        s.set("map_threads", "1").unwrap();
+        assert_eq!((s.map_effect, s.map_effect_thread, s.map_effect_mod, s.map_threads), (16, 0, 3, 1));
+        assert_eq!(s.get("map_effect_mod"), "3");
         for (key, value) in [
             ("min_percent", "20"),
             ("min_percent", "x"),
@@ -463,6 +507,10 @@ mod tests {
             ("startup_notice", "maybe"),
             ("copy_check", "maybe"),
             ("compact_graph", "maybe"),
+            ("map_effect", "-1"),
+            ("map_effect_mod", "2.5"),
+            ("map_effect_thread", "1000"),
+            ("map_threads", "4"),
             ("nonsense", "1"),
         ] {
             let before = s.clone();

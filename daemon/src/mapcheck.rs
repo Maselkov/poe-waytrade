@@ -84,18 +84,68 @@ pub struct MapInfo {
     pub subtitle: String,
     pub props: Vec<(String, String)>,
     pub mods: Vec<MapMod>,
+    /// Explicit modifiers: advanced copy's headers, else lines (a mod the
+    /// game wraps onto two lines counts twice then).
+    pub modifiers: usize,
+}
+
+/// The atlas tree's "increased effect of Explicit Modifiers on your Maps"
+/// (settings.rs): flat, per different Thread used, per explicit modifier.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct ModEffect {
+    pub flat: u32,
+    pub per_thread: u32,
+    pub per_mod: u32,
+    pub threads: u32,
+}
+
+impl ModEffect {
+    pub fn percent(&self, modifiers: usize) -> u32 {
+        self.flat + self.per_thread * self.threads + self.per_mod * modifiers as u32
+    }
+}
+
+/// The drop bonuses the map's explicit mods give, which their increased
+/// effect raises. (The "More Currency" kind come from implicits.)
+const SCALED_PROPS: &[&str] = &["Item Quantity", "Atlas Drops", "Item Rarity", "Monster Pack Size"];
+
+/// The map's properties as the game will count them once the atlas tree's
+/// increased effect applies: "+75%" -> "+75% → +103%". The tooltip shows
+/// them without it. Rounded down, like the game's own rolls; approximate,
+/// since part of a total can come from elsewhere (quality, implicits).
+pub fn with_effect(info: &MapInfo, effect: &ModEffect) -> Vec<(String, String)> {
+    let pct = effect.percent(info.modifiers);
+    info.props
+        .iter()
+        .map(|(label, value)| {
+            let n = value.strip_prefix('+').and_then(|v| v.strip_suffix('%')).and_then(|v| v.parse::<u32>().ok());
+            match n {
+                Some(n) if pct > 0 && n > 0 && SCALED_PROPS.contains(&label.as_str()) => {
+                    (label.clone(), format!("{value} → +{}%", n * (100 + pct) / 100))
+                }
+                _ => (label.clone(), value.clone()),
+            }
+        })
+        .collect()
 }
 
 pub fn analyse(item: &Item) -> MapInfo {
-    let mods = item
+    let explicit: Vec<_> = item
         .mods
         .iter()
         .filter(|m| m.kind == ModKind::Explicit)
         // Advanced copy marks real mods; otherwise drop the instructions and
         // notes that follow them (full sentences, unlike mods).
         .filter(|m| if item.advanced { m.headed } else { !is_boilerplate(&m.text) })
-        .map(|m| MapMod { key: mod_key(&m.text), text: m.text.clone() })
         .collect();
+    let modifiers = if item.advanced {
+        let mut groups: Vec<usize> = explicit.iter().map(|m| m.group).collect();
+        groups.dedup();
+        groups.len()
+    } else {
+        explicit.len()
+    };
+    let mods = explicit.iter().map(|m| MapMod { key: mod_key(&m.text), text: m.text.clone() }).collect();
     let subtitle = match item.map_tier {
         Some(tier) => format!("Tier {tier} · {}", item.class),
         None => item.class.clone(),
@@ -105,6 +155,7 @@ pub fn analyse(item: &Item) -> MapInfo {
         subtitle: if item.corrupted { format!("{subtitle} · Corrupted") } else { subtitle },
         props: item.map_props.clone(),
         mods,
+        modifiers,
     }
 }
 
@@ -266,6 +317,48 @@ mod tests {
         let info = analyse(&item::parse(text).unwrap());
         let props: Vec<(&str, &str)> = info.props.iter().map(|(l, v)| (l.as_str(), v.as_str())).collect();
         assert_eq!(props, [("Atlas Drops", "+75%"), ("Item Rarity", "+45%"), ("Monster Pack Size", "+29%")]);
+    }
+
+    /// The map from the Atlas Drops report, in full: six modifiers, one of
+    /// them on two lines plus reminder text.
+    const GLYPH: &str = "Item Class: Maps\nRarity: Rare\nGlyph Bearings\nMap (Tier 16)\n--------\n\
+        Atlas Drops: +75% (augmented)\nItem Rarity: +45% (augmented)\nMonster Pack Size: +29% (augmented)\n\
+        --------\nItem Level: 83\n--------\nMonster Level: 83\n--------\n\
+        { Prefix Modifier \"Freezing\" (Tier: 1) — Damage, Physical, Elemental, Cold }\n\
+        Monsters deal 99(90-110)% extra Physical Damage as Cold\n\
+        { Prefix Modifier \"Antagonist's\" (Tier: 1) }\n26(20-30)% increased number of Rare Monsters\n\
+        { Prefix Modifier \"Oppressive\" (Tier: 1) }\nMonsters have +60% chance to Suppress Spell Damage\n\
+        (40% of Damage from Suppressed Hits and Ailments they inflict is prevented)\n\
+        { Rare-only Suffix Modifier \"of Ghorr\" (Tier: 1) }\nArea contains an Evocator of Ghorr — Unscalable Value\n\
+        { Suffix Modifier \"of Enervation\" (Tier: 1) }\nMonsters steal Power, Frenzy and Endurance charges on Hit\n\
+        { Suffix Modifier \"of Insulation\" (Tier: 1) — Elemental, Fire, Cold, Lightning, Ailment }\n\
+        Monsters have 70% chance to Avoid Elemental Ailments\n\
+        (Elemental Ailments are Ignited, Scorched, Chilled, Frozen, Brittle, Shocked, and Sapped)\n--------\n\
+        Travel to a Map of this tier or lower by using this in a personal Map Device. Maps can only be used once.\n";
+
+    #[test]
+    fn atlas_mod_effect() {
+        let info = analyse(&item::parse(GLYPH).unwrap());
+        assert_eq!(info.modifiers, 6);
+        // 10 + 3 × 5 + 6 × 2 = 37%.
+        let effect = ModEffect { flat: 10, per_thread: 5, per_mod: 2, threads: 3 };
+        assert_eq!(effect.percent(info.modifiers), 37);
+        let props = with_effect(&info, &effect);
+        let props: Vec<(&str, &str)> = props.iter().map(|(l, v)| (l.as_str(), v.as_str())).collect();
+        assert_eq!(
+            props,
+            [("Atlas Drops", "+75% → +102%"), ("Item Rarity", "+45% → +61%"), ("Monster Pack Size", "+29% → +39%")]
+        );
+        // None at all: as the tooltip says.
+        assert_eq!(with_effect(&info, &ModEffect::default()), info.props);
+    }
+
+    #[test]
+    fn plain_copy_counts_lines() {
+        let info = analyse(&item::parse(MAP).unwrap());
+        assert_eq!(info.modifiers, 3);
+        let effect = ModEffect { flat: 10, ..Default::default() };
+        assert_eq!(with_effect(&info, &effect)[0].1, "+85% → +93%");
     }
 
     #[test]

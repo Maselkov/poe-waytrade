@@ -312,13 +312,24 @@ Maps, invitations, heist contracts and blueprints open the map check:
 
 - A one-line verdict at the top, such as "1 deadly mod · 1 warning ·
   5 unmarked". Unmarked mods are counted so they don't get skimmed past.
-- The map's rarity, pack size and "More ..." bonuses.
+- The map's Atlas Drops, rarity, pack size and "More ..." bonuses. Atlas
+  Drops, rarity and pack size also show what your atlas tree's increased
+  effect of Explicit Modifiers makes of them, e.g. "+75% → +102%" (see below).
 - Its poe.ninja price. For a rare map, that's the white map's price.
 - Its mods. Click a mod to cycle it through deadly → warning → good →
   unmarked.
 
 Marks are kept per profile (I/II/III). Reflect, no regen, less recovery,
 −max res, cannot leech, player curses and a few others come pre-marked.
+
+The settings page's Map check tab has your atlas tree's "increased effect of
+Explicit Modifiers on your Maps" under **Explicit**: a flat %, a % per Thread
+and a % per modifier (10, 5 and 2 to start), as the game's summary of your
+atlas stats lists them, and the dots for how many different Threads you use.
+Click a number to type it (on compositors with layer-shell), or use the
+mouse wheel. The tooltip doesn't include this bonus. The result is an
+estimate: rounded down, and a total that partly comes from elsewhere
+(quality, implicits) is scaled whole.
 
 **Price check** switches to the map's trade search. It searches the map's base
 ("Map (Tier 16)") and blight, with its More currency/scarabs/maps/cards

@@ -263,6 +263,12 @@ struct UiHotkey {
 struct UiAbout {
     Rml::String label, value;
 };
+// A map check atlas number on the settings page (SettingsPage::EffectField).
+struct UiEffect {
+    int index = 0;
+    Rml::String label, value;
+    bool editing = false;
+};
 struct UiLeague {
     Rml::String value, label, now;
     bool on = false;
@@ -328,6 +334,9 @@ struct Model {
     bool s_scaled = false;  // the output's scale isn't 1: Wine's cursor grows over the panels
     int s_profile = 1;
     bool s_reset_armed = false;
+    Rml::Vector<UiEffect> s_effects;
+    int s_threads = 3;
+    bool s_atlas = true;  // the atlas numbers (PoE1's maps)
     Rml::Vector<UiAbout> s_about;
     Rml::String s_note;
     bool s_note_error = false;
@@ -794,6 +803,13 @@ void OverlayUi::Impl::bind_model() {
     }
     c.RegisterArray<Rml::Vector<UiGroup>>();
     c.RegisterArray<Rml::Vector<UiListing>>();
+    if (auto h = c.RegisterStruct<UiEffect>()) {
+        h.RegisterMember("index", &UiEffect::index);
+        h.RegisterMember("label", &UiEffect::label);
+        h.RegisterMember("value", &UiEffect::value);
+        h.RegisterMember("editing", &UiEffect::editing);
+    }
+    c.RegisterArray<Rml::Vector<UiEffect>>();
     if (auto h = c.RegisterStruct<UiMapStat>()) {
         h.RegisterMember("label", &UiMapStat::label);
         h.RegisterMember("value", &UiMapStat::value);
@@ -901,6 +917,9 @@ void OverlayUi::Impl::bind_model() {
     c.Bind("s_scaled", &model.s_scaled);
     c.Bind("s_profile", &model.s_profile);
     c.Bind("s_reset_armed", &model.s_reset_armed);
+    c.Bind("s_effects", &model.s_effects);
+    c.Bind("s_threads", &model.s_threads);
+    c.Bind("s_atlas", &model.s_atlas);
     c.Bind("s_about", &model.s_about);
     c.Bind("s_note", &model.s_note);
     c.Bind("s_note_error", &model.s_note_error);
@@ -1020,6 +1039,16 @@ void OverlayUi::Impl::bind_model() {
     settings_event("scale_step", [arg](SettingsPage& s, Args a) { s.step_scale(arg(a)); });
     settings_event("settings_profile", [arg](SettingsPage& s, Args a) { s.set_map_profile(arg(a)); });
     settings_event("map_reset", [](SettingsPage& s, Args) { s.reset_map_marks(); });
+    settings_event("threads_pick", [arg](SettingsPage& s, Args a) { s.pick_map_threads(arg(a)); });
+    settings_event("effect_edit", [arg](SettingsPage& s, Args a) { s.edit_effect(arg(a)); });
+    // effect_scroll(field): the wheel steps it by 1 (also where typing isn't
+    // available).
+    c.BindEventCallback("effect_scroll", [this](Rml::DataModelHandle, Rml::Event& ev, const Rml::VariantList& args) {
+        float delta = ev.GetParameter<float>("wheel_delta_y", 0);
+        if (price_check && !args.empty() && delta != 0)
+            price_check->settings().step_effect(args[0].Get<int>(), delta < 0 ? 1 : -1);
+        ev.StopPropagation();
+    });
     settings_event("settings_reset", [](SettingsPage& s, Args) { s.reset_defaults(); });
     handle = c.GetModelHandle();
 }
@@ -1541,6 +1570,13 @@ void OverlayUi::Impl::sync_settings(PriceCheck& pc, Model& m) {
     m.s_compact_graph = v.compact_graph;
     m.s_profile = s.map_profile();
     m.s_reset_armed = s.reset_armed();
+    m.s_atlas = !is_poe2();
+    m.s_threads = v.map_threads;
+    for (int i = 0; i < SettingsPage::kEffectFields; i++) {
+        bool editing = s.effect_editing() == i;
+        Rml::String value = editing ? s.effect_text() : std::to_string(v.map_effect[i]);
+        m.s_effects.push_back({i, SettingsPage::effect_label(i), value, editing});
+    }
 
     m.s_about.push_back({"Overlay", POE_WAYTRADE_VERSION});
     m.s_about.push_back({"Daemon", s.loaded() ? s.daemon_version() : "not answering"});

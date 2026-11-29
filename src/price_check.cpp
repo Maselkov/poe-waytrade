@@ -132,7 +132,8 @@ void PriceCheck::update(WaylandInput& input, Clock::time_point now, int frame_he
 
     if (copy_queued_ && (input.selection_saved() || now > copy_queued_until_)) send_copy_keys(input);
     // Not while typing into a panel: the keyboard isn't the game's then.
-    stash_scroll_.update(input, keyboard_, frame_height, settings_.values().stash_scroll && !grab_.active());
+    bool typing = grab_.active() || settings_.typing();
+    stash_scroll_.update(input, keyboard_, frame_height, settings_.values().stash_scroll && !typing);
     if (waiting_) wait_for_clipboard(input, now);
     int game_clicks = input.take_game_clicks();
     apply_closing_rules(input, game_clicks, now);

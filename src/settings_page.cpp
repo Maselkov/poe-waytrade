@@ -22,6 +22,27 @@ const char* const kHotkeyKeys[SettingsPage::kActions] = {
 
 int index(SettingsPage::Action a) { return (int)a; }
 
+const char* const kEffectKeys[SettingsPage::kEffectFields] = {"map_effect", "map_effect_thread", "map_effect_mod"};
+constexpr int kEffectMax = 999;  // the daemon's limit too
+
+// Digits only, so the keyboard layout doesn't matter: the top row and the
+// keypad.
+char digit(uint32_t code) {
+    switch (code) {
+    case KEY_1: case KEY_KP1: return '1';
+    case KEY_2: case KEY_KP2: return '2';
+    case KEY_3: case KEY_KP3: return '3';
+    case KEY_4: case KEY_KP4: return '4';
+    case KEY_5: case KEY_KP5: return '5';
+    case KEY_6: case KEY_KP6: return '6';
+    case KEY_7: case KEY_KP7: return '7';
+    case KEY_8: case KEY_KP8: return '8';
+    case KEY_9: case KEY_KP9: return '9';
+    case KEY_0: case KEY_KP0: return '0';
+    default: return 0;
+    }
+}
+
 std::string scale_text(double scale) {
     char buf[16];
     snprintf(buf, sizeof buf, "%.2f", scale);
@@ -92,6 +113,9 @@ void SettingsPage::update(WaylandInput& input, int game_clicks) {
         client_.send_raw(in_flight_);
     }
 
+    grab_.poll();
+    handle_effect_keys();
+
     if (bindings_dirty_) {
         input.set_bindings(bindings());
         bindings_dirty_ = false;
@@ -141,6 +165,9 @@ void SettingsPage::apply_reply(const PriceReply& reply) {
         else if (key == "startup_notice") v.startup_notice = value != "off";
         else if (key == "copy_check") v.copy_check = value == "on";
         else if (key == "compact_graph") v.compact_graph = value == "on";
+        else if (key == "map_threads") v.map_threads = std::clamp(atoi(value.c_str()), 0, 3);
+        for (int i = 0; i < kEffectFields; i++)
+            if (key == kEffectKeys[i]) v.map_effect[i] = std::clamp(atoi(value.c_str()), 0, kEffectMax);
         for (int i = 0; i < kActions; i++)
             if (key == kHotkeyKeys[i]) v.hotkeys[i] = parse_combo(value);
     }
@@ -185,6 +212,7 @@ void SettingsPage::open() {
 void SettingsPage::close() {
     if (!visible_) return;
     visible_ = false;
+    end_effect_edit(true);
     cancel_capture();
     warning_.reset();
     reset_armed_ = false;
@@ -192,6 +220,7 @@ void SettingsPage::close() {
 }
 
 void SettingsPage::set_tab(Tab tab) {
+    end_effect_edit(true);
     cancel_capture();
     warning_.reset();
     reset_armed_ = false;
@@ -389,6 +418,97 @@ void SettingsPage::set_map_profile(int profile) {
     set_note("");
 }
 
+const char* SettingsPage::effect_label(int field) {
+    switch (field) {
+    case Flat: return "%";
+    case PerThread: return "% per Thread";
+    case PerMod: return "% per modifier";
+    }
+    return "";
+}
+
+void SettingsPage::pick_map_threads(int n) {
+    if (n < 1 || n > 3) return;
+    if (n == values_.map_threads) n--;
+    values_.map_threads = n;
+    set("map_threads", std::to_string(n));
+    set_note("");
+}
+
+void SettingsPage::set_effect(int field, int value) {
+    if (field < 0 || field >= kEffectFields) return;
+    value = std::clamp(value, 0, kEffectMax);
+    if (value == values_.map_effect[field]) return;
+    values_.map_effect[field] = value;
+    set(kEffectKeys[field], std::to_string(value));
+    set_note("");
+}
+
+void SettingsPage::step_effect(int field, int delta) {
+    if (field < 0 || field >= kEffectFields || delta == 0) return;
+    if (editing_ == field) end_effect_edit(true);
+    set_effect(field, values_.map_effect[field] + delta);
+}
+
+void SettingsPage::edit_effect(int field) {
+    if (field < 0 || field >= kEffectFields || editing_ == field) return;
+    if (!grab_.supported()) {
+        set_note("Typing needs a compositor with layer-shell (KDE Plasma, Sway, Hyprland). Use the mouse wheel.");
+        return;
+    }
+    // From one field to another keeps what was typed, and the keyboard.
+    if (editing_) {
+        int old = *editing_;
+        if (!edit_fresh_ && !edit_text_.empty()) set_effect(old, atoi(edit_text_.c_str()));
+    } else {
+        grab_.take();
+    }
+    editing_ = field;
+    edit_text_ = std::to_string(values_.map_effect[field]);
+    edit_fresh_ = true;
+    reset_armed_ = false;
+    set_note("");
+}
+
+void SettingsPage::end_effect_edit(bool apply) {
+    if (!editing_) return;
+    int field = *editing_;
+    editing_.reset();
+    grab_.release();
+    // An emptied field is 0.
+    if (apply && !edit_fresh_) set_effect(field, atoi(edit_text_.c_str()));
+    changed();
+}
+
+void SettingsPage::handle_effect_keys() {
+    std::vector<KeyboardGrab::Key> keys = grab_.take_keys();
+    if (!editing_ || keys.empty()) return;
+    for (const KeyboardGrab::Key& k : keys) {
+        if (char c = digit(k.code)) {
+            if (edit_fresh_ || edit_text_ == "0") edit_text_.clear();
+            edit_fresh_ = false;
+            if (edit_text_.size() < 3) edit_text_ += c;
+        } else if (k.code == KEY_BACKSPACE) {
+            if (edit_fresh_) edit_text_.clear();
+            else if (!edit_text_.empty()) edit_text_.pop_back();
+            edit_fresh_ = false;
+        } else if (k.code == KEY_DELETE) {
+            edit_text_.clear();
+            edit_fresh_ = false;
+        } else if (k.code == KEY_TAB) {
+            int next = (*editing_ + (k.shift ? kEffectFields - 1 : 1)) % kEffectFields;
+            edit_effect(next);
+        } else if (k.code == KEY_ENTER || k.code == KEY_KPENTER) {
+            end_effect_edit(true);
+            return;
+        } else if (k.code == KEY_ESC) {
+            end_effect_edit(false);
+            return;
+        }
+    }
+    changed();
+}
+
 void SettingsPage::reset_map_marks() {
     if (!reset_armed_) {
         reset_armed_ = true;
@@ -404,6 +524,10 @@ void SettingsPage::reset_defaults() {
     cancel_capture();
     warning_.reset();
     Values defaults;
+    // The map check's atlas numbers are on the Map tab: the reset keeps
+    // them (so does the daemon's).
+    defaults.map_effect = values_.map_effect;
+    defaults.map_threads = values_.map_threads;
     if (defaults.hotkeys != values_.hotkeys) bindings_dirty_ = true;
     values_ = defaults;
     send("SET\nreset");
