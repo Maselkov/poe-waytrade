@@ -2123,6 +2123,39 @@ fn gem_filters(item: &Item, data: &TradeData) -> Vec<Filter> {
         let on = item.quality >= 20 || (item.quality >= 16 && !transfigured);
         filters.push(property(format!("Quality {}%", item.quality), "quality", item.quality, 23.0, on));
     }
+    filters.extend(imbued_filters(item, data));
+    filters
+}
+
+/// An imbued gem is worth its built-in support: searched as imbued, with
+/// that support (the trade site's "imbued" stats, one per support). A plain
+/// gem's search leaves imbued ones in: one listed for less is competition.
+fn imbued_filters(item: &Item, data: &TradeData) -> Vec<Filter> {
+    if !item.imbued && item.imbued_support.is_none() {
+        return Vec::new();
+    }
+    let filter = |label: String, target: Target| Filter {
+        label,
+        target,
+        min: None,
+        slider: None,
+        draw_slider: false,
+        step: 1.0,
+        max_roll: false,
+        default_on: true,
+        section: Section::Gem,
+        tier: None,
+        increased: None,
+        max: None,
+        roll: None,
+    };
+    let mut filters = vec![filter("Imbued gem".into(), Target::Flag("misc_filters", "gem_imbued"))];
+    if let Some(support) = &item.imbued_support {
+        match data.stats.get(&("imbued".to_string(), support.clone())) {
+            Some(id) => filters.push(filter(support.clone(), Target::Stat(id.clone()))),
+            None => eprintln!("trade: no imbued stat for {support:?}"),
+        }
+    }
     filters
 }
 
@@ -2644,7 +2677,8 @@ pub fn column_name(label: &str) -> String {
 /// "ilvl", "sockets" ("R-G-B B"), "influence" (one per influence), "dps",
 /// "enchant", "implicit", then the mods: "fractured", "explicit", "crafted",
 /// "veiled" and others the trade site marks by domain (e.g. "desecrated"),
-/// then "mirrored", "corrupted", "unidentified".
+/// then "imbued" (an imbued gem's support), "mirrored", "corrupted",
+/// "unidentified".
 pub type Preview = Vec<(&'static str, String, Option<u32>)>;
 
 /// Mod domains the preview colours; others count as plain explicit mods.
@@ -2730,6 +2764,10 @@ fn item_preview(item: &Value) -> Preview {
                 out.push((kind, line.to_string(), if i == 0 { tier } else { None }));
             }
         }
+    }
+    // An imbued gem's built-in support ("Supported by Level 1 [SupportLifetap|Lifetap]").
+    if let Some(text) = item["builtInSupport"]["description"].as_str() {
+        out.push(("imbued", strip_markup(text), None));
     }
     if item["duplicated"].as_bool() == Some(true) {
         out.push(("mirrored", "Mirrored".to_string(), None));
@@ -3741,6 +3779,50 @@ mod tests {
         assert_eq!(gem_tag(&item).as_deref(), Some("Level 20 · 23%"));
         assert_eq!(item_preview(&item)[0], ("rarity", "gem".into(), None));
         assert!(gem_tag(&json!({ "frameType": 2 })).is_none());
+    }
+
+    #[test]
+    fn imbued_gem() {
+        let data = real_data();
+        let item = crate::item::parse(crate::item::tests::AUTOEXERTION).unwrap();
+        let filters = build_filters(&item, &data, Preset::Normal);
+        let shown: Vec<(&str, bool)> = filters.iter().map(|f| (f.label.as_str(), f.default_on)).collect();
+        assert_eq!(
+            shown,
+            vec![
+                ("Gem level 1", false),
+                ("Quality 18%", true),
+                ("Imbued gem", true),
+                ("Supported by Level 1 Lifetap", true)
+            ]
+        );
+        let chosen: Vec<Option<Bounds>> = filters.iter().map(|f| f.default_on.then_some((f.min, f.max))).collect();
+        let opts = SearchOptions {
+            six_link: false,
+            unidentified: false,
+            orbs_only: false,
+            base_only: false,
+            corrupted: Corrupted::Yes,
+            preset: Preset::Normal,
+            status: Status::Instant,
+        };
+        let q = query(&item, &filters, &chosen, opts);
+        assert_eq!(q["query"]["type"], "Autoexertion");
+        assert_eq!(q["query"]["filters"]["misc_filters"]["filters"]["gem_imbued"], json!({ "option": "true" }));
+        assert_eq!(stat_ids(&q), vec![json!({ "id": "imbued.pseudo_built_in_support|3918067187" })]);
+
+        // A plain gem's search leaves imbued ones in.
+        let plain = gem("Arc", "20", 0, false);
+        assert!(build_filters(&plain, &data, Preset::Normal).iter().all(|f| f.label != "Imbued gem"));
+
+        // A listing's support, as the trade site's fetch has it.
+        let listed = json!({ "frameType": 4, "typeLine": "Autoexertion Support", "corrupted": true,
+            "builtInSupport": { "description": "Supported by Level 1 [SupportLifetap|Lifetap]", "domain": "imbued",
+                "hash": "imbued.pseudo_built_in_support|3918067187" } });
+        let preview = item_preview(&listed);
+        let tail: Vec<&str> = preview.iter().rev().take(2).map(|(k, _, _)| *k).collect();
+        assert_eq!(tail, vec!["corrupted", "imbued"]);
+        assert!(preview.contains(&("imbued", "Supported by Level 1 Lifetap".to_string(), None)));
     }
 
     fn stat_ids(q: &Value) -> Vec<Value> {

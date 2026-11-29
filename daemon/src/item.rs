@@ -69,6 +69,10 @@ pub struct Item {
     pub fractured_item: bool,
     pub synthesised: bool,
     pub mirrored: bool,
+    /// A gem's "Imbued" line, and its built-in support as the line words it
+    /// ("Supported by Level 1 Lifetap", the zero-width space dropped).
+    pub imbued: bool,
+    pub imbued_support: Option<String>,
     /// Influences from "Shaper Item"-style lines, as trade keys ("shaper").
     pub influences: Vec<&'static str>,
     /// "Searing Exarch Item" / "Eater of Worlds Item": an eldritch implicit,
@@ -563,6 +567,12 @@ pub fn parse(text: &str) -> Option<Item> {
             item.synthesised = true;
         } else if *line == "Mirrored" {
             item.mirrored = true;
+        } else if *line == "Imbued" {
+            item.imbued = true;
+        } else if item.rarity == "Gem" && line.starts_with("Supported by Level ") {
+            // An imbued gem's built-in support. Other items word theirs
+            // "Socketed Gems are Supported by …".
+            item.imbued_support = Some(line.to_string());
         } else if *line == "Searing Exarch Item" {
             item.searing.get_or_insert(None);
         } else if *line == "Eater of Worlds Item" {
@@ -705,6 +715,34 @@ pub(crate) mod tests {
     fn poe2(name: &str) -> Item {
         let path = format!("{}/fixtures/poe2/items/{name}.txt", env!("CARGO_MANIFEST_DIR"));
         parse(&std::fs::read_to_string(&path).unwrap()).unwrap_or_else(|| panic!("{name} didn't parse"))
+    }
+
+    /// An imbued gem as Ctrl+C copies it: a zero-width space before the
+    /// support's name, as in the trade site's copy of a listing.
+    pub(crate) const AUTOEXERTION: &str = "Item Class: Skill Gems\nRarity: Gem\nAutoexertion\n--------\n\
+        Warcry, Trigger, Spell\nLevel: 1\nCooldown Time: 0.60 sec\nCast Time: Instant\nQuality: +18% (augmented)\n\
+        --------\nRequirements:\nLevel: 24\nStr: 58\n--------\n\
+        Reserves mana based on the supported warcries to cause those warcries to be repeatedly triggered.\n\
+        --------\nSupported Warcries will Trigger when their Cooldown is over\n\
+        This Skill's Mana Reservation is the total of the Mana Reservations of Supported Skills, and cannot be \
+        further modified\n--------\nAutoexertion Support\n--------\nReservation Override: 20% Mana\n\
+        Cooldown Time: 0.20 sec\n--------\n\
+        Supports warcry skills. Cannot support retaliation skills or modify the skills of minions.\n--------\n\
+        Supported Warcries are Triggered when their Cooldowns are over\nSupported Skills' Base Mana Cost is 10\n\
+        Supported Warcries do not grant Buffs or Charges to You or Allies\n\nAdditional Effects From Quality:\n\
+        Supported Skills have +9(0-10)% increased Cooldown Recovery Rate\n--------\nExperience: 1/118,383\n\
+        --------\nSupported by Level 1 \u{200b}Lifetap\n--------\n\
+        Place into an item socket to gain this skill. Right click to remove from a socket.\n--------\n\
+        Corrupted\n--------\nImbued\n";
+
+    #[test]
+    fn imbued_gem() {
+        let gem = parse(AUTOEXERTION).unwrap();
+        assert_eq!((gem.base.as_str(), gem.gem_level, gem.quality), ("Autoexertion", Some(1), 18));
+        assert!(gem.imbued && gem.corrupted);
+        assert_eq!(gem.imbued_support.as_deref(), Some("Supported by Level 1 Lifetap"));
+        let plain = parse("Item Class: Skill Gems\nRarity: Gem\nArc\n--------\nLevel: 20\n").unwrap();
+        assert!(!plain.imbued && plain.imbued_support.is_none());
     }
 
     fn kinds(item: &Item, kind: ModKind) -> Vec<&str> {

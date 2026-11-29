@@ -471,7 +471,13 @@
   {
    "id": "imbued",
    "label": "Imbued",
-   "entries": []
+   "entries": [
+    {
+     "id": "imbued.pseudo_built_in_support|3918067187",
+     "text": "Supported by Level 1 Lifetap",
+     "type": "imbued"
+    }
+   ]
   },
   {
    "id": "fractured",

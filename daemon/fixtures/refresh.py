@@ -91,6 +91,8 @@ STAT_TEXTS = {
     # Stats with fixed numbers in their text.
     "#% chance to gain Onslaught for 4 seconds on Kill",
     "Gain Unholy Might for 4 seconds on Critical Strike",
+    # An imbued gem's built-in support (trade.rs's imbued gem test).
+    "Supported by Level 1 Lifetap",
 }
 
 # Fields the daemon doesn't read and that only make the files big.
