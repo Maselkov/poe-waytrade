@@ -150,7 +150,11 @@ def main():
         # The Light of Meaning: one line for its 13 alternative mods.
         ("UniqueJewel", "ninja-unique-jewel.json", lambda line: line["name"] == "The Light of Meaning"),
         ("SkillGem", "ninja-skill-gem.json", lambda line: line["name"] == "Arc"),
-        ("Map", "ninja-map.json", lambda line: line["name"] == "Nightmare Map"),
+        # Conquerors' and Elder guardians' maps by their implicit, the Shaper
+        # guardians' by base, and a plain map they mustn't be priced as.
+        ("Map", "ninja-map.json",
+         lambda line: line["name"] in ("Nightmare Map", "Drox Map (Tier 16)", "The Enslaver Map (Tier 16)",
+                                       "Shaper Guardian Map", "Map (Tier 16)")),
         ("Viscera", "ninja-viscera.json", lambda line: line["name"] == "Coven Queen's Crown"),
         ("ClusterJewel", "ninja-cluster-jewel.json",
          lambda line: line["name"] in ("10% increased Spell Damage", "Minions deal 10% increased Damage")),
