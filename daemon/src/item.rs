@@ -300,6 +300,8 @@ pub(crate) fn mod_line(line: &str) -> ModLine {
 /// Map properties shown in the map check, in this order.
 const MAP_PROPS: &[&str] = &[
     "Item Quantity",
+    // Newer maps show this where they used to show item quantity.
+    "Atlas Drops",
     "Item Rarity",
     "Monster Pack Size",
     "More Currency",

@@ -145,7 +145,12 @@
 //!   response: status   map | not_map | bad_request
 //!     title    <map name>
 //!     subtitle <tier, class>
-//!     stat     <label> <value>            (quantity, rarity, pack size, ...)
+//!     stat     <label> <value> <value 1> <value 2> <value 3>
+//!                                         (quantity, rarity, pack size, ...;
+//!                                         <value> is the active profile's,
+//!                                         then each profile's, with its atlas
+//!                                         tree's explicit mod effect:
+//!                                         "+75% → +102%")
 //!     mod      <key> <text> <marks>       (marks: one of d/w/g/- per profile)
 //!     profile  <active profile, 1-3>
 //!     price    <label> <chaos> <divine> <listings>   (poe.ninja, if listed;
@@ -575,7 +580,9 @@ fn change_settings(state: &State, changes: &str) -> String {
     let mut new = settings.clone();
     for line in changes.lines().filter(|l| !l.trim().is_empty()) {
         if line.trim() == "reset" {
-            new = settings::Settings::default();
+            // The map check's atlas numbers are on the Map tab, which the
+            // reset link isn't on: they stay.
+            new = settings::Settings { map_effects: new.map_effects, ..settings::Settings::default() };
             continue;
         }
         let (key, value) = line.split_once('\t').unwrap_or((line, ""));
@@ -666,10 +673,20 @@ fn map_check(state: &State, text: &str) -> String {
         return "status\tnot_map\nmessage\tNot a map\n".to_string();
     }
     let info = mapcheck::analyse(&item);
+    // Each profile's values, with its atlas tree's increased effect of
+    // explicit mods (PoE2's waystones have none).
+    let effects = state.settings.lock().unwrap().map_effects;
+    let effects = if item.class == "Waystones" { [mapcheck::ModEffect::NONE; mapcheck::PROFILES] } else { effects };
+    let by_profile: Vec<_> = effects.iter().map(|e| mapcheck::with_effect(&info, e)).collect();
     let marks = state.map_marks.lock().unwrap();
     let mut out = format!("status\tmap\ntitle\t{}\nsubtitle\t{}\n", clean(&info.title), clean(&info.subtitle));
-    for (label, value) in &info.props {
-        let _ = writeln!(out, "stat\t{}\t{}", clean(label), clean(value));
+    for (i, (label, _)) in info.props.iter().enumerate() {
+        let current = &by_profile[marks.profile - 1][i].1;
+        let _ = write!(out, "stat\t{}\t{}", clean(label), clean(current));
+        for values in &by_profile {
+            let _ = write!(out, "\t{}", clean(&values[i].1));
+        }
+        out.push('\n');
     }
     for m in &info.mods {
         let _ = writeln!(out, "mod\t{}\t{}\t{}", clean(&m.key), clean(&m.text), marks.get(&m.key));

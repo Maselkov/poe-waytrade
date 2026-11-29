@@ -6,6 +6,7 @@
 
 #include "daemon_client.h"
 #include "hotkeys.h"
+#include "wl_grab.h"
 #include "wl_input.h"
 
 #include <array>
@@ -26,6 +27,11 @@ public:
     enum class Action { Quick, Locked, MapAlias, Settings, Displays };
     static constexpr int kActions = 5;
 
+    struct MapEffect {
+        std::array<int, 3> fields = {10, 5, 2};  // by EffectField
+        int threads = 3;                         // different Threads used with a map, 0-3
+        bool operator==(const MapEffect&) const = default;
+    };
     struct Values {
         std::string league = "auto";
         std::string status = "instant";  // instant | available | any
@@ -40,6 +46,9 @@ public:
         bool startup_notice = true;   // the "Waytrade is running" toast
         bool copy_check = false;      // the user's own Ctrl+C opens a quick look
         bool compact_graph = false;   // a single price's week as a small graph in its row
+        // Per map check profile: the atlas tree's increased effect of
+        // explicit modifiers on maps; the map check scales drop bonuses by it.
+        std::array<MapEffect, 3> map_effects;
         static std::array<KeyCombo, kActions> defaults();
     };
 
@@ -116,7 +125,21 @@ public:
     void set_status(const std::string& status);
     void step_min(int delta);  // percent
 
-    // Map check
+    // Map check. The atlas numbers below are the active profile's.
+    enum EffectField { Flat, PerThread, PerMod };
+    static constexpr int kEffectFields = 3;
+    static const char* effect_label(int field);
+    // Clicking the n-th dot uses n Threads; clicking the last one lit, one
+    // fewer (so 0 is a click away).
+    void pick_map_threads(int n);
+    void step_effect(int field, int delta);  // the mouse wheel
+    // A click types into the field, taking the keyboard where the
+    // compositor lets us (wl_grab.h): digits, Backspace, Tab, Enter, Esc.
+    void edit_effect(int field);
+    std::optional<int> effect_editing() const { return editing_; }
+    const std::string& effect_text() const { return edit_text_; }
+    // The keyboard is ours (the game's keys don't reach it).
+    bool typing() const { return grab_.active(); }
     void set_map_profile(int profile);
     // Two clicks: the first asks, the second resets.
     void reset_map_marks();
@@ -132,6 +155,11 @@ private:
     void assign(Action action, KeyCombo combo);
     void set_note(std::string note, bool error = false);
     std::vector<HotkeyBinding> bindings() const;
+    void set_effect(int field, int value);
+    MapEffect& active_effect() { return values_.map_effects[std::clamp(map_profile_, 1, 3) - 1]; }
+    void send_effect();
+    void end_effect_edit(bool apply);
+    void handle_effect_keys();
 
     uint64_t revision_ = 0;
     bool visible_ = false;
@@ -150,6 +178,10 @@ private:
     bool cancel_requested_ = false;
     std::optional<Warning> warning_;
     bool reset_armed_ = false;
+    KeyboardGrab grab_;
+    std::optional<int> editing_;  // EffectField
+    std::string edit_text_;
+    bool edit_fresh_ = false;  // the first digit replaces the value
 
     // Requests go out one at a time, in order: SETTINGS first, then changes.
     DaemonClient client_;

@@ -10,6 +10,7 @@ use std::io;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, Ordering};
 
+use crate::mapcheck::{ModEffect, PROFILES};
 use crate::trade::Status;
 
 /// League settings that follow poe.ninja into each new league rather than
@@ -38,6 +39,9 @@ pub const KEYS: &[&str] = &[
     "copy_check",
     "compact_graph",
     "orbs_only",
+    "map_effect.1",
+    "map_effect.2",
+    "map_effect.3",
 ];
 
 /// Areas where the display price check starts by itself: mob-free rooms of
@@ -84,6 +88,9 @@ pub struct Settings {
     /// exalted or divines). Not on the settings page: the price panel's
     /// "Price" header switches it, and the last choice is kept.
     pub orbs_only: bool,
+    /// The atlas tree's increased effect of explicit modifiers, per map
+    /// check profile: the map check scales its drop bonuses by it.
+    pub map_effects: [ModEffect; PROFILES],
 }
 
 /// Each a key combination as the layer matches it: modifiers and an evdev
@@ -120,6 +127,7 @@ impl Default for Settings {
             copy_check: false,
             compact_graph: false,
             orbs_only: true,
+            map_effects: [ModEffect::default(); PROFILES],
         }
     }
 }
@@ -251,7 +259,10 @@ impl Settings {
             "copy_check" => if self.copy_check { "on" } else { "off" }.to_string(),
             "compact_graph" => if self.compact_graph { "on" } else { "off" }.to_string(),
             "orbs_only" => if self.orbs_only { "on" } else { "off" }.to_string(),
-            _ => String::new(),
+            _ => match effect_profile(key) {
+                Some(p) => self.map_effects[p].format(),
+                None => String::new(),
+            },
         }
     }
 
@@ -351,7 +362,13 @@ impl Settings {
                 }
                 self.cursor = value.to_string();
             }
-            _ => return Err(format!("Unknown setting {key}")),
+            _ => match effect_profile(key) {
+                Some(p) => {
+                    self.map_effects[p] = ModEffect::parse(value)
+                        .ok_or("Explicit modifier effect is three numbers to 999% and 0 to 3 Threads")?;
+                }
+                None => return Err(format!("Unknown setting {key}")),
+            },
         }
         Ok(())
     }
@@ -360,6 +377,12 @@ impl Settings {
     pub fn lines(&self) -> String {
         KEYS.iter().map(|k| format!("setting\t{k}\t{}\n", self.get(k))).collect()
     }
+}
+
+/// "map_effect.2" -> 1: the profile's index.
+fn effect_profile(key: &str) -> Option<usize> {
+    let p: usize = key.strip_prefix("map_effect.")?.parse().ok()?;
+    (1..=PROFILES).contains(&p).then(|| p - 1)
 }
 
 fn format_scale(n: f64) -> String {
@@ -447,6 +470,11 @@ mod tests {
         assert_eq!(s.get("ui_scale"), "1.25");
         assert_eq!(s.hotkeys.quick, "alt+shift+33");
         assert_eq!(s.hotkeys.map_alias, "");
+        assert_eq!(s.get("map_effect.2"), "10,5,2,3");
+        s.set("map_effect.2", "16,0,3,1").unwrap();
+        assert_eq!(s.map_effects[1], ModEffect { flat: 16, per_thread: 0, per_mod: 3, threads: 1 });
+        assert_eq!(s.map_effects[0], ModEffect::default(), "other profiles keep theirs");
+        assert_eq!(s.get("map_effect.2"), "16,0,3,1");
         for (key, value) in [
             ("min_percent", "20"),
             ("min_percent", "x"),
@@ -463,6 +491,11 @@ mod tests {
             ("startup_notice", "maybe"),
             ("copy_check", "maybe"),
             ("compact_graph", "maybe"),
+            ("map_effect.1", "10,5,2"),
+            ("map_effect.1", "10,5,2,4"),
+            ("map_effect.0", "10,5,2,3"),
+            ("map_effect.4", "10,5,2,3"),
+            ("map_effect", "10,5,2,3"),
             ("nonsense", "1"),
         ] {
             let before = s.clone();

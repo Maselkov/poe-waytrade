@@ -94,6 +94,9 @@ struct TradeSummary {
 
 struct MapStat {
     std::string label, value;
+    // Each profile's value (its atlas tree's explicit mod effect applied);
+    // empty from an older daemon.
+    std::vector<std::string> by_profile;
 };
 
 struct MapMod {
