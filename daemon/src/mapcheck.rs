@@ -257,6 +257,18 @@ mod tests {
     }
 
     #[test]
+    fn atlas_drops() {
+        let text = "Item Class: Maps\nRarity: Rare\nGlyph Bearings\nMap (Tier 16)\n--------\n\
+                    Atlas Drops: +75% (augmented)\nItem Rarity: +45% (augmented)\nMonster Pack Size: +29% (augmented)\n\
+                    --------\nItem Level: 83\n--------\nMonster Level: 83\n--------\n\
+                    Monsters steal Power, Frenzy and Endurance charges on Hit\n--------\n\
+                    Travel to a Map of this tier or lower by using this in a personal Map Device. Maps can only be used once.\n";
+        let info = analyse(&item::parse(text).unwrap());
+        let props: Vec<(&str, &str)> = info.props.iter().map(|(l, v)| (l.as_str(), v.as_str())).collect();
+        assert_eq!(props, [("Atlas Drops", "+75%"), ("Item Rarity", "+45%"), ("Monster Pack Size", "+29%")]);
+    }
+
+    #[test]
     fn advanced_map() {
         // Every mod has a header; the instructions section has none.
         let text = MAP
