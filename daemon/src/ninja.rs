@@ -528,6 +528,7 @@ pub(crate) mod tests {
     const ITEMS: &[(&str, &str)] = &[
         ("UniqueArmour", include_str!("../fixtures/ninja-unique-armour.json")),
         ("UniqueMap", include_str!("../fixtures/ninja-unique-map.json")),
+        ("UniqueJewel", include_str!("../fixtures/ninja-unique-jewel.json")),
         ("SkillGem", include_str!("../fixtures/ninja-skill-gem.json")),
         ("Map", include_str!("../fixtures/ninja-map.json")),
         ("Viscera", include_str!("../fixtures/ninja-viscera.json")),

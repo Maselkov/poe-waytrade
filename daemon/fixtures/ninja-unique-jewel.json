@@ -1,0 +1,70 @@
+{
+ "lines": [
+  {
+   "id": 118579,
+   "name": "The Light of Meaning",
+   "baseType": "Prismatic Jewel",
+   "itemClass": 3,
+   "sparkLine": {
+    "totalChange": -17.43,
+    "data": [
+     0,
+     11.01,
+     0.92,
+     17.43,
+     -8.26,
+     -8.26,
+     -17.43
+    ]
+   },
+   "itemType": "Jewel",
+   "chaosValue": 9.0,
+   "exaltedValue": 10.83,
+   "divineValue": 0.07,
+   "count": 399,
+   "detailsId": "the-light-of-meaning-prismatic-jewel",
+   "listingCount": 6443,
+   "explicitModifiers": [
+    {
+     "text": "Passive Skills in Radius also grant +2 to all Attributes"
+    },
+    {
+     "text": "Passive Skills in Radius also grant 5% increased Global Critical Strike Chance"
+    },
+    {
+     "text": "Passive Skills in Radius also grant 6% increased Fire Damage"
+    },
+    {
+     "text": "Passive Skills in Radius also grant 6% increased Lightning Damage"
+    },
+    {
+     "text": "Passive Skills in Radius also grant 7% increased Armour"
+    },
+    {
+     "text": "Passive Skills in Radius also grant 6% increased Physical Damage"
+    },
+    {
+     "text": "Passive Skills in Radius also grant +5 to maximum Mana"
+    },
+    {
+     "text": "Passive Skills in Radius also grant 6% increased Cold Damage"
+    },
+    {
+     "text": "Passive Skills in Radius also grant +5 to maximum Life"
+    },
+    {
+     "text": "Passive Skills in Radius also grant 7% increased Evasion Rating"
+    },
+    {
+     "text": "Passive Skills in Radius also grant +4% to Chaos Resistance"
+    },
+    {
+     "text": "Passive Skills in Radius also grant 6% increased Chaos Damage"
+    },
+    {
+     "text": "Passive Skills in Radius also grant 3% increased Energy Shield"
+    }
+   ]
+  }
+ ]
+}

@@ -149,7 +149,9 @@ PoE2 works the same way, with a few differences:
 - **Hotkeys:** PoE2 can move with WASD, and the game sees every hotkey too,
   so Ctrl+D would walk your character away. PoE2's defaults are **Ctrl+\`**
   (the key under Esc) for a quick look, **Ctrl+Alt+\`** for a locked panel
-  and **Ctrl+Alt+S** for the settings. There's no Alt+D or Ctrl+Alt+F.
+  and **Ctrl+Alt+S** for the settings. **Ctrl+Shift+\`** opens the item on
+  [poe2wiki.net](https://www.poe2wiki.net) instead of Ctrl+W. There's no
+  Alt+D or Ctrl+Alt+F.
 - **Copying:** the overlay sends Ctrl+Alt+C, PoE2's advanced copy, with the
   mod tiers and ranges.
 - **Prices:** in Exalted Orbs below a Divine Orb. poe.ninja's PoE2 prices
@@ -175,6 +177,7 @@ only, so for PoE2 the launcher always starts the daemon.
 | **Ctrl+C** | Your own copy of an item opens a quick look too, if turned on in the settings (off by default). |
 | **Ctrl+Alt+S** | Settings. Also the gear at the top left of a panel. |
 | **Ctrl+Alt+F** | Item displays: prices every display on screen (vault reliquaries, Heist curios) until you leave the area (see below). It starts by itself in vaults and Heist; this starts it anywhere else, or stops it. Can be turned off. |
+| **Ctrl+W** | Opens the hovered item's page on [poewiki.net](https://www.poewiki.net) in your browser: a unique's own page, else its base's. Can be turned off. Ctrl+W is also the second skill bar's W slot, so rebind it if you use that slot. |
 | **Alt+D** | The old map check key; now the same as Ctrl+Alt+D. Can be turned off. |
 | **Ctrl + mouse wheel** | Stash scroll: switches stash tabs with the cursor anywhere in the game. |
 

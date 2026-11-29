@@ -141,6 +141,11 @@
 //!   request:  "OPEN\n" + url: open a pathofexile.com trade URL in the
 //!             user's browser (the layer can't, from inside the game).
 //!
+//!   request:  "WIKI\n" + item text: open the item's page on the wiki
+//!             (poewiki.net, or poe2wiki.net) in the user's browser
+//!   response: status ok (or not_item, error)
+//!     title    <the page's title>
+//!
 //!   request:  "MAPCHECK\n" + item text: the map danger check
 //!   response: status   map | not_map | bad_request
 //!     title    <map name>
@@ -491,6 +496,8 @@ fn handle(state: &State, mut stream: UnixStream) -> io::Result<()> {
         history_reply(state, what.trim())
     } else if let Some(url) = request.strip_prefix("OPEN\n") {
         open_trade_url(url.trim())
+    } else if let Some(text) = request.strip_prefix("WIKI\n") {
+        open_wiki(text)
     } else if let Some(text) = request.strip_prefix("MAPCHECK\n") {
         map_check(state, text)
     } else if let Some(rest) = request.strip_prefix("MAPMARK\n") {
@@ -755,10 +762,10 @@ fn open_trade_search(state: &State, search: &TradeRequest, text: &str) -> String
     let Some(item) = item::parse(text) else {
         return "status\tbad_request\nmessage\tNot PoE item text\n".to_string();
     };
-    let Some(league) = state.db.read().unwrap().as_ref().map(|db| db.league.clone()) else {
+    let Some(db) = state.db.read().unwrap().clone() else {
         return "status\terror\nmessage\tStill loading league data, try again in a moment\n".to_string();
     };
-    match state.trade.lock().unwrap().site_url(&item, &search.enabled, search.options, &league) {
+    match state.trade.lock().unwrap().site_url(&item, &search.enabled, search.options, &db.league, Some(&db)) {
         Ok(url) => open_trade_url(&url),
         Err(e) => format!("status\terror\nmessage\t{}\n", clean(&e)),
     }
@@ -772,6 +779,19 @@ fn open_trade_url(url: &str) -> String {
     }
     match std::process::Command::new("xdg-open").arg(url).spawn() {
         Ok(_) => "status\tok\n".to_string(),
+        Err(e) => format!("status\terror\nmessage\txdg-open: {}\n", clean(&e.to_string())),
+    }
+}
+
+/// The item's page on the wiki, opened in the browser.
+fn open_wiki(text: &str) -> String {
+    let Some(item) = item::parse(text) else {
+        return "status\tnot_item\nmessage\tNot a PoE item\n".to_string();
+    };
+    let title = item::wiki_title(&item);
+    let url = format!("{}{}", game::current().wiki(), ninja::encode(&title.replace(' ', "_")));
+    match std::process::Command::new("xdg-open").arg(&url).spawn() {
+        Ok(_) => format!("status\tok\ntitle\t{}\n", clean(&title)),
         Err(e) => format!("status\terror\nmessage\txdg-open: {}\n", clean(&e.to_string())),
     }
 }
@@ -799,7 +819,7 @@ fn trade_response(
         eprintln!("trade: {e}");
         format!("status\terror\ntitle\t{}\nmessage\t{}\n", clean(&title), clean(&e))
     };
-    let mut prepared = match trade.prepare(item, preset) {
+    let mut prepared = match trade.prepare(item, preset, db) {
         Ok(p) => p,
         Err(e) => return fail(e),
     };
@@ -1391,7 +1411,7 @@ fn price_screen_item(state: &State, db: &ninja::PriceDb, read: &scan::ScreenItem
     if enchanted || (gear && item.rarity == "Rare") || item.stored_experience.is_some() {
         let preset = if enchanted { trade::Preset::Base } else { trade::Preset::Normal };
         let mut trade = state.trade.lock().unwrap();
-        let prepared = match trade.prepare(item, preset) {
+        let prepared = match trade.prepare(item, preset, Some(db)) {
             Ok(p) => p,
             Err(e) => return format!("status\terror\n{head}message\t{}\n", clean(&e)),
         };

@@ -668,10 +668,11 @@ impl Trade {
     /// The filters and options for an item, without searching. Needs only
     /// the stat list (cached on disk for a day), so it normally makes no
     /// requests at all.
-    pub fn prepare(&mut self, item: &Item, preset: Preset) -> Result<Prepared, String> {
+    /// `prices`: for a unique's alternative mods (see `alternative_mods`).
+    pub fn prepare(&mut self, item: &Item, preset: Preset, prices: Option<&PriceDb>) -> Result<Prepared, String> {
         self.ensure_data()?;
         let data = &self.data.as_ref().unwrap().0;
-        let filters = build_filters(item, data, preset);
+        let filters = build_filters_with(item, data, preset, &alternatives(prices, item));
         // Magic items' base is only known from advanced copy's affix names.
         let base_known = item.rarity != "Magic" || item.name.is_some();
         let category_label = match (category(item), item.rarity.as_str()) {
@@ -724,7 +725,8 @@ impl Trade {
         prices: &PriceDb,
     ) -> Result<TradeResult, String> {
         self.ensure_data()?;
-        let (filters, chosen, body) = search_body(&self.data.as_ref().unwrap().0, item, enabled, options);
+        let alts = alternatives(Some(prices), item);
+        let (filters, chosen, body) = search_body(&self.data.as_ref().unwrap().0, item, enabled, options, &alts);
         let body = body.to_string();
         let league_path = ninja::encode(league);
 
@@ -766,9 +768,11 @@ impl Trade {
         enabled: &[Choice],
         options: SearchOptions,
         league: &str,
+        prices: Option<&PriceDb>,
     ) -> Result<String, String> {
         self.ensure_data()?;
-        let (_, _, body) = search_body(&self.data.as_ref().unwrap().0, item, enabled, options);
+        let alts = alternatives(prices, item);
+        let (_, _, body) = search_body(&self.data.as_ref().unwrap().0, item, enabled, options, &alts);
         Ok(site_url(&body, league))
     }
 
@@ -1844,8 +1848,10 @@ fn flask_quality_filter(item: &Item) -> Option<Filter> {
 }
 
 /// Like APT for uniques: no totals, only the mods that roll (fixed ones
-/// don't tell copies apart), all unticked.
-fn unique_filters(item: &Item, data: &TradeData) -> Vec<Filter> {
+/// don't tell copies apart), all unticked. Except a fixed mod that's one of
+/// the unique's `alternatives` (The Light of Meaning's "6% increased Cold
+/// Damage"): it's what the copy sells for, so it's ticked, without bounds.
+fn unique_filters(item: &Item, data: &TradeData, alternatives: &[String]) -> Vec<Filter> {
     let local = Local::of(item);
     let mut filters = weapon_filters(item, false);
     filters.extend(memory_strands_filter(item));
@@ -1864,8 +1870,23 @@ fn unique_filters(item: &Item, data: &TradeData) -> Vec<Filter> {
         }
         let (template, values) = templatize(&m.text);
         let Some(found) = find_stat(data, m.kind, &template, &values, local) else { continue };
-        let Some((value, Some((lo, hi)))) = found.roll(&values, &m.ranges) else { continue };
         let section = mod_section(m, Section::Mod);
+        let rolled = found.roll(&values, &m.ranges);
+        // Fixed, or no numbers at all.
+        let fixed = rolled.is_none_or(|(_, range)| range.is_none_or(|(lo, hi)| hi <= lo));
+        if fixed && m.increased.is_none() && alternatives.contains(&m.text) {
+            let value = rolled.map(|(v, _)| v * found.sign);
+            filters.push(Filter {
+                min: None,
+                slider: None,
+                draw_slider: false,
+                tier: m.tier,
+                roll: value,
+                ..Filter::new(m.text.clone(), found.target, value.unwrap_or(0.0), None, true, section)
+            });
+            continue;
+        }
+        let Some((value, Some((lo, hi)))) = rolled else { continue };
         let mut filter = if hi > lo {
             Filter::unique(m.text.clone(), found.target, value * found.sign, (lo, hi), section)
         } else if m.increased.is_some() {
@@ -2133,6 +2154,39 @@ fn gem_filters(item: &Item, data: &TradeData) -> Vec<Filter> {
         let on = item.quality >= 20 || (item.quality >= 16 && !transfigured);
         filters.push(property(format!("Quality {}%", item.quality), "quality", item.quality, 23.0, on));
     }
+    filters.extend(imbued_filters(item, data));
+    filters
+}
+
+/// An imbued gem is worth its built-in support: searched as imbued, with
+/// that support (the trade site's "imbued" stats, one per support). A plain
+/// gem's search leaves imbued ones in: one listed for less is competition.
+fn imbued_filters(item: &Item, data: &TradeData) -> Vec<Filter> {
+    if !item.imbued && item.imbued_support.is_none() {
+        return Vec::new();
+    }
+    let filter = |label: String, target: Target| Filter {
+        label,
+        target,
+        min: None,
+        slider: None,
+        draw_slider: false,
+        step: 1.0,
+        max_roll: false,
+        default_on: true,
+        section: Section::Gem,
+        tier: None,
+        increased: None,
+        max: None,
+        roll: None,
+    };
+    let mut filters = vec![filter("Imbued gem".into(), Target::Flag("misc_filters", "gem_imbued"))];
+    if let Some(support) = &item.imbued_support {
+        match data.stats.get(&("imbued".to_string(), support.clone())) {
+            Some(id) => filters.push(filter(support.clone(), Target::Stat(id.clone()))),
+            None => eprintln!("trade: no imbued stat for {support:?}"),
+        }
+    }
     filters
 }
 
@@ -2258,13 +2312,25 @@ fn listed_filter(m: &ModLine, data: &TradeData, local: Local) -> Option<Filter> 
     (m.kind != ModKind::Crafted || crafted_stat).then_some(filter)
 }
 
+#[cfg(test)]
 fn build_filters(item: &Item, data: &TradeData, preset: Preset) -> Vec<Filter> {
+    build_filters_with(item, data, preset, &[])
+}
+
+/// A unique's alternative mods, by poe.ninja (none without its prices).
+fn alternatives(prices: Option<&PriceDb>, item: &Item) -> Vec<String> {
+    prices.map(|db| crate::lookup::alternative_mods(db, item)).unwrap_or_default()
+}
+
+/// `alternatives`: a unique's mods that are one of its alternatives, by
+/// their text (see `alternative_mods`).
+fn build_filters_with(item: &Item, data: &TradeData, preset: Preset, alternatives: &[String]) -> Vec<Filter> {
     let item = &join_wrapped(item, data);
     if (item.class == "Maps" || item.class == "Waystones") && item.rarity != "Unique" {
         return map_filters(item);
     }
     if item.rarity == "Unique" {
-        return unique_filters(item, data);
+        return unique_filters(item, data, alternatives);
     }
     if item.class == "Viscera" {
         return viscera_filters(item, data);
@@ -2654,7 +2720,8 @@ pub fn column_name(label: &str) -> String {
 /// "ilvl", "sockets" ("R-G-B B"), "influence" (one per influence), "dps",
 /// "enchant", "implicit", then the mods: "fractured", "explicit", "crafted",
 /// "veiled" and others the trade site marks by domain (e.g. "desecrated"),
-/// then "mirrored", "corrupted", "unidentified".
+/// then "imbued" (an imbued gem's support), "mirrored", "corrupted",
+/// "unidentified".
 pub type Preview = Vec<(&'static str, String, Option<u32>)>;
 
 /// Mod domains the preview colours; others count as plain explicit mods.
@@ -2740,6 +2807,10 @@ fn item_preview(item: &Value) -> Preview {
                 out.push((kind, line.to_string(), if i == 0 { tier } else { None }));
             }
         }
+    }
+    // An imbued gem's built-in support ("Supported by Level 1 [SupportLifetap|Lifetap]").
+    if let Some(text) = item["builtInSupport"]["description"].as_str() {
+        out.push(("imbued", strip_markup(text), None));
     }
     if item["duplicated"].as_bool() == Some(true) {
         out.push(("mirrored", "Mirrored".to_string(), None));
@@ -3067,8 +3138,9 @@ fn search_body(
     item: &Item,
     enabled: &[Choice],
     options: SearchOptions,
+    alternatives: &[String],
 ) -> (Vec<Filter>, Vec<Option<Bounds>>, Value) {
-    let filters = build_filters(item, data, options.preset);
+    let filters = build_filters_with(item, data, options.preset, alternatives);
     let chosen: Vec<Option<Bounds>> = filters
         .iter()
         .enumerate()
@@ -3426,6 +3498,10 @@ mod tests {
         stats.insert(("crafted".into(), "Warcries cannot Exert Travel Skills".into()), "crafted.exert".into());
         stats.insert(("explicit".into(), "+# to maximum Energy Shield".into()), "explicit.es".into());
         stats.insert(
+            ("explicit".into(), "Passive Skills in Radius also grant #% increased Cold Damage".into()),
+            "explicit.radius_cold".into(),
+        );
+        stats.insert(
             ("implicit".into(), "Non-Vaal Strike Skills target # additional nearby Enemy".into()),
             "implicit.strike".into(),
         );
@@ -3751,6 +3827,50 @@ mod tests {
         assert_eq!(gem_tag(&item).as_deref(), Some("Level 20 · 23%"));
         assert_eq!(item_preview(&item)[0], ("rarity", "gem".into(), None));
         assert!(gem_tag(&json!({ "frameType": 2 })).is_none());
+    }
+
+    #[test]
+    fn imbued_gem() {
+        let data = real_data();
+        let item = crate::item::parse(crate::item::tests::AUTOEXERTION).unwrap();
+        let filters = build_filters(&item, &data, Preset::Normal);
+        let shown: Vec<(&str, bool)> = filters.iter().map(|f| (f.label.as_str(), f.default_on)).collect();
+        assert_eq!(
+            shown,
+            vec![
+                ("Gem level 1", false),
+                ("Quality 18%", true),
+                ("Imbued gem", true),
+                ("Supported by Level 1 Lifetap", true)
+            ]
+        );
+        let chosen: Vec<Option<Bounds>> = filters.iter().map(|f| f.default_on.then_some((f.min, f.max))).collect();
+        let opts = SearchOptions {
+            six_link: false,
+            unidentified: false,
+            orbs_only: false,
+            base_only: false,
+            corrupted: Corrupted::Yes,
+            preset: Preset::Normal,
+            status: Status::Instant,
+        };
+        let q = query(&item, &filters, &chosen, opts);
+        assert_eq!(q["query"]["type"], "Autoexertion");
+        assert_eq!(q["query"]["filters"]["misc_filters"]["filters"]["gem_imbued"], json!({ "option": "true" }));
+        assert_eq!(stat_ids(&q), vec![json!({ "id": "imbued.pseudo_built_in_support|3918067187" })]);
+
+        // A plain gem's search leaves imbued ones in.
+        let plain = gem("Arc", "20", 0, false);
+        assert!(build_filters(&plain, &data, Preset::Normal).iter().all(|f| f.label != "Imbued gem"));
+
+        // A listing's support, as the trade site's fetch has it.
+        let listed = json!({ "frameType": 4, "typeLine": "Autoexertion Support", "corrupted": true,
+            "builtInSupport": { "description": "Supported by Level 1 [SupportLifetap|Lifetap]", "domain": "imbued",
+                "hash": "imbued.pseudo_built_in_support|3918067187" } });
+        let preview = item_preview(&listed);
+        let tail: Vec<&str> = preview.iter().rev().take(2).map(|(k, _, _)| *k).collect();
+        assert_eq!(tail, vec!["corrupted", "imbued"]);
+        assert!(preview.contains(&("imbued", "Supported by Level 1 Lifetap".to_string(), None)));
     }
 
     fn stat_ids(q: &Value) -> Vec<Value> {
@@ -4125,6 +4245,41 @@ mod tests {
         assert_eq!(q["query"]["filters"]["type_filters"]["filters"]["rarity"]["option"], "unique");
         assert!(q["query"]["filters"]["type_filters"]["filters"]["category"].is_null());
         assert_eq!(q["query"]["stats"][0]["filters"][0]["value"]["min"], 33.0);
+    }
+
+    #[test]
+    fn unique_alternative_mod() {
+        // The Light of Meaning's one fixed mod is one of 13 (poe.ninja's
+        // line has them all): ticked, searched by the mod alone.
+        let text = "Item Class: Jewels\nRarity: Unique\nThe Light of Meaning\nPrismatic Jewel\n--------\n\
+                    Limited to: 1\nRadius: Large\n--------\nItem Level: 85\n--------\n\
+                    { Unique Modifier \u{2014} Damage, Elemental, Cold }\n\
+                    Passive Skills in Radius also grant 6% increased Cold Damage \u{2014} Unscalable Value\n";
+        let item = crate::item::parse(text).unwrap();
+        let data = test_data();
+        assert!(build_filters(&item, &data, Preset::Normal).is_empty());
+        let db = crate::ninja::tests::fixture_db();
+        let filters = build_filters_with(&item, &data, Preset::Normal, &alternatives(Some(&db), &item));
+        let got: Vec<_> =
+            filters.iter().map(|f| (f.label.as_str(), f.min, f.slider, f.draw_slider, f.default_on)).collect();
+        assert_eq!(
+            got,
+            vec![("Passive Skills in Radius also grant 6% increased Cold Damage", None, None, false, true)]
+        );
+        let chosen: Vec<Option<Bounds>> = filters.iter().map(|f| Some((f.min, None))).collect();
+        let opts = SearchOptions {
+            six_link: false,
+            unidentified: false,
+            orbs_only: false,
+            base_only: false,
+            corrupted: Corrupted::No,
+            preset: Preset::Normal,
+            status: Status::Instant,
+        };
+        let q = query(&item, &filters, &chosen, opts);
+        let stat = &q["query"]["stats"][0]["filters"][0];
+        assert_eq!(stat["id"], "explicit.radius_cold");
+        assert!(stat["value"]["min"].is_null());
     }
 
     #[test]

@@ -107,6 +107,10 @@ const MAX_PRICES: usize = 4;
 pub fn lookup(db: &PriceDb, item: &Item) -> Outcome {
     let title = item.name.clone().unwrap_or_else(|| item.base.clone());
 
+    // poe.ninja doesn't tell imbued gems apart: its price is a plain gem's.
+    if item.rarity == "Gem" && (item.imbued || item.imbued_support.is_some()) {
+        return Outcome::Unsupported("poe.ninja has no price for imbued gems".into());
+    }
     if item.rarity == "Gem" {
         return match db.items.get(&item.base).and_then(|lines| best_gem(lines, item)) {
             Some(line) => found(title, vec![line_price(db, line)]),
@@ -506,6 +510,34 @@ fn matching_variants<'a>(lines: Vec<&'a ItemLine>, item: &Item) -> Vec<&'a ItemL
     lines.into_iter().zip(scores).filter(|&(_, s)| s == best).map(|(l, _)| l).collect()
 }
 
+/// The item's mods that are one of its unique's alternatives: The Light of
+/// Meaning has one of 13 fixed mods, which poe.ninja lists together on one
+/// line. When the line has mods the item lacks, the item's mods it does
+/// have are what tell its copies apart, fixed or not. A wrong guess costs
+/// nothing: every copy has the mods every copy has.
+pub fn alternative_mods(db: &PriceDb, item: &Item) -> Vec<String> {
+    let Some(lines) = item.name.as_ref().and_then(|n| db.items.get(n)) else { return Vec::new() };
+    if item.rarity != "Unique" || item.unidentified {
+        return Vec::new();
+    }
+    let matching = matching_variants(lines.iter().collect(), item);
+    let Some(line) = matching.into_iter().max_by_key(|l| l.listing_count.unwrap_or(0)) else { return Vec::new() };
+    let patterns: Vec<ModPattern> = line.mod_lines().map(mod_pattern).collect();
+    let have: Vec<(&str, String, Vec<f64>)> = item
+        .mods
+        .iter()
+        .map(|m| {
+            let (template, values) = templatize(&m.text);
+            (m.text.as_str(), unsigned(&template), values)
+        })
+        .collect();
+    let lacks = patterns.iter().any(|p| !have.iter().any(|(_, t, v)| p.matches(t, v)));
+    if !lacks {
+        return Vec::new();
+    }
+    have.into_iter().filter(|(_, t, v)| patterns.iter().any(|p| p.matches(t, v))).map(|(m, ..)| m.to_string()).collect()
+}
+
 /// How a mod sets its line apart from the others.
 enum Apart {
     /// No other line has this mod.
@@ -841,6 +873,24 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn unique_alternative_mods() {
+        // poe.ninja lists all 13 of The Light of Meaning's mods on one line:
+        // the one this copy has is what tells it apart.
+        let text = "Item Class: Jewels\nRarity: Unique\nThe Light of Meaning\nPrismatic Jewel\n--------\n\
+                    Limited to: 1\nRadius: Large\n--------\nItem Level: 85\n--------\n\
+                    { Unique Modifier \u{2014} Damage, Elemental, Cold }\n\
+                    Passive Skills in Radius also grant 6% increased Cold Damage \u{2014} Unscalable Value\n";
+        let item = parse(text).unwrap();
+        let db = fixture_db();
+        assert_eq!(alternative_mods(&db, &item), vec!["Passive Skills in Radius also grant 6% increased Cold Damage"]);
+
+        // Kaom's Heart-like: the item has every mod its line lists.
+        let line = fixture_lines("UniqueArmour", "Queen of the Forest").remove(0);
+        let text = unique_text("Queen of the Forest", "Destiny Leather", "G-G G", &rolled_mods(&line));
+        assert!(alternative_mods(&db, &parse(&text).unwrap()).is_empty());
+    }
+
+    #[test]
     fn unique_variant_with_a_missing_mod() {
         // The game no longer shows "-1 to Maximum Power Charges", which
         // poe.ninja still lists: the variant's other mod still picks it.
@@ -992,6 +1042,13 @@ pub(crate) mod tests {
             text += "--------\nCorrupted\n";
         }
         look(&text)
+    }
+
+    #[test]
+    fn imbued_gem_unpriced() {
+        // poe.ninja's Autoexertion lines are plain gems': no price for an imbued one.
+        let item = parse(crate::item::tests::AUTOEXERTION).unwrap();
+        assert!(matches!(lookup(&fixture_db(), &item), Outcome::Unsupported(_)));
     }
 
     #[test]
