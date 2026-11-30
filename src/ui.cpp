@@ -288,9 +288,11 @@ struct Model {
     bool six_link_offered = false, six_link_on = false;  // the 6-link chip
     bool unid_offered = false, unid_on = false;          // the unidentified chip
     // Listings in the small unit or divines only: the "Price" header shows
-    // their icons (small_unit: the small unit's icon id).
+    // their icons (small_unit: the small unit's id, for the hover text). An
+    // icon id is set only once the icon is in: an <img> drawn before that
+    // stays blank, and so does every other one with the same source.
     bool orbs_only = false;
-    Rml::String small_unit;
+    Rml::String small_unit, orbs_icon_small, orbs_icon_divine;
     bool base_preset = false, preset_base = false;  // offered / active
     bool base_only = false, searched = false, stale = false;
     // The price card, and its source line when poe.ninja alone prices the item
@@ -887,6 +889,8 @@ void OverlayUi::Impl::bind_model() {
     c.Bind("list_more", &model.list_more);
     c.Bind("orbs_only", &model.orbs_only);
     c.Bind("small_unit", &model.small_unit);
+    c.Bind("orbs_icon_small", &model.orbs_icon_small);
+    c.Bind("orbs_icon_divine", &model.orbs_icon_divine);
     c.Bind("debug_lines", &model.debug_lines);
     c.Bind("can_switch", &model.can_switch);
     c.Bind("map_price", &model.map_price);
@@ -1299,6 +1303,8 @@ void OverlayUi::Impl::sync(PriceCheck& pc) {
         m.unid_on = reply->unidentified;
         m.orbs_only = reply->orbs_only;
         m.small_unit = small_unit_id();
+        if (m.orbs_only && icons_get(small_unit_id())) m.orbs_icon_small = small_unit_id();
+        if (m.orbs_only && icons_get("divine")) m.orbs_icon_divine = "divine";
         m.corrupted_kind = reply->item_corrupted ? "yes" : "no";
         m.corrupted_label = reply->item_corrupted ? "Corrupted" : "Uncorrupted";
         // A unique's poe.ninja price, which doesn't know its rolls, above the
