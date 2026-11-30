@@ -38,9 +38,9 @@ const COARSE_SCORE: f32 = 0.55;
 const PLATE_WIDTHS: (f32, f32) = (4.0, 30.0);
 /// The crop around a plate that holds its tooltip, in plate widths and
 /// pillar heights (a tooltip is wider than its plate, and as tall as its
-/// lines need).
+/// lines need: a level 1 Greater Multistrike Support's is 12.7).
 const CROP_WIDTH: f32 = 2.3;
-const CROP_HEIGHT: f32 = 11.0;
+const CROP_HEIGHT: f32 = 16.0;
 /// The curio display plate (grey; the plate's inside, without its edges,
 /// averaged over the two in a Grand Heist screenshot so it isn't one
 /// plate's lighting), at its size in frames CURIO_HEIGHT_AT high: measured
@@ -560,23 +560,30 @@ fn distance(a: &str, b: &str, limit: usize) -> Option<usize> {
 }
 
 /// The tooltip's own lines: centred under the plate (x = `center`), from the
-/// plate's bottom (`top`) down, until a gap no tooltip has.
+/// plate's bottom (`top`) down, until a gap no tooltip has. Off-centre lines
+/// within the tooltip's width bridge gaps without being kept: a gem's
+/// experience ("1/226,854,909", right of its bar) or a line read in pieces.
 pub fn tooltip_lines(lines: &[Line], center: f32, top: f32, crop_width: f32) -> Vec<Line> {
     let tolerance = (crop_width * 0.04).max(12.0);
-    let mut aligned: Vec<Line> =
-        lines.iter().filter(|l| (l.center_x() - center).abs() <= tolerance && l.y + l.h / 2.0 > top).cloned().collect();
-    aligned.sort_by(|a, b| a.y.total_cmp(&b.y));
-    let mut heights: Vec<f32> = aligned.iter().map(|l| l.h).collect();
+    let below: Vec<&Line> = lines.iter().filter(|l| l.y + l.h / 2.0 > top).collect();
+    let centred = |l: &Line| (l.center_x() - center).abs() <= tolerance;
+    let half_width = below.iter().filter(|l| centred(l)).map(|l| l.w / 2.0).fold(0.0, f32::max) + tolerance;
+    let mut inside: Vec<&Line> =
+        below.into_iter().filter(|l| l.x >= center - half_width && l.x + l.w <= center + half_width).collect();
+    inside.sort_by(|a, b| a.y.total_cmp(&b.y));
+    let mut heights: Vec<f32> = inside.iter().filter(|l| centred(l)).map(|l| l.h).collect();
     heights.sort_by(f32::total_cmp);
-    let Some(&line_height) = heights.get(heights.len() / 2) else { return aligned };
+    let Some(&line_height) = heights.get(heights.len() / 2) else { return Vec::new() };
     let mut out: Vec<Line> = Vec::new();
-    for l in aligned {
-        if let Some(last) = out.last()
-            && l.y - (last.y + last.h) > line_height * 3.0
-        {
+    let mut bottom: Option<f32> = None;
+    for l in inside {
+        if bottom.is_some_and(|b| l.y - b > line_height * 3.0) {
             break;
         }
-        out.push(l);
+        bottom = Some(bottom.map_or(l.y + l.h, |b| b.max(l.y + l.h)));
+        if centred(l) {
+            out.push(l.clone());
+        }
     }
     out
 }
@@ -1028,6 +1035,31 @@ mod tests {
         ls.push(line("FAR AWAY", 400.0));
         let kept: Vec<String> = tooltip_lines(&ls, 100.0, 15.0, 300.0).into_iter().map(|l| l.text).collect();
         assert_eq!(kept, ["MOTHER'S EMBRACE", "HEAVY BELT"]);
+    }
+
+    /// A level 1 gem's experience, right of its bar, is all that's between
+    /// its mods and the lines below (read off a 3440x1440 frame, scaled).
+    #[test]
+    fn gaps_bridged_by_lines_off_centre() {
+        let mut ls = lines(&[
+            "FORBIDDEN RELIQUARY",
+            "GREATER MULTISTRIKE SUPPORT",
+            "THIRD REPEAT OF SUPPORTED SKILLS DEALS 66% MORE DAMAGE",
+        ]);
+        let below = ["THIS IS A SUPPORT GEM. IT DOES NOT GRANT A BONUS TO YOUR", "FROM A SOCKET."];
+        ls.extend(below.iter().enumerate().map(|(i, t)| line(t, 100.0 + i as f32 * 20.0)));
+        // Without it the gap is 4 lines high.
+        let kept = |ls: &[Line]| -> Vec<String> {
+            tooltip_lines(ls, 100.0, 15.0, 300.0).into_iter().map(|l| l.text).collect()
+        };
+        assert_eq!(kept(&ls).len(), 2);
+        ls.push(Line { text: "1/226,854,909".into(), x: 150.0, y: 68.0, w: 60.0, h: 14.0, color: [200; 3] });
+        assert_eq!(kept(&ls).last().map(String::as_str), Some("FROM A SOCKET."));
+        assert!(!kept(&ls).iter().any(|t| t.starts_with("1/")));
+        // Junk outside the tooltip's width bridges nothing.
+        ls.pop();
+        ls.push(Line { text: "T".into(), x: 400.0, y: 68.0, w: 10.0, h: 14.0, color: [200; 3] });
+        assert_eq!(kept(&ls).len(), 2);
     }
 
     /// The fixture frame: half of a 3440x1440 vault screenshot.
