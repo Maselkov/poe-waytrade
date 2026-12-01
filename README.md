@@ -49,6 +49,12 @@ PoE2's waystones get a check for dangerous mods.
   </tr>
 </table>
 
+<p align="center">
+  <img src="docs/media/map-roller.webp" alt="The map roller: profile buttons, Atlas Drops, Item Rarity and Pack Size minimums, and the Safe and Ready buttons" width="380">
+  <br>
+  <em>The map roller</em>
+</p>
+
 ## Why Waytrade, and how it's different
 
 Price check overlays usually run as a separate, transparent window kept on
