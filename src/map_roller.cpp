@@ -14,7 +14,7 @@ namespace {
 // Ctrl+F takes the game a frame or two to focus the search; these leave it
 // time, a keypress at a time.
 constexpr auto kKeyGap = std::chrono::milliseconds(40);
-// How long Submit waits for the keyboard to be the game's again (after
+// How long a paste waits for the keyboard to be the game's again (after
 // typing into the panel) and for modifiers to be let go of.
 constexpr auto kWaitForGame = std::chrono::milliseconds(1500);
 // How long the clipboard save may take before pasting anyway (it's then
@@ -82,7 +82,9 @@ MapRoller::MapRoller() {
     // also presses Copy (tests/clipboard-kwin.sh roller).
     if (const char* demo = getenv("POE_WAYTRADE_DEMO_ROLLER")) {
         open();
+        // Ready's search, which has a minimum to check for too.
         copy_wanted_ = std::string(demo) == "copy";
+        if (copy_wanted_) last_ = Search::Ready;
     }
 }
 
@@ -201,6 +203,8 @@ void MapRoller::apply_reply(const PriceReply& reply) {
     effect_ = reply.effect;
     regex_ = reply.regex;
     length_ = reply.length;
+    safe_regex_ = reply.safe_regex;
+    safe_length_ = reply.safe_length;
     limit_ = reply.limit;
     deadly_ = reply.deadly;
     broad_ = reply.broad;
@@ -214,8 +218,9 @@ void MapRoller::copy() {
     changed();
 }
 
-void MapRoller::submit() {
+void MapRoller::submit(Search search) {
     end_edit(true);
+    last_ = search;
     submit_wanted_ = true;
     changed();
 }
@@ -240,13 +245,16 @@ void MapRoller::update(WaylandInput& input, UinputKeyboard& keyboard, int game_c
     grab_.poll();
     handle_keys();
 
-    // Copy and Submit, once the search matches what's on screen.
+    // Copy and the paste buttons, once the search matches what's on screen.
     if ((copy_wanted_ || submit_wanted_) && !pending() && loaded_) {
-        if (regex_.empty()) {
-            set_note("Tick a property, or mark deadly mods in the map check", true);
+        const std::string& regex = this->regex(last_);
+        if (regex.empty()) {
+            set_note(last_ == Search::Safe ? "No deadly mods to hide: mark some in the map check"
+                                           : "Tick a minimum, or mark deadly mods in the map check",
+                     true);
         } else if (copy_wanted_) {
-            if (input.set_clipboard_text(regex_, false)) {
-                set_note("Copied");
+            if (input.set_clipboard_text(regex, false)) {
+                set_note(last_ == Search::Safe ? "Copied Safe" : "Copied Ready");
                 // POE_WAYTRADE_TEST_STALL=<ms>: hold up this frame after
                 // copying, as Wine holds up the game's thread while it reads
                 // a paste: the clipboard must still be served
@@ -259,7 +267,7 @@ void MapRoller::update(WaylandInput& input, UinputKeyboard& keyboard, int game_c
                 set_note("Couldn't set the clipboard", true);
             }
         } else if (paste_ == Paste::None) {
-            paste_text_ = regex_;
+            paste_text_ = regex;
             paste_ = Paste::Wait;
             paste_deadline_ = now + kWaitForGame;
             close();

@@ -1,10 +1,15 @@
-// The map roller: a panel (its own hotkey) that builds a stash search for
-// rolled maps. It hides maps with the profile's deadly mods (the map check's
-// marks) and keeps those with at least the wanted Atlas Drops, rarity and
-// pack size. The daemon builds the regex and keeps each profile's choices
-// (daemon/src/maproll.rs); we show them, send each change, and put the
-// search into the game: Submit pastes it into the stash search (Ctrl+F,
-// Ctrl+A, Ctrl+V, the user's clipboard put back after), Copy only copies it.
+// The map roller: a panel (its own hotkey) that builds stash searches for
+// rolling maps, one per step, both lighting up the maps to keep (grey ones
+// get rerolled):
+//   Safe:  no deadly mods (the map check's marks for the profile). Before
+//          exalting: every safe map gets exalted, whatever its numbers.
+//   Ready: no deadly mods, and at least the ticked Atlas Drops, rarity and
+//          pack size. After exalting: the lit maps are the ones to run.
+// The daemon builds the regexes and keeps each profile's choices
+// (daemon/src/maproll.rs); we show them, send each change, and put a
+// search into the game: its button pastes it into the stash search
+// (Ctrl+F, Ctrl+A, Ctrl+V, the user's clipboard put back after), Copy
+// only copies the last one used.
 #pragma once
 
 #include "daemon_client.h"
@@ -33,6 +38,7 @@ public:
         bool operator==(const Want&) const = default;
     };
     static const char* want_label(int i);
+    enum class Search { Safe, Ready };
 
     // Once per frame: daemon replies, typed digits, and a paste in progress.
     // `game_clicks`: clicks on the game, which close the panel.
@@ -62,17 +68,20 @@ public:
     // Out of date: a change hasn't been answered yet.
     bool pending() const { return client_.busy() || !outbox_.empty(); }
     int effect() const { return effect_; }  // the atlas tree's % on a 6-mod map
-    const std::string& regex() const { return regex_; }
-    int length() const { return length_; }
+    const std::string& regex(Search s) const { return s == Search::Safe ? safe_regex_ : regex_; }
+    int length(Search s) const { return s == Search::Safe ? safe_length_ : length_; }
     int limit() const { return limit_; }
     int deadly() const { return deadly_; }
     const std::vector<std::string>& broad() const { return broad_; }
 
-    // Copy: the search on the clipboard. Submit: closes the panel and
-    // pastes it into the stash search (or the map device's), keeping the
-    // user's clipboard.
+    // submit(): closes the panel and pastes that search into the stash
+    // search (or the map device's), keeping the user's clipboard. repeat():
+    // the last one again (the hotkey, pressed with the panel open). copy():
+    // the last one on the clipboard.
+    void submit(Search search);
+    void repeat() { submit(last_); }
     void copy();
-    void submit();
+    Search last() const { return last_; }
     const std::string& note() const { return note_; }
     bool note_error() const { return note_error_; }
 
@@ -93,8 +102,9 @@ private:
     std::array<Want, kWants> wants_ = {Want{true, 70}, Want{false, 50}, Want{false, 20}};
     bool loaded_ = false;
     int effect_ = 0;
-    std::string regex_;
-    int length_ = 0, limit_ = 250, deadly_ = 0;
+    std::string regex_, safe_regex_;
+    int length_ = 0, safe_length_ = 0, limit_ = 250, deadly_ = 0;
+    Search last_ = Search::Safe;  // the first step
     std::vector<std::string> broad_;
     std::string note_;
     bool note_error_ = false;
@@ -104,11 +114,11 @@ private:
     std::string edit_text_;
     bool edit_fresh_ = false;  // the first digit replaces the value
 
-    // Copy and Submit wait for the daemon to answer the last change, so they
+    // Copy and the paste buttons wait for the daemon to answer the last change, so they
     // use the search that goes with what's on screen.
     bool copy_wanted_ = false;
     bool submit_wanted_ = false;
-    // Submit's paste, a step per frame or so: wait for the keyboard to be
+    // A paste, a step per frame or so: wait for the keyboard to be
     // the game's again, save the clipboard, put the search on it, then
     // Ctrl+F (focus the search), Ctrl+A (select what's there), Ctrl+V, and
     // put the clipboard back once the game has read it.

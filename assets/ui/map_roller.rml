@@ -8,7 +8,7 @@
     <handle id="roller-head" move_target="#document">
         <div id="close" data-event-click="roller_close">×</div>
         <div class="title currency">Map roller</div>
-        <div class="subtitle">A stash search for rolled maps</div>
+        <div class="subtitle">Stash searches for rolling maps</div>
     </handle>
 
     <div class="settings-body">
@@ -19,7 +19,7 @@
             <div data-attr-class="r_profile == 3 ? 'profile active' : 'profile'" data-event-click="roller_profile(3)">III</div>
         </div>
 
-        <div class="group-label">At least</div>
+        <div class="group-label">Ready needs at least</div>
         <div data-for="w : r_wants" data-attr-class="w.index > 0 ? 'setting-row ruled' : 'setting-row'">
             <div data-attr-class="w.on ? 'tick on' : 'tick'" data-event-click="roller_toggle(w.index)"></div>
             <div data-attr-class="w.on ? 'setting-text want on' : 'setting-text want'" data-event-click="roller_toggle(w.index)">
@@ -33,19 +33,23 @@
             </div>
         </div>
 
-        <div class="group-label spaced">Search</div>
-        <div data-attr-class="r_over ? 'regex over' : (r_pending ? 'regex pending' : 'regex')">{{r_empty ? 'Nothing to search for' : r_regex}}</div>
-        <div class="regex-meta">
-            <div class="regex-deadly">{{r_deadly}}</div>
-            <div data-attr-class="r_over ? 'regex-length over' : 'regex-length'">{{r_length}}</div>
+        <div class="roll-actions">
+            <div data-attr-class="r_last == 'safe' ? 'roll-button last' : 'roll-button'" data-event-click="roller_safe">
+                Safe
+                <div class="roll-tip">Lights maps with no deadly mods. Before exalting: reroll the grey ones, exalt the rest.</div>
+            </div>
+            <div data-attr-class="r_last == 'ready' ? 'roll-button last' : 'roll-button'" data-event-click="roller_ready">
+                Ready
+                <div class="roll-tip">Lights maps with no deadly mods and every ticked minimum. After exalting: reroll the grey ones, run the rest.</div>
+            </div>
+        </div>
+        <div data-attr-class="r_pending ? 'roll-status pending' : 'roll-status'">
+            <div class="roll-deadly">{{r_deadly}}</div>
+            <div data-attr-class="r_over ? 'roll-lengths over' : 'roll-lengths'">Safe {{r_safe_len}} · Ready {{r_ready_len}}</div>
+            <div class="roll-copy" data-event-click="roller_copy">Copy</div>
         </div>
         <div class="setting-desc warn" data-if="r_broad != ''">{{r_broad}}</div>
-        <div class="setting-desc warn" data-if="r_over">Too long for the game's search: unmark some deadly mods or untick a property</div>
-
-        <div class="roller-actions">
-            <div class="button" data-event-click="roller_copy">Copy</div>
-            <div class="button primary" data-event-click="roller_submit">Submit</div>
-        </div>
+        <div class="setting-desc warn" data-if="r_over">Too long for the game's search (250): unmark some deadly mods or untick a minimum</div>
     </div>
 
     <div class="settings-foot">

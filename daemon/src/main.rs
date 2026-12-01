@@ -174,8 +174,11 @@
 //!     roll    <settings>              (the profile's)
 //!     effect  <percent>               (its atlas tree's explicit mod
 //!                                     effect on a 6-mod map, for hints)
-//!     regex   <search>
+//!     regex   <search>                (Ready: no deadly mods, and every
+//!                                     ticked minimum)
 //!     length  <characters> <limit>
+//!     safe    <search> <characters>   (Safe: no deadly mods, whatever
+//!                                     the minimums)
 //!     deadly  <deadly mods excluded>
 //!     broad   <mod key>               (0+: deadly mods without a piece of
 //!                                     their own, excluded whole)
@@ -772,9 +775,11 @@ fn map_roll(state: &State, rest: &str) -> String {
         marks.mods.iter().filter(|(_, m)| m.chars().nth(p - 1) == Some('d')).map(|(key, _)| key.as_str()).collect();
     let universe = maproll::universe(marks.mods.keys().map(String::as_str));
     let built = maproll::build(&deadly, &universe, &roll);
+    let safe = maproll::build(&deadly, &universe, &maproll::RollSettings::none());
     let mut out = format!("status\tok\nprofile\t{p}\nroll\t{}\neffect\t{}\n", roll.format(), effect.percent(6));
     let _ = writeln!(out, "regex\t{}", clean(&built.regex));
     let _ = writeln!(out, "length\t{}\t{}", built.length(), maproll::LIMIT);
+    let _ = writeln!(out, "safe\t{}\t{}", clean(&safe.regex), safe.length());
     let _ = writeln!(out, "deadly\t{}", built.deadly);
     for lower in &built.broad {
         let key = deadly.iter().find(|k| k.to_lowercase() == *lower).copied().unwrap_or(lower);

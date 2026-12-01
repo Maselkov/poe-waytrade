@@ -112,8 +112,10 @@ void PriceCheck::update(WaylandInput& input, Clock::time_point now, int frame_he
             request_copy(input, Mode::Locked, Purpose::Wiki);
             break;
         case Hotkey::MapRoll:
+            // Pressed again with the panel open: the last search again,
+            // for checking the stash after each batch of currency.
             if (roller_.visible())
-                roller_.close();
+                roller_.repeat();
             else
                 roller_.open();
             break;

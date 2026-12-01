@@ -24,9 +24,9 @@ PoE2's waystones get a check for dangerous mods.
   in the panel.
 - **Map check:** deadly, warning and good mods marked at a glance, with
   profiles you can edit.
-- **Map roller:** a stash search that hides maps with your deadly mods and
-  keeps those with enough Atlas Drops, rarity and pack size, pasted into the
-  game's search for you.
+- **Map roller:** stash searches for each step of rolling maps (no deadly
+  mods before exalting; no deadly mods and enough Atlas Drops, rarity and
+  pack size after), pasted into the game's search for you.
 - **Vault reliquaries and Heist curio displays priced on screen:** the
   tooltips can't be copied, so Waytrade reads them and tags each one with its
   price.
@@ -181,7 +181,7 @@ only, so for PoE2 the launcher always starts the daemon.
 | **Ctrl+Alt+S** | Settings. Also the gear at the top left of a panel. |
 | **Ctrl+Alt+F** | Item displays: prices every display on screen (vault reliquaries, Heist curios) until you leave the area (see below). It starts by itself in vaults and Heist; this starts it anywhere else, or stops it. Can be turned off. |
 | **Ctrl+W** | Opens the hovered item's page on [poewiki.net](https://www.poewiki.net) in your browser: a unique's own page, else its base's. Can be turned off. Ctrl+W is also the second skill bar's W slot, so rebind it if you use that slot. |
-| **Alt+D** | The map roller: a stash search for rolled maps (see below). Can be turned off. Alt+D used to be a second key for the locked panel. |
+| **Alt+D** | The map roller: stash searches for rolling maps (see below). Pressed again with it open, it repeats the last search. Can be turned off. Alt+D used to be a second key for the locked panel. |
 | **Ctrl + mouse wheel** | Stash scroll: switches stash tabs with the cursor anywhere in the game. |
 
 All of them except Ctrl+C can be rebound. The game keeps the keyboard (the
@@ -347,26 +347,36 @@ logbooks open on their price, with the map check one click away.
 
 ### Map roller
 
-**Alt+D** opens a panel that builds a stash search for rolled maps, the
-way [poe.re](https://poe.re) does, from the map check's marks:
+**Alt+D** opens a panel with stash searches for rolling maps, the way
+[poe.re](https://poe.re) builds them, from the map check's marks. Both
+searches light up the maps to keep, so the grey ones always get rerolled:
 
-- **Profile I/II/III:** the map check's profiles. The search hides every map
-  with one of the profile's **deadly** mods. Mark them in the map check.
-- **At least:** tick Atlas Drops, Item Rarity or Pack Size and set the
-  minimum with − / +, the mouse wheel, or a click to type it. A map needs
-  all the ticked ones. The minimum is the number on the map's tooltip; under
-  it is what your atlas tree's increased effect of Explicit Modifiers makes
-  of it on a six-mod map (the profile's numbers from the settings).
-- **Submit** closes the panel and pastes the search into the game: it presses
-  Ctrl+F, Ctrl+A and Ctrl+V, and puts your clipboard back afterwards. Open
-  your stash (or the map device) first.
-- **Copy** only puts the search on the clipboard.
+- **Safe** lights maps with none of the profile's **deadly** mods. Use it
+  before exalting: reroll the grey ones, then exalt all the rest.
+- **Ready** lights maps with no deadly mods *and* at least every ticked
+  minimum: Atlas Drops, Item Rarity, Pack Size. Use it after exalting (which
+  can add a deadly mod): reroll the grey ones, run the lit ones.
 
-Each profile keeps its own choices. The search shows its length: the game
-takes at most 250 characters. Each deadly mod is matched by a short piece of
-its text that no other map mod has (from a list of every PoE1 map mod), and
-mods that share one use it together. A rare map's random name isn't in that
-list, so rarely a name can contain a piece and that map is hidden too.
+A button pastes its search into the game and closes the panel: it presses
+Ctrl+F, Ctrl+A and Ctrl+V, and puts your clipboard back afterwards. Open your
+stash (or the map device) first. Pressing **Alt+D** again with the panel open
+repeats the last search, lit in the panel, for checking the stash after each
+batch of currency. **Copy** only puts the last search on the clipboard.
+
+- **Profile I/II/III:** the map check's profiles. Mark deadly mods in the map
+  check.
+- **Minimums:** tick a property and set its minimum with − / +, the mouse
+  wheel, or a click to type it. The minimum is the number on the map's
+  tooltip. Under it is what your atlas tree's increased effect of Explicit
+  Modifiers makes of it on a six-mod map (the profile's numbers from the
+  settings). Each profile keeps its own.
+- The status line shows each search's length: the game takes at most 250
+  characters.
+
+Each deadly mod is matched by a short piece of its text that no other map mod
+has (from a list of every PoE1 map mod), and mods that share one use it
+together. A rare map's random name isn't in that list, so rarely a name can
+contain a piece and that map shows grey too.
 
 ### Trade search
 

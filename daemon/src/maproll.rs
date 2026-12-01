@@ -63,6 +63,14 @@ const PROPS: [(char, &str, &str); 3] =
 impl RollSettings {
     pub const MAX: u32 = 999;
 
+    /// Nothing ticked: the search only hides deadly mods (the roller's
+    /// Safe search, for before exalting).
+    pub fn none() -> RollSettings {
+        let off = |want: Want| Want { on: false, ..want };
+        let d = RollSettings::default();
+        RollSettings { atlas: off(d.atlas), rarity: off(d.rarity), pack: off(d.pack) }
+    }
+
     fn wants(&self) -> [Want; 3] {
         [self.atlas, self.rarity, self.pack]
     }
@@ -426,6 +434,13 @@ mod tests {
         assert!(!none.regex.contains('!'));
         let empty = build(&[], &u, &RollSettings::parse("a0:1,r0:1,p0:1").unwrap());
         assert_eq!(empty.regex, "");
+
+        // Safe: only the deadly mods, so a map below the minimums is lit
+        // (it gets exalted), one with a deadly mod isn't.
+        let safe = build(&deadly, &u, &RollSettings::none());
+        assert!(!safe.regex.contains("ops:"), "{}", safe.regex);
+        assert!(!matches(&safe.regex, STRAND));
+        assert!(matches(&safe.regex, &GLYPH.replace("+75%", "+5%")));
     }
 
     /// The two reflect mods share a token, and it's in neither good line.

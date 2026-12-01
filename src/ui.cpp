@@ -354,8 +354,11 @@ struct Model {
     // Map roller (r_*)
     int r_profile = 1;
     Rml::Vector<UiWant> r_wants;
-    Rml::String r_regex, r_length, r_deadly, r_broad, r_note, r_hint;
-    bool r_over = false, r_note_error = false, r_pending = false, r_empty = true;
+    // The status line: deadly mods hidden, and each search's length
+    // ("98", or "263 / 250" when over the game's limit).
+    Rml::String r_deadly, r_safe_len, r_ready_len, r_broad, r_note, r_hint;
+    Rml::String r_last;  // safe | ready: the search the hotkey repeats
+    bool r_over = false, r_note_error = false, r_pending = false;
     // Start-up notice
     Rml::String t_state, t_hint, t_warn;
     bool t_busy = false;
@@ -955,8 +958,9 @@ void OverlayUi::Impl::bind_model() {
     c.Bind("s_note_error", &model.s_note_error);
     c.Bind("r_profile", &model.r_profile);
     c.Bind("r_wants", &model.r_wants);
-    c.Bind("r_regex", &model.r_regex);
-    c.Bind("r_length", &model.r_length);
+    c.Bind("r_safe_len", &model.r_safe_len);
+    c.Bind("r_ready_len", &model.r_ready_len);
+    c.Bind("r_last", &model.r_last);
     c.Bind("r_deadly", &model.r_deadly);
     c.Bind("r_broad", &model.r_broad);
     c.Bind("r_note", &model.r_note);
@@ -964,7 +968,6 @@ void OverlayUi::Impl::bind_model() {
     c.Bind("r_over", &model.r_over);
     c.Bind("r_note_error", &model.r_note_error);
     c.Bind("r_pending", &model.r_pending);
-    c.Bind("r_empty", &model.r_empty);
     c.Bind("t_state", &model.t_state);
     c.Bind("t_hint", &model.t_hint);
     c.Bind("t_warn", &model.t_warn);
@@ -1107,7 +1110,8 @@ void OverlayUi::Impl::bind_model() {
         if (a.size() >= 2) r.step_min(a[0].Get<int>(), a[1].Get<int>());
     });
     roller_event("roller_copy", [](MapRoller& r, Args) { r.copy(); });
-    roller_event("roller_submit", [](MapRoller& r, Args) { r.submit(); });
+    roller_event("roller_safe", [](MapRoller& r, Args) { r.submit(MapRoller::Search::Safe); });
+    roller_event("roller_ready", [](MapRoller& r, Args) { r.submit(MapRoller::Search::Ready); });
     // roller_scroll(index): the wheel steps a minimum by 1.
     c.BindEventCallback("roller_scroll", [this](Rml::DataModelHandle, Rml::Event& ev, const Rml::VariantList& args) {
         float delta = ev.GetParameter<float>("wheel_delta_y", 0);
@@ -1593,7 +1597,7 @@ void OverlayUi::Impl::sync_settings(PriceCheck& pc, Model& m) {
         "This page",
         "Prices the item displays on screen (vault reliquaries) until you leave the area",
         "The hovered item's page on the wiki, in your browser",
-        "A stash search for rolled maps: no deadly mods, enough Atlas Drops",
+        "Stash searches for rolling maps: Safe (no deadly mods) and Ready (and the minimums)",
     };
     for (int i = 0; i < SettingsPage::kActions; i++) {
         if (!SettingsPage::shown((Action)i)) continue;
@@ -1680,22 +1684,30 @@ void OverlayUi::Impl::sync_roller(PriceCheck& pc, Model& m) {
         if (r.effect() > 0 && w.min > 0) u.hint = "→ +" + std::to_string(w.min * (100 + r.effect()) / 100) + "%";
         m.r_wants.push_back(u);
     }
-    m.r_regex = r.regex();
-    m.r_empty = r.regex().empty();
     m.r_pending = r.pending();
-    m.r_length = std::to_string(r.length()) + " / " + std::to_string(r.limit());
-    m.r_over = r.length() > r.limit();
+    m.r_last = r.last() == MapRoller::Search::Safe ? "safe" : "ready";
+    // Lengths only matter near the game's limit: the number, and the limit
+    // once over it.
+    auto length = [&](MapRoller::Search s) {
+        int n = r.length(s);
+        if (r.regex(s).empty()) return Rml::String("—");
+        return n > r.limit() ? std::to_string(n) + " / " + std::to_string(r.limit()) : std::to_string(n);
+    };
+    m.r_safe_len = length(MapRoller::Search::Safe);
+    m.r_ready_len = length(MapRoller::Search::Ready);
+    m.r_over = r.length(MapRoller::Search::Safe) > r.limit() || r.length(MapRoller::Search::Ready) > r.limit();
     static const char* const names[] = {"I", "II", "III"};
     const char* name = names[std::clamp(r.profile(), 1, 3) - 1];
     if (!r.loaded()) m.r_deadly = "Asking the daemon…";
-    else if (r.deadly() == 0) m.r_deadly = std::string("No deadly mods in profile ") + name + ": mark some in the map check";
-    else m.r_deadly = "Hides maps with any of profile " + std::string(name) + "'s " + std::to_string(r.deadly()) +
-                      " deadly mod" + (r.deadly() == 1 ? "" : "s");
+    else if (r.deadly() == 0) m.r_deadly = std::string("No deadly mods in ") + name + ": mark some in the map check";
+    else m.r_deadly = std::to_string(r.deadly()) + " deadly mod" + (r.deadly() == 1 ? "" : "s") + " in " + name;
     if (!r.broad().empty())
         m.r_broad = "Also hides lines containing: " + r.broad()[0] +
                     (r.broad().size() > 1 ? " (+" + std::to_string(r.broad().size() - 1) + ")" : "");
+    KeyCombo key = pc.settings().values().hotkeys[(int)SettingsPage::Action::MapRoll];
     if (r.typing()) m.r_hint = "Type a number · Tab: next · Enter: done · Esc: cancel";
-    else m.r_hint = "Minimums are the tooltip's numbers · Submit pastes into the stash search";
+    else if (!key.empty()) m.r_hint = "Grey maps get rerolled · " + combo_label(key) + " again repeats the lit button";
+    else m.r_hint = "Grey maps get rerolled";
     m.r_note = r.note();
     m.r_note_error = r.note_error();
 }

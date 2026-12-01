@@ -725,37 +725,55 @@ body.preview-right .preview { right: auto; left: 100%; margin-right: 0; margin-l
 .want .setting-name { color: $text-muted; }
 .want.on .setting-name { color: $text-strong; }
 .effect-field.roller-min { margin: 0 6dp; }
-.regex {
-    padding: 8dp 10dp;
-    border-radius: 8dp;
-    background-color: $chip;
-    border: 1dp $off;
-    color: $text-strong;
-    font-size: 11dp;
-    word-break: break-all;
-}
-.regex.pending { color: $text-muted; }
-.regex.over { border-color: #6a2a26; }
-.regex-meta { display: flex; justify-content: space-between; margin: 4dp 0 2dp; font-size: 11dp; color: $text-muted; }
-.regex-deadly { flex: 1 1 0; min-width: 0; }
-.regex-length { flex-shrink: 0; margin-left: 8dp; }
-.regex-length.over { color: $error; }
-.roller-actions { display: flex; justify-content: flex-end; margin-top: 12dp; }
-#roller .button {
-    width: 96dp;
+/* The searches: each lights up the maps to keep, so it's always the grey
+   ones that get rerolled. The last one used (the hotkey repeats it) is lit. */
+.roll-actions { display: flex; margin-top: 14dp; }
+.roll-button {
+    position: relative;
+    flex: 1 1 0;
     margin-left: 8dp;
-    padding: 6dp 0;
-    text-align: center;
+    padding: 8dp 0;
     border-radius: 8dp;
     border: 1dp $off;
-    background-color: transparent;
-    color: $text;
-    font-weight: normal;
+    background-color: $chip;
+    text-align: center;
+    color: $text-strong;
+    font-weight: 500;
+    font-size: 13dp;
     cursor: pointer;
 }
-#roller .button:hover { background-color: $chip; color: $text-strong; }
-#roller .button.primary { background-color: $accent; border-color: $accent; color: $text-strong; }
-#roller .button.primary:hover { background-color: #6a5ec4; }
+.roll-button:first-child { margin-left: 0; }
+.roll-button:hover { border-color: $accent; }
+.roll-button.last { background-color: #2a2546; border-color: $accent; color: $accent-text; }
+/* What a button lights, shown while hovering it. */
+.roll-tip {
+    display: none;
+    position: absolute;
+    left: 0;
+    width: 240dp;
+    top: 100%;
+    margin-top: 6dp;
+    padding: 6dp 8dp;
+    border-radius: 6dp;
+    border: 1dp $panel-border;
+    background-color: #0b0d10;
+    color: $text;
+    font-weight: normal;
+    font-size: 11dp;
+    text-align: left;
+    z-index: 10;
+}
+.roll-button:hover .roll-tip { display: block; }
+/* The right one's opens leftwards, inside the panel. */
+.roll-button + .roll-button .roll-tip { left: auto; right: 0; }
+/* Copy: rarely needed, so a link on the status line. */
+.roll-copy { flex-shrink: 0; margin-left: 10dp; color: $mod; cursor: pointer; }
+.roll-copy:hover { color: $text-strong; }
+.roll-status { display: flex; justify-content: space-between; margin: 8dp 0 2dp; font-size: 11dp; color: $text-muted; }
+.roll-status.pending { color: $text-faint; }
+.roll-deadly { flex: 1 1 0; min-width: 0; }
+.roll-lengths { flex-shrink: 0; margin-left: 8dp; }
+.roll-lengths.over { color: $error; }
 
 .about-row { display: flex; padding: 5dp 0; border-bottom: 1dp #1a1d23; }
 .about-label { width: 110dp; flex-shrink: 0; color: $text-muted; }

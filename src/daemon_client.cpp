@@ -156,6 +156,7 @@ PriceReply parse_reply(const std::string& body) {
         else if (f[0] == "effect") reply.effect = atoi(f[1].c_str());
         else if (f[0] == "regex") reply.regex = f[1];
         else if (f[0] == "length" && f.size() >= 3) reply.length = atoi(f[1].c_str()), reply.limit = atoi(f[2].c_str());
+        else if (f[0] == "safe" && f.size() >= 3) reply.safe_regex = f[1], reply.safe_length = atoi(f[2].c_str());
         else if (f[0] == "deadly") reply.deadly = atoi(f[1].c_str());
         else if (f[0] == "broad") reply.broad.push_back(f[1]);
     }

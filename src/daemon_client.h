@@ -167,8 +167,10 @@ struct PriceReply {
     // MAPROLL (see daemon/src/maproll.rs)
     std::string roll;    // the profile's settings: "a1:70,r0:50,p0:20"
     int effect = 0;      // its atlas tree's explicit mod effect, % (6 mods)
-    std::string regex;   // the stash search; empty: nothing to search for
+    std::string regex;   // Ready: no deadly mods, every minimum; empty: none
     int length = 0, limit = 250;
+    std::string safe_regex;  // Safe: no deadly mods; empty: none marked
+    int safe_length = 0;
     int deadly = 0;                  // deadly mods excluded
     std::vector<std::string> broad;  // deadly mods excluded by their whole text
     // AREA
