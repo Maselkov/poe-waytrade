@@ -41,6 +41,9 @@ pub enum Target {
     Property(&'static str, &'static str),
     /// A yes/no item filter, e.g. misc_filters.fractured_item.
     Flag(&'static str, &'static str),
+    /// An item filter set to one of its options by name, e.g. a Valdo
+    /// map's map_filters.map_completion_reward ("Mageblood").
+    Option(&'static str, &'static str, String),
     /// Items with none of these stats (a "not" group).
     NoneOf(Vec<String>),
 }
@@ -587,6 +590,9 @@ pub struct Trade {
 /// Items worth a trade search: anything non-unique with mods, white gear
 /// (searched as a base), and white maps and invitations (by type).
 pub fn searchable(item: &Item) -> bool {
+    if item.ultimatum.is_some() {
+        return true;
+    }
     match item.rarity.as_str() {
         "Rare" | "Magic" => !item.mods.is_empty() || item.links >= 5,
         "Normal" => {
@@ -1769,6 +1775,108 @@ fn map_filters(item: &Item) -> Vec<Filter> {
     filters
 }
 
+/// A Valdo map is worth its reward most of all ("Reward: Foil Mageblood"):
+/// the trade site's "Map Completion Reward", by the unique's name, ticked.
+/// Then a map's filters, and its mods unticked: they set how hard it is to
+/// claim the reward, so how much the map sells for.
+fn valdo_filters(item: &Item, data: &TradeData) -> Vec<Filter> {
+    let mut filters = Vec::new();
+    if let Some(unique) = item.reward.as_deref().map(|r| r.strip_prefix("Foil ").unwrap_or(r)) {
+        filters.push(Filter {
+            label: format!("Reward: {unique}"),
+            target: Target::Option("map_filters", "map_completion_reward", unique.to_string()),
+            min: None,
+            slider: None,
+            draw_slider: true,
+            step: 1.0,
+            max_roll: false,
+            default_on: true,
+            section: Section::Map,
+            tier: None,
+            increased: None,
+            max: None,
+            roll: None,
+        });
+    }
+    filters.extend(map_filters(item));
+    // "Monster Level: 84" is read as a mod, and the trade site has a stat
+    // worded like it.
+    let mods = item.mods.iter().filter(|m| !m.text.starts_with("Monster Level: "));
+    filters.extend(mods.filter_map(|m| mod_filter(m, data, Local::None, false, Section::Mod)));
+    filters
+}
+
+/// An Inscribed Ultimatum's reward, as the trade site's "Reward Type"
+/// option; a unique reward ("Reward: Tremor Rod") is none of these.
+fn ultimatum_reward_type(reward: &str) -> Option<&'static str> {
+    Some(match reward {
+        "Doubles sacrificed Currency" => "DoubleCurrency",
+        "Doubles sacrificed Divination Cards" => "DoubleDivCards",
+        "Item and Mirrored Copy" => "MirrorRare",
+        _ => return None,
+    })
+}
+
+/// An Inscribed Ultimatum is worth its trade: what it gives (a unique by
+/// name, or doubled currency or cards) and what it takes, both ticked. Then
+/// its challenge and area level, and the trial's modifiers, unticked.
+fn ultimatum_filters(item: &Item, data: &TradeData) -> Vec<Filter> {
+    let Some(u) = &item.ultimatum else { return Vec::new() };
+    let option = |label: String, key: &'static str, value: &str, on: bool| Filter {
+        draw_slider: false,
+        min: None,
+        slider: None,
+        roll: None,
+        ..Filter::new(label, Target::Option("ultimatum_filters", key, value.to_string()), 0.0, None, on, Section::Map)
+    };
+    let mut filters = Vec::new();
+    if let Some(reward) = item.reward.as_deref() {
+        filters.push(match ultimatum_reward_type(reward) {
+            Some(kind) => option(format!("Reward: {reward}"), "ultimatum_reward", kind, true),
+            None => option(format!("Reward: {reward}"), "ultimatum_output", reward, true),
+        });
+    }
+    // A mirror's sacrifice is any rare ("Mirrorable, Rare Item").
+    if let Some(sacrifice) = u.sacrifice.as_deref().filter(|_| item.reward.as_deref() != Some("Item and Mirrored Copy"))
+    {
+        let label = if u.count > 1 {
+            format!("Sacrifice: {sacrifice} x{}", u.count)
+        } else {
+            format!("Sacrifice: {sacrifice}")
+        };
+        filters.push(option(label, "ultimatum_input", sacrifice, true));
+    }
+    let challenge = u.challenge.as_deref().and_then(|c| match c {
+        "Defeat Waves of Enemies" => Some("Exterminate"),
+        "Survive" => Some("Survival"),
+        "Protect the Altar" => Some("Defense"),
+        "Stand in the Stone Circles" => Some("Conquer"),
+        _ => None,
+    });
+    if let (Some(text), Some(id)) = (&u.challenge, challenge) {
+        filters.push(option(text.clone(), "ultimatum_challenge", id, false));
+    }
+    if let Some(level) = u.area_level {
+        let l = level as f64;
+        let target = Target::Property("misc_filters", "area_level");
+        filters.push(Filter::new(format!("Area level {level}"), target, l, Some((l, l)), false, Section::Map));
+    }
+    // The trial's modifiers are stats of their own, by name. Its "30% more
+    // Monster Life" lines aren't.
+    for m in &u.mods {
+        if let Some(id) = data.stat_ids("ultimatum", m).and_then(|ids| ids.into_iter().next()) {
+            filters.push(Filter {
+                draw_slider: false,
+                min: None,
+                slider: None,
+                roll: None,
+                ..Filter::new(m.clone(), Target::Stat(id), 0.0, None, false, Section::Mod)
+            });
+        }
+    }
+    filters
+}
+
 /// A Facetor's Lens is worth its experience: listings with at least as
 /// much. The slider (and wheel, 5% a step) widens it to smaller lenses.
 fn stored_experience_filter(xp: u64) -> Filter {
@@ -2326,6 +2434,12 @@ fn alternatives(prices: Option<&PriceDb>, item: &Item) -> Vec<String> {
 /// their text (see `alternative_mods`).
 fn build_filters_with(item: &Item, data: &TradeData, preset: Preset, alternatives: &[String]) -> Vec<Filter> {
     let item = &join_wrapped(item, data);
+    if crate::lookup::is_valdo_map(item) {
+        return valdo_filters(item, data);
+    }
+    if item.ultimatum.is_some() {
+        return ultimatum_filters(item, data);
+    }
     if (item.class == "Maps" || item.class == "Waystones") && item.rarity != "Unique" {
         return map_filters(item);
     }
@@ -2584,7 +2698,7 @@ fn listing_value(item: &Value, target: &Target) -> Option<String> {
         Target::Stat(id) => stat_value(item, id)?,
         Target::AnyStat(ids) => ids.iter().find_map(|id| stat_value(item, id))?,
         Target::Property(group, key) => property_value(item, group, key)?,
-        Target::StatOption(..) | Target::Flag(..) | Target::NoneOf(..) => return None,
+        Target::StatOption(..) | Target::Flag(..) | Target::Option(..) | Target::NoneOf(..) => return None,
     };
     Some(format!("{}{}", trim_number(value), if percent { "%" } else { "" }))
 }
@@ -2644,6 +2758,7 @@ fn property_value(item: &Value, group: &str, key: &str) -> Option<(f64, bool)> {
         ("armour_filters", "block") => (prop("Chance to Block").or_else(|| prop("Block chance"))?, true),
         ("equipment_filters", "spirit") => (prop("Spirit")?, false),
         ("misc_filters", "ilvl") => (item["ilvl"].as_f64()?, false),
+        ("misc_filters", "area_level") => (prop("Area Level")?, false),
         ("map_filters", "map_tier") => (prop("Map Tier")?, false),
         ("map_filters", "map_iiq") => (prop("Item Quantity")?, true),
         ("map_filters", "map_iir") => (prop("Item Rarity")?, true),
@@ -3094,6 +3209,7 @@ fn query(item: &Item, filters: &[Filter], chosen: &[Option<Bounds>], options: Se
             Target::StatOption(id, option) => stats.push(json!({ "id": id, "value": { "option": option } })),
             Target::Property(group, key) => q["filters"][*group]["filters"][*key] = bounds_json(bounds),
             Target::Flag(group, key) => q["filters"][*group]["filters"][*key] = json!({ "option": "true" }),
+            Target::Option(group, key, option) => q["filters"][*group]["filters"][*key] = json!({ "option": option }),
             Target::NoneOf(ids) => none_of.extend(ids.iter().map(|id| json!({ "id": id }))),
         }
     }
@@ -3191,7 +3307,7 @@ fn add_unticked(body: &mut Value, filters: &[Filter], chosen: &[Option<Bounds>])
                     "disabled": true,
                 }),
             ),
-            Target::Property(..) | Target::Flag(..) | Target::NoneOf(_) => {}
+            Target::Property(..) | Target::Flag(..) | Target::Option(..) | Target::NoneOf(_) => {}
         }
     }
 }
@@ -3483,6 +3599,8 @@ mod tests {
         for (text, id) in [
             ("+# to maximum Life", "explicit.life"),
             ("#% increased Fire Damage", "explicit.fire_damage"),
+            ("Area contains a Blight Encounter", "explicit.stat_2459443694"),
+            ("Players in Area are #% Delirious", "explicit.stat_1715784068"),
             ("+#% to Fire Resistance", "explicit.fire_res"),
             ("+# to Intelligence", "explicit.int"),
             ("+#% to all Elemental Resistances", "explicit.all_res"),
@@ -4638,6 +4756,44 @@ mod tests {
     }
 
     #[test]
+    fn valdo_map_by_reward() {
+        // Its reward ticked, by the unique's name; its mods listed unticked.
+        let text = "Item Class: Maps\nRarity: Rare\nAncestral Gallery\nValdo Map\n--------\nMap Area: Malformation\n\
+                    Reward: Foil Mageblood\nAtlas Drops: +116% (augmented)\nItem Rarity: +26% (augmented)\n--------\n\
+                    Item Level: 100\n--------\nMonster Level: 84\n--------\nArea contains a Blight Encounter\n\
+                    Players in Area are 100% Delirious\n--------\nUnmodifiable\n";
+        let item = crate::item::parse(text).unwrap();
+        assert!(searchable(&item));
+        let filters = build_filters(&item, &test_data(), Preset::Normal);
+        let got: Vec<_> = filters.iter().map(|f| (f.label.as_str(), f.default_on)).collect();
+        assert_eq!(
+            got,
+            [
+                ("Reward: Mageblood", true),
+                ("Rarity +26%", false),
+                ("Area contains a Blight Encounter", false),
+                ("Players in Area are 100% Delirious", false),
+            ]
+        );
+        assert_eq!(filters[0].target, Target::Option("map_filters", "map_completion_reward", "Mageblood".into()));
+        assert_eq!(filters[3].target, Target::Stat("explicit.stat_1715784068".into()));
+        let chosen: Vec<_> = filters.iter().map(|f| f.default_on.then_some((f.min, None))).collect();
+        let opts = SearchOptions {
+            six_link: false,
+            unidentified: false,
+            orbs_only: false,
+            base_only: false,
+            corrupted: Corrupted::Any,
+            preset: Preset::Normal,
+            status: Status::Instant,
+        };
+        let q = query(&item, &filters, &chosen, opts);
+        assert_eq!(q["query"]["filters"]["type_filters"]["filters"]["category"]["option"], "map");
+        let map = &q["query"]["filters"]["map_filters"]["filters"];
+        assert_eq!(map["map_completion_reward"], json!({ "option": "Mageblood" }));
+    }
+
+    #[test]
     fn map_drop_bonuses() {
         let text = "Item Class: Maps\nRarity: Rare\nGrim Hollow\nBlighted Map (Tier 16)\n--------\nMap Tier: 16\n\
                     Item Rarity: +45% (augmented)\nMonster Pack Size: +28% (augmented)\n\
@@ -5094,6 +5250,66 @@ mod tests {
         let statics: Value = serde_json::from_str(include_str!("../fixtures/trade-static.json")).unwrap();
         let items: Value = serde_json::from_str(include_str!("../fixtures/trade-items.json")).unwrap();
         TradeData::from_json(&stats, &statics, &items)
+    }
+
+    #[test]
+    fn inscribed_ultimatum() {
+        // Its trade ticked; its challenge, area level and trial unticked.
+        let text = "Item Class: Misc Map Items\nRarity: Currency\nInscribed Ultimatum\n--------\n\
+                    Challenge: Stand in the Stone Circles\nArea Level: 83\nRequires Sacrifice: Gifts from Above\nReward: Tremor Rod\n--------\n\
+                    Choking Miasma\nBlistering Cold IV\nTotem of Costly Might\nLessened Reach\nEscalating Damage Taken\nOccasional Impotence\n10% increased Monster Damage\n30% more Monster Life\n";
+        let item = crate::item::parse(text).unwrap();
+        assert!(searchable(&item));
+        let filters = build_filters(&item, &real_data(), Preset::Normal);
+        let got: Vec<_> = filters.iter().map(|f| (f.label.as_str(), f.default_on)).collect();
+        assert_eq!(
+            got,
+            [
+                ("Reward: Tremor Rod", true),
+                ("Sacrifice: Gifts from Above", true),
+                ("Stand in the Stone Circles", false),
+                ("Area level 83", false),
+                ("Choking Miasma", false),
+                ("Blistering Cold IV", false),
+                ("Totem of Costly Might", false),
+                ("Lessened Reach", false),
+                ("Escalating Damage Taken", false),
+                ("Occasional Impotence", false),
+            ]
+        );
+        let mut chosen: Vec<_> = filters.iter().map(|f| f.default_on.then_some((f.min, f.max))).collect();
+        chosen[2] = Some((None, None));
+        chosen[3] = Some((filters[3].min, None));
+        chosen[4] = Some((None, None));
+        let opts = SearchOptions {
+            six_link: false,
+            unidentified: false,
+            orbs_only: false,
+            base_only: false,
+            corrupted: Corrupted::Any,
+            preset: Preset::Normal,
+            status: Status::Instant,
+        };
+        // The search the trade site found this listing with.
+        let q = query(&item, &filters, &chosen, opts);
+        assert_eq!(q["query"]["type"], "Inscribed Ultimatum");
+        let u = &q["query"]["filters"]["ultimatum_filters"]["filters"];
+        assert_eq!(u["ultimatum_output"], json!({ "option": "Tremor Rod" }));
+        assert_eq!(u["ultimatum_input"], json!({ "option": "Gifts from Above" }));
+        assert_eq!(u["ultimatum_challenge"], json!({ "option": "Conquer" }));
+        assert_eq!(q["query"]["filters"]["misc_filters"]["filters"]["area_level"]["min"], 83.0);
+        assert_eq!(stat_ids(&q), [json!({ "id": "ultimatum.umod_40225" })]);
+        let listed = json!({ "properties": [{ "name": "Area Level", "values": [["83", 0]] }] });
+        assert_eq!(listing_value(&listed, &filters[3].target), Some("83".into()));
+
+        // Doubled currency: by reward type, and the currency it takes.
+        let text = "Item Class: Misc Map Items\nRarity: Currency\nInscribed Ultimatum\n--------\n\
+                    Challenge: Survive\nArea Level: 69\nRequires Sacrifice: Orb of Fusing x20\nReward: Doubles sacrificed Currency\n--------\n\
+                    Stalking Ruin III\nLessened Reach\nBuffs Expire Faster\nEscalating Monster Speed\nDeadly Monsters\n";
+        let filters = build_filters(&crate::item::parse(text).unwrap(), &real_data(), Preset::Normal);
+        assert_eq!(filters[0].target, Target::Option("ultimatum_filters", "ultimatum_reward", "DoubleCurrency".into()));
+        assert_eq!(filters[1].label, "Sacrifice: Orb of Fusing x20");
+        assert_eq!(filters[1].target, Target::Option("ultimatum_filters", "ultimatum_input", "Orb of Fusing".into()));
     }
 
     #[test]

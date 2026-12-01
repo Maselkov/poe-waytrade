@@ -63,8 +63,11 @@ const MAP_CLASSES: &[&str] = &[
 ];
 
 pub fn is_map_like(item: &Item) -> bool {
-    // Unique maps always have the same mods.
-    MAP_CLASSES.contains(&item.class.as_str()) && !(item.class == "Maps" && item.rarity == "Unique")
+    // Unique maps always have the same mods. An Inscribed Ultimatum is a
+    // "Misc Map Item", but its trial isn't a map's.
+    MAP_CLASSES.contains(&item.class.as_str())
+        && !(item.class == "Maps" && item.rarity == "Unique")
+        && item.ultimatum.is_none()
 }
 
 /// The key a mod's marks are stored under: its text with numbers as `#` and
@@ -453,6 +456,12 @@ mod tests {
             item::parse("Item Class: Maps\nRarity: Unique\nMaelström of Chaos\nAtoll Map\n--------\nMap Tier: 5\n")
                 .unwrap();
         assert!(!is_map_like(&unique));
+        let ultimatum = item::parse(
+            "Item Class: Misc Map Items\nRarity: Currency\nInscribed Ultimatum\n--------\nChallenge: Survive\n\
+             Area Level: 69\nRequires Sacrifice: Orb of Fusing x20\nReward: Doubles sacrificed Currency\n",
+        )
+        .unwrap();
+        assert!(!is_map_like(&ultimatum));
     }
 
     #[test]

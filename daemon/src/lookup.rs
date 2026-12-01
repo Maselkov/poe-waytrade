@@ -135,12 +135,24 @@ pub fn lookup(db: &PriceDb, item: &Item) -> Outcome {
     }
 
     if is_valdo_map(item) {
-        return match item.reward.as_ref().and_then(|r| db.valdo.get(r)) {
-            Some(lines) => found(title, valdo_prices(db, lines, item)),
-            None => Outcome::NotFound(match &item.reward {
-                Some(reward) => format!("No poe.ninja price for a Valdo map with {reward}"),
-                None => "No reward read on this Valdo map".into(),
-            }),
+        let Some(reward) = &item.reward else {
+            return Outcome::NotFound("No reward read on this Valdo map".into());
+        };
+        let mut prices = db.valdo.get(reward).map(|lines| valdo_prices(db, lines, item)).unwrap_or_default();
+        prices.extend(named_unique_prices(db, reward.strip_prefix("Foil ").unwrap_or(reward), ""));
+        return if prices.is_empty() {
+            Outcome::NotFound(format!("No poe.ninja price for a Valdo map with {reward}"))
+        } else {
+            found(title, prices)
+        };
+    }
+
+    if let Some(u) = &item.ultimatum {
+        let prices = ultimatum_prices(db, item, u);
+        return if prices.is_empty() {
+            Outcome::NotFound("No poe.ninja price for this Inscribed Ultimatum's trade".into())
+        } else {
+            found(title, prices)
         };
     }
 
@@ -310,6 +322,61 @@ fn valdo_prices(db: &PriceDb, lines: &[ItemLine], item: &Item) -> Vec<Price> {
         }
     }
     prices
+}
+
+/// A unique a Valdo map or Inscribed Ultimatum gives or takes, as
+/// poe.ninja prices it: by variant ("Mageblood (4 Flasks)"), labelled with
+/// `prefix` ("Reward: "). poe.ninja has no foil uniques: a Valdo map's
+/// "Foil Mageblood" is priced as the plain one. Its unlinked lines, the most
+/// listed first.
+fn named_unique_prices(db: &PriceDb, name: &str, prefix: &str) -> Vec<Price> {
+    let mut lines: Vec<&ItemLine> =
+        db.items.get(name).into_iter().flatten().filter(|l| l.links.is_none_or(|n| n < 5)).collect();
+    lines.sort_by_key(|l| std::cmp::Reverse(l.listing_count.unwrap_or(0)));
+    lines
+        .into_iter()
+        .take(MAX_PRICES)
+        .map(|l| {
+            let price = line_price(db, l);
+            let label = if price.label.is_empty() {
+                format!("{prefix}{name}")
+            } else {
+                format!("{prefix}{name} ({})", price.label)
+            };
+            Price { label, ..price }
+        })
+        .collect()
+}
+
+/// An Inscribed Ultimatum is worth what winning its trial gains: a doubled
+/// sacrifice of currency or cards gains as much again ("Wins Orb of Fusing
+/// x20"); a unique reward is the reward's price, next to the sacrifice's.
+/// poe.ninja can't price a mirrored copy.
+fn ultimatum_prices(db: &PriceDb, item: &Item, u: &crate::item::Ultimatum) -> Vec<Price> {
+    let (Some(reward), Some(sacrifice)) = (item.reward.as_deref(), u.sacrifice.as_deref()) else { return Vec::new() };
+    match reward {
+        "Item and Mirrored Copy" => Vec::new(),
+        "Doubles sacrificed Currency" | "Doubles sacrificed Divination Cards" => {
+            let Some(&each) = db.exchange.get(sacrifice) else { return Vec::new() };
+            let chaos = each * u.count as f64;
+            let label =
+                if u.count > 1 { format!("Wins {sacrifice} x{}", u.count) } else { format!("Wins {sacrifice}") };
+            vec![Price {
+                label,
+                chaos,
+                divine: db.to_divine(chaos),
+                listings: None,
+                unique: None,
+                spark: db.exchange_spark.get(sacrifice).cloned(),
+                history: db.exchange_history.get(sacrifice).cloned(),
+            }]
+        }
+        _ => {
+            let mut prices = named_unique_prices(db, reward, "Reward: ");
+            prices.extend(named_unique_prices(db, sacrifice, "Sacrifice: "));
+            prices
+        }
+    }
 }
 
 /// A Chronicle of Atzoatl: poe.ninja prices a temple by each room it has
@@ -802,6 +869,51 @@ pub(crate) mod tests {
 
         let unknown = parse(&valdo_map("Nowhere Special", "Foil Nothing")).unwrap();
         assert!(matches!(lookup(&fixture_db(), &unknown), Outcome::NotFound(_)));
+    }
+
+    #[test]
+    fn valdo_map_reward_unique() {
+        // The reward as poe.ninja prices the plain unique, by variant, the
+        // most listed first, with its week. Here no map with it is listed.
+        let name = "Ralakesh's Impatience";
+        let mut lines = fixture_lines("UniqueArmour", name);
+        assert!(lines.len() >= 2, "the fixture keeps the unique's variants");
+        lines.sort_by_key(|l| std::cmp::Reverse(l["listingCount"].as_u64().unwrap_or(0)));
+        let want: Vec<_> = lines
+            .iter()
+            .map(|l| (format!("{name} ({})", l["variant"].as_str().unwrap()), chaos(l)))
+            .take(MAX_PRICES)
+            .collect();
+        let text = valdo_map("Nowhere Special", &format!("Foil {name}"));
+        assert_eq!(look(&text), want);
+        let got = found_prices(&text);
+        assert!(got[0].spark.is_some());
+        assert!(got[0].history.as_deref().is_some_and(|h| h.starts_with("item:UniqueArmour:")));
+    }
+
+    #[test]
+    fn inscribed_ultimatum_trade() {
+        let ultimatum = |sacrifice: &str, reward: &str| {
+            format!(
+                "Item Class: Misc Map Items\nRarity: Currency\nInscribed Ultimatum\n--------\n\
+                 Challenge: Survive\nArea Level: 69\nRequires Sacrifice: {sacrifice}\nReward: {reward}\n\
+                 --------\nStalking Ruin III\nLessened Reach\n"
+            )
+        };
+        // Doubled currency wins as much again as it takes.
+        let fusing = fixture_db().exchange["Orb of Fusing"];
+        let got = look(&ultimatum("Orb of Fusing x20", "Doubles sacrificed Currency"));
+        assert_eq!(got, [("Wins Orb of Fusing x20".to_string(), fusing * 20.0)]);
+
+        // A unique for a unique: the reward's price, then the sacrifice's.
+        let got = look(&ultimatum("The Light of Meaning", "Ralakesh's Impatience"));
+        let n = fixture_lines("UniqueArmour", "Ralakesh's Impatience").len().min(MAX_PRICES);
+        assert!(got[..n].iter().all(|(label, _)| label.starts_with("Reward: Ralakesh's Impatience (")), "{got:?}");
+        assert!(got[n..].iter().all(|(label, _)| label.starts_with("Sacrifice: The Light of Meaning")), "{got:?}");
+        assert!(got.len() > n);
+
+        let mirror = parse(&ultimatum("Mirrorable, Rare Item", "Item and Mirrored Copy")).unwrap();
+        assert!(matches!(lookup(&fixture_db(), &mirror), Outcome::NotFound(_)));
     }
 
     #[test]
