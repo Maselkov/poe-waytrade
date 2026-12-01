@@ -13,7 +13,7 @@ rten = { version = "0.28", default-features = false, features = ["onnx_format"] 
 rten-tensor = "0.28"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-ureq = { version = "2", features = ["json"] }
+ureq = { version = "3", features = ["json"] }
 
 [dev-dependencies]
 # Runs the map roller's searches the way the game would.
