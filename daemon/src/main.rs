@@ -959,13 +959,19 @@ fn respond(state: &State, text: &str, trade_search: Option<&TradeRequest>, prese
         || item.rarity == "Gem"
         || item.class == "Viscera"
         || white_map
+        || lookup::is_valdo_map(&item)
+        || item.ultimatum.is_some()
         || trade::is_temple(&item);
     if priced_and_searched && trade::searchable(&item) {
         // Identified uniques, gems and Viscera limbs: trade filters for
         // their rolls (a gem's level and quality), with the poe.ninja price
         // alongside. White maps and invitations: their listings by type,
-        // with the poe.ninja price alongside. Chronicles of Atzoatl: their
-        // open rooms, with the best rooms' poe.ninja prices alongside.
+        // with the poe.ninja price alongside. Valdo maps: their reward and
+        // mods, with the reward's poe.ninja prices alongside. Inscribed
+        // Ultimatums: their trade and trial, with what the trade is worth
+        // alongside. Chronicles of
+        // Atzoatl: their open rooms, with the best rooms' poe.ninja prices
+        // alongside.
         out = trade_response(state, &item, trade_search, preset, Some(&db));
         if out.starts_with("status\ttrade")
             && let lookup::Outcome::Found { prices, .. } = lookup::lookup(&db, &item)

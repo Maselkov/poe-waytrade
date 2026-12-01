@@ -38,6 +38,8 @@ pub struct Item {
     /// skills and supports as the trade site words them ("Abyssal Spray",
     /// "Greater Pierce (Tier 3)").
     pub warrant: Option<Warrant>,
+    /// An Inscribed Ultimatum's trial: what it asks and gives.
+    pub ultimatum: Option<Ultimatum>,
     /// Lines after the "Item Level:" section: enchants, implicits, explicits,
     /// plus some non-mod lines that simply won't match any trade stat.
     /// Roll ranges from advanced copy are stripped.
@@ -657,6 +659,7 @@ pub fn parse(text: &str) -> Option<Item> {
         }
     }
     item.warrant = warrant(&item, &sections);
+    item.ultimatum = ultimatum(&item, &sections);
     if let Some(section) = sections.iter().find(|s| s.first() == Some(&"Open Rooms:")) {
         let rooms = section[1..].iter().take_while(|l| **l != "Obstructed Rooms:");
         item.open_rooms = rooms.map(|l| l.to_string()).collect();
@@ -938,6 +941,33 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn inscribed_ultimatum() {
+        let text = "Item Class: Misc Map Items\nRarity: Currency\nInscribed Ultimatum\n--------\n\
+                    Challenge: Stand in the Stone Circles\nArea Level: 83\nRequires Sacrifice: Gifts from Above\nReward: Tremor Rod\n--------\n\
+                    Choking Miasma\nBlistering Cold IV\nTotem of Costly Might\nLessened Reach\nEscalating Damage Taken\nOccasional Impotence\n10% increased Monster Damage\n30% more Monster Life\n";
+        let item = parse(text).unwrap();
+        assert_eq!(item.reward.as_deref(), Some("Tremor Rod"));
+        let u = item.ultimatum.unwrap();
+        assert_eq!(u.challenge.as_deref(), Some("Stand in the Stone Circles"));
+        assert_eq!(u.area_level, Some(83));
+        assert_eq!((u.sacrifice.as_deref(), u.count), (Some("Gifts from Above"), 1));
+        assert_eq!(u.mods.first().map(String::as_str), Some("Choking Miasma"));
+        assert_eq!(u.mods.len(), 8);
+
+        let text = "Item Class: Misc Map Items\nRarity: Currency\nInscribed Ultimatum\n--------\n\
+                    Challenge: Survive\nArea Level: 69\nRequires Sacrifice: Orb of Fusing x20\nReward: Doubles sacrificed Currency\n--------\n\
+                    Stalking Ruin III\nLessened Reach\nBuffs Expire Faster\nEscalating Monster Speed\nDeadly Monsters\n";
+        let u = parse(text).unwrap().ultimatum.unwrap();
+        assert_eq!((u.sacrifice.as_deref(), u.count), (Some("Orb of Fusing"), 20));
+        assert!(
+            parse("Item Class: Maps\nRarity: Normal\nMap (Tier 1)\n--------\nItem Level: 68\n")
+                .unwrap()
+                .ultimatum
+                .is_none()
+        );
+    }
+
+    #[test]
     fn rare_mods() {
         let text = "Item Class: Rings\nRarity: Rare\nDoom Loop\nSapphire Ring\n--------\n\
                     Requirements:\nLevel: 40\n--------\nItem Level: 84\n--------\n\
@@ -1151,6 +1181,45 @@ pub(crate) mod tests {
             [("+60 to maximum Life", Some(20), vec!["Life".to_string()]), ("Grants Level 20 Aspect", None, vec![])]
         );
     }
+}
+
+/// An Inscribed Ultimatum ("Challenge: Survive", "Requires Sacrifice: Orb
+/// of Fusing x20", "Reward: Doubles sacrificed Currency"), with the trial's
+/// modifiers ("Stalking Ruin III") from the section after. Its reward is
+/// `Item::reward`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Ultimatum {
+    pub challenge: Option<String>,
+    pub area_level: Option<u32>,
+    /// What it takes: "Orb of Fusing", a unique, or "Mirrorable, Rare Item".
+    pub sacrifice: Option<String>,
+    /// How many ("x20"); 1 when it doesn't say.
+    pub count: u32,
+    pub mods: Vec<String>,
+}
+
+fn ultimatum(item: &Item, sections: &[Vec<&str>]) -> Option<Ultimatum> {
+    if item.base != "Inscribed Ultimatum" {
+        return None;
+    }
+    let at = sections.iter().position(|s| s.iter().any(|l| l.starts_with("Challenge: ")))?;
+    let mut u = Ultimatum { count: 1, ..Default::default() };
+    for line in &sections[at] {
+        if let Some(v) = line.strip_prefix("Challenge: ") {
+            u.challenge = Some(v.to_string());
+        } else if let Some(v) = line.strip_prefix("Area Level: ") {
+            u.area_level = leading_number(v);
+        } else if let Some(v) = line.strip_prefix("Requires Sacrifice: ") {
+            let (name, count) = match v.rsplit_once(" x") {
+                Some((name, n)) if n.parse::<u32>().is_ok() => (name, n.parse().unwrap()),
+                _ => (v, 1),
+            };
+            u.sacrifice = Some(name.to_string());
+            u.count = count;
+        }
+    }
+    u.mods = sections.get(at + 1).map(|s| s.iter().map(|l| l.to_string()).collect()).unwrap_or_default();
+    Some(u)
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
