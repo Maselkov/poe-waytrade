@@ -6,7 +6,6 @@
 //! package installs them, then in our cache, where they're downloaded on
 //! first use.
 
-use std::io::Read as _;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -110,12 +109,13 @@ fn model_path(name: &str, url: &str) -> Result<PathBuf, String> {
 
 fn download(url: &str, path: &Path) -> Result<(), String> {
     let resp = ureq::get(url)
-        .set("User-Agent", ninja::USER_AGENT)
-        .timeout(Duration::from_secs(120))
+        .header("User-Agent", ninja::USER_AGENT)
+        .config()
+        .timeout_global(Some(Duration::from_secs(120)))
+        .build()
         .call()
         .map_err(|e| format!("{url}: {e}"))?;
-    let mut bytes = Vec::new();
-    resp.into_reader().take(MAX_MODEL).read_to_end(&mut bytes).map_err(|e| format!("{url}: {e}"))?;
+    let bytes = resp.into_body().with_config().limit(MAX_MODEL).read_to_vec().map_err(|e| format!("{url}: {e}"))?;
     std::fs::create_dir_all(path.parent().unwrap()).map_err(|e| e.to_string())?;
     // Written whole, then renamed: another thread may look for it meanwhile.
     let part = path.with_extension("part");

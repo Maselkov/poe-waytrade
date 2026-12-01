@@ -8,7 +8,6 @@ use crate::ninja::{self, PriceDb};
 use crate::settings::min_fraction;
 use serde_json::{Value, json};
 use std::collections::{HashMap, VecDeque};
-use std::io::Read;
 use std::path::PathBuf;
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant, SystemTime};
@@ -1069,12 +1068,13 @@ fn item_image_name(url: &str) -> String {
 
 fn download_image(url: &str, path: &std::path::Path) -> Result<Vec<u8>, String> {
     let resp = ureq::get(url)
-        .set("User-Agent", ninja::USER_AGENT)
-        .timeout(Duration::from_secs(20))
+        .header("User-Agent", ninja::USER_AGENT)
+        .config()
+        .timeout_global(Some(Duration::from_secs(20)))
+        .build()
         .call()
         .map_err(|e| format!("{url}: {e}"))?;
-    let mut bytes = Vec::new();
-    resp.into_reader().take(1 << 20).read_to_end(&mut bytes).map_err(|e| e.to_string())?;
+    let bytes = resp.into_body().with_config().limit(1 << 20).read_to_vec().map_err(|e| e.to_string())?;
     // Written whole, then renamed: another thread may be reading the cache.
     let _ = std::fs::create_dir_all(path.parent().unwrap());
     let part = path.with_extension("part");
@@ -2982,13 +2982,13 @@ pub const SOCKET_SPRITE: &str = "sockets";
 fn socket_sprite_url() -> Result<String, String> {
     let get = |url: &str| -> Result<String, String> {
         let resp = ureq::get(url)
-            .set("User-Agent", ninja::USER_AGENT)
-            .timeout(Duration::from_secs(20))
+            .header("User-Agent", ninja::USER_AGENT)
+            .config()
+            .timeout_global(Some(Duration::from_secs(20)))
+            .build()
             .call()
             .map_err(|e| format!("{url}: {e}"))?;
-        let mut text = String::new();
-        resp.into_reader().take(8 << 20).read_to_string(&mut text).map_err(|e| e.to_string())?;
-        Ok(text)
+        resp.into_body().with_config().limit(8 << 20).read_to_string().map_err(|e| e.to_string())
     };
     let home = get("https://www.pathofexile.com/")?;
     for css in stylesheet_links(&home) {

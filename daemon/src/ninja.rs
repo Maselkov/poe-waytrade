@@ -433,13 +433,19 @@ fn strip_markup(text: &str) -> String {
     out
 }
 
+/// The most a poe.ninja reply is read to.
+const MAX_JSON: u64 = 64 << 20;
+
 pub(crate) fn get<T: serde::de::DeserializeOwned>(url: &str) -> Result<T, String> {
     let resp = ureq::get(url)
-        .set("User-Agent", USER_AGENT)
-        .timeout(Duration::from_secs(30))
+        .header("User-Agent", USER_AGENT)
+        .config()
+        .timeout_global(Some(Duration::from_secs(30)))
+        .build()
         .call()
         .map_err(|e| format!("{url}: {e}"))?;
-    resp.into_json().map_err(|e| format!("{url}: bad JSON: {e}"))
+    // ureq 3 caps bodies at 10 MB by default; 2's into_json had no cap.
+    resp.into_body().with_config().limit(MAX_JSON).read_json().map_err(|e| format!("{url}: bad JSON: {e}"))
 }
 
 /// The leagues poe.ninja has prices for, as it orders them (challenge
