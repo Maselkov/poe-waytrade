@@ -50,6 +50,11 @@ STAT_TEXTS2 = {
 CURRENCIES = {"chaos", "divine", "alch", "exalted", "mirror", "alt", "chance", "fusing", "jew", "chrome", "vaal",
               "regal", "scour", "gcp", "chisel", "regret", "annul", "blessed", "transmute", "aug"}
 
+# The fragments of the tests' conqueror's, Elder guardian's and Shaper
+# guardian's maps (any of the Shaper's four).
+FRAGMENTS = {"Drox's Crest", "Fragment of Enslavement", "Fragment of the Phoenix", "Fragment of the Minotaur",
+             "Fragment of the Hydra", "Fragment of the Chimera"}
+
 # A Mercenary Warrant's skills and supports (trade.rs's warrant test).
 MERCENARY_TEXTS = {"Abyssal Spray", "Greater Pierce (Tier 3)", "Critical Chance (Tier 2)", "Flame Dash",
                    "Greater Cooldown Recovery (Tier 3)"}
@@ -91,6 +96,9 @@ STAT_TEXTS = {
     # Stats with fixed numbers in their text.
     "#% chance to gain Onslaught for 4 seconds on Kill",
     "Gain Unholy Might for 4 seconds on Critical Strike",
+    # A conqueror's citadel and an Elder guardian, on a map.
+    "Map contains Drox's Citadel",
+    "Map is occupied by The Enslaver",
     # Veiled affixes, searched by their name.
     "Catarina's Veiled",
     "of Aisling's Veil",
@@ -145,6 +153,15 @@ def main():
         "core": slim(ex["core"]) | {"items": [slim(i) for i in ex["core"].get("items", [])]},
         "lines": [slim(line) for line in ex["lines"] if line["id"] in CURRENCIES],
         "items": [slim(i) for i in ex["items"] if i["id"] in CURRENCIES],
+    })
+
+    # The fragments a conqueror's or guardian's map drops.
+    ex = get(f"{NINJA}/economy/exchange/current/overview?league={q}&type=Fragment")
+    ids = {i["id"] for i in ex["items"] if i["name"] in FRAGMENTS}
+    save("ninja-exchange-fragment.json", {
+        "core": slim(ex["core"]) | {"items": [slim(i) for i in ex["core"].get("items", [])]},
+        "lines": [slim(line) for line in ex["lines"] if line["id"] in ids],
+        "items": [slim(i) for i in ex["items"] if i["id"] in ids],
     })
 
     for kind, name, keep in [

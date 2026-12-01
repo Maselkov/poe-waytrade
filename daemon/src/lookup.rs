@@ -210,9 +210,11 @@ pub fn lookup(db: &PriceDb, item: &Item) -> Outcome {
         };
     }
 
-    // A conqueror's or Elder guardian's map: its own line, not its base's.
-    if let Some(line) = special_map_line(db, item) {
-        return found(title, vec![line_price(db, line)]);
+    // A conqueror's or Elder guardian's map: its own line, not its base's,
+    // and the fragment its boss drops.
+    let boss = boss_map_prices(db, item);
+    if !boss.is_empty() {
+        return found(title, boss);
     }
 
     // Maps, invitations, beasts: listed by name.
@@ -234,11 +236,10 @@ pub fn lookup(db: &PriceDb, item: &Item) -> Outcome {
 /// and influences) and white or magic cluster jewels (by enchant, passive
 /// count and item level bracket). Empty for anything else.
 pub fn base_prices(db: &PriceDb, item: &Item) -> Vec<Price> {
-    // A magic or rare map is worth at least its conqueror, guardian or base.
+    // A magic or rare map is worth at least its conqueror, guardian or base
+    // (and its boss's fragment).
     if crate::mapcheck::is_map_like(item) {
-        let line = special_map_line(db, item)
-            .or_else(|| db.items.get(&item.base).filter(|_| item.base == SHAPER_GUARDIAN_MAP).and_then(|l| l.first()));
-        return line.map(|l| Price { label: l.name.clone(), ..line_price(db, l) }).into_iter().collect();
+        return boss_map_prices(db, item);
     }
     if item.base.contains("Cluster Jewel") && matches!(item.rarity.as_str(), "Normal" | "Magic") {
         return cluster_price(db, item).into_iter().collect();
@@ -271,22 +272,101 @@ pub fn base_prices(db: &PriceDb, item: &Item) -> Vec<Price> {
 /// A map base poe.ninja prices on its own, whatever its tier and mods.
 const SHAPER_GUARDIAN_MAP: &str = "Shaper Guardian Map";
 
-/// poe.ninja's line for a map its implicit sets apart: a conqueror's citadel
-/// ("Map contains Drox's Citadel") or an Elder guardian ("Map is occupied by
-/// The Enslaver"), listed by who and base: "Drox Map (Tier 16)", "The
-/// Enslaver Vaal Temple Map".
-fn special_map_line<'a>(db: &'a PriceDb, item: &Item) -> Option<&'a ItemLine> {
+/// The fragments a Shaper Guardian Map can drop: the player picks its
+/// guardian at the map device, so it's worth any of them.
+const SHAPER_FRAGMENTS: [&str; 4] =
+    ["Fragment of the Phoenix", "Fragment of the Minotaur", "Fragment of the Hydra", "Fragment of the Chimera"];
+
+/// Who a map's implicit says is in it: a conqueror in their citadel ("Map
+/// contains Drox's Citadel") or an Elder guardian ("Map is occupied by The
+/// Enslaver").
+pub struct MapBoss<'a> {
+    /// "Drox", "The Enslaver".
+    pub who: &'a str,
+    pub citadel: bool,
+}
+
+impl MapBoss<'_> {
+    /// The implicit as the trade site words it, without what the game's
+    /// copy may add after it ("(...)").
+    pub fn implicit(&self) -> String {
+        if self.citadel {
+            format!("Map contains {}'s Citadel", self.who)
+        } else {
+            format!("Map is occupied by {}", self.who)
+        }
+    }
+
+    /// The fragment the boss drops, by poe.ninja's name: a conqueror's
+    /// Crest, an Elder guardian's Fragment for the Elder or a Shaper
+    /// guardian's for the Shaper.
+    pub fn fragment(&self) -> Option<String> {
+        if self.citadel {
+            return Some(format!("{}'s Crest", self.who));
+        }
+        let name = match self.who {
+            "The Enslaver" => "Fragment of Enslavement",
+            "The Eradicator" => "Fragment of Eradication",
+            "The Constrictor" => "Fragment of Constriction",
+            "The Purifier" => "Fragment of Purification",
+            "The Phoenix" => "Fragment of the Phoenix",
+            "The Minotaur" => "Fragment of the Minotaur",
+            "The Hydra" => "Fragment of the Hydra",
+            "The Chimera" => "Fragment of the Chimera",
+            _ => return None,
+        };
+        Some(name.to_string())
+    }
+}
+
+/// The boss a map's implicit names, if any (see `MapBoss`).
+pub fn map_boss(item: &Item) -> Option<MapBoss<'_>> {
     if !crate::mapcheck::is_map_like(item) {
         return None;
     }
-    let who = item.mods.iter().find_map(|m| {
+    item.mods.iter().find_map(|m| {
         let text = m.text.as_str();
-        match text.strip_prefix("Map contains ") {
-            Some(rest) => rest.split_once("'s Citadel").map(|(who, _)| who),
-            None => text.strip_prefix("Map is occupied by "),
-        }
-    })?;
-    db.items.get(&format!("{} {}", who.trim(), item.base))?.first()
+        let (who, citadel) = match text.strip_prefix("Map contains ") {
+            Some(rest) => (rest.split_once("'s Citadel")?.0, true),
+            None => (text.strip_prefix("Map is occupied by ")?, false),
+        };
+        // The user's copy may elide a reminder: "The Enslaver(...)".
+        let who = who.split_once('(').map_or(who, |(w, _)| w).trim();
+        (!who.is_empty()).then_some(MapBoss { who, citadel })
+    })
+}
+
+/// A conqueror's or Elder guardian's map's prices: poe.ninja's line for the
+/// map, listed by who and base ("Drox Map (Tier 16)", "The Enslaver Vaal
+/// Temple Map") at several times a plain map's price, and the fragment its
+/// boss drops. A Shaper Guardian Map's: its base's line and each guardian's
+/// fragment. Empty for any other map.
+fn boss_map_prices(db: &PriceDb, item: &Item) -> Vec<Price> {
+    if item.base == SHAPER_GUARDIAN_MAP && crate::mapcheck::is_map_like(item) {
+        let line = db.items.get(&item.base).and_then(|l| l.first());
+        let map = line.map(|l| Price { label: l.name.clone(), ..line_price(db, l) });
+        let fragments = SHAPER_FRAGMENTS.iter().filter_map(|name| exchange_price(db, name));
+        return map.into_iter().chain(fragments).collect();
+    }
+    let Some(boss) = map_boss(item) else { return Vec::new() };
+    let line = db.items.get(&format!("{} {}", boss.who, item.base)).and_then(|l| l.first());
+    let map = line.map(|l| Price { label: l.name.clone(), ..line_price(db, l) });
+    let fragment = boss.fragment().and_then(|name| exchange_price(db, &name));
+    map.into_iter().chain(fragment).collect()
+}
+
+/// An exchange item's price, labelled with its name.
+fn exchange_price(db: &PriceDb, name: &str) -> Option<Price> {
+    let chaos = *db.exchange.get(name)?;
+    Some(Price {
+        label: name.to_string(),
+        chaos,
+        divine: db.to_divine(chaos),
+        listings: None,
+        unique: None,
+        spark: db.exchange_spark.get(name).cloned(),
+        history: db.exchange_history.get(name).cloned(),
+    })
 }
 
 /// A Valdo map: a rare map that's worth its reward ("Foil Mageblood"), not
@@ -1303,19 +1383,34 @@ pub(crate) mod tests {
         let shaper = line("Map", "Shaper Guardian Map", |_| true);
         let citadel = "Map contains Drox's Citadel";
         let occupied = "Map is occupied by The Enslaver";
+        // The fragment the boss drops, from the exchange.
+        let fragment = |name: &str| {
+            let raw: Value = serde_json::from_str(include_str!("../fixtures/ninja-exchange-fragment.json")).unwrap();
+            let id = raw["items"].as_array().unwrap().iter().find(|i| i["name"] == name).unwrap()["id"].clone();
+            let line = raw["lines"].as_array().unwrap().iter().find(|l| l["id"] == id).unwrap().clone();
+            (name.to_string(), line["primaryValue"].as_f64().unwrap())
+        };
+        let named = |l: &Value| (l["name"].as_str().unwrap().to_string(), chaos(l));
+        let drox_prices = vec![named(&drox), fragment("Drox's Crest")];
+        let enslaver_prices = vec![named(&enslaver), fragment("Fragment of Enslavement")];
         // White ones: their own line, not a plain Tier 16 map's.
-        let own = |l: &Value| vec![(l["variant"].as_str().unwrap().to_string(), chaos(l))];
-        assert_eq!(look(&tier16_map("Normal", "Map (Tier 16)", citadel)), own(&drox));
-        assert_eq!(look(&tier16_map("Normal", "Map (Tier 16)", occupied)), own(&enslaver));
-        // Rare ones: that line next to their trade filters.
-        let named = |l: &Value| vec![(l["name"].as_str().unwrap().to_string(), chaos(l))];
-        assert_eq!(base_look(&tier16_map("Rare", "Map (Tier 16)", citadel)), named(&drox));
-        assert_eq!(base_look(&tier16_map("Magic", "Map (Tier 16)", occupied)), named(&enslaver));
-        assert_eq!(base_look(&tier16_map("Rare", "Shaper Guardian Map", "")), named(&shaper));
+        assert_eq!(look(&tier16_map("Normal", "Map (Tier 16)", citadel)), drox_prices);
+        assert_eq!(look(&tier16_map("Normal", "Map (Tier 16)", occupied)), enslaver_prices);
+        // Rare ones: those next to their trade filters.
+        assert_eq!(base_look(&tier16_map("Rare", "Map (Tier 16)", citadel)), drox_prices);
+        assert_eq!(base_look(&tier16_map("Magic", "Map (Tier 16)", occupied)), enslaver_prices);
+        // A Shaper Guardian Map: its base and each guardian's fragment, as
+        // the player picks the guardian.
+        let shaper_prices: Vec<_> =
+            std::iter::once(named(&shaper)).chain(SHAPER_FRAGMENTS.iter().map(|name| fragment(name))).collect();
+        assert_eq!(look(&tier16_map("Normal", "Shaper Guardian Map", "")), shaper_prices);
+        assert_eq!(base_look(&tier16_map("Rare", "Shaper Guardian Map", "")), shaper_prices);
         // A plain rare map: no poe.ninja price.
         assert_eq!(base_look(&tier16_map("Rare", "Map (Tier 16)", "")), vec![]);
         // The user's copy, with the citadel's reminder elided.
-        assert_eq!(base_look(&tier16_map("Rare", "Map (Tier 16)", "Map contains Drox's Citadel(...)")), named(&drox));
+        assert_eq!(base_look(&tier16_map("Rare", "Map (Tier 16)", "Map contains Drox's Citadel(...)")), drox_prices);
+        // A tier poe.ninja doesn't list: the fragment alone.
+        assert_eq!(look(&tier16_map("Normal", "Map (Tier 15)", citadel)), vec![fragment("Drox's Crest")]);
     }
 
     #[test]

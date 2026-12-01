@@ -465,6 +465,16 @@
      "id": "implicit.stat_1004011302",
      "text": "#% increased Cooldown Recovery Rate",
      "type": "implicit"
+    },
+    {
+     "id": "implicit.stat_3624393862|1",
+     "text": "Map is occupied by The Enslaver",
+     "type": "implicit"
+    },
+    {
+     "id": "implicit.stat_2563183002|4",
+     "text": "Map contains Drox's Citadel",
+     "type": "implicit"
     }
    ]
   },

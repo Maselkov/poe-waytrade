@@ -1,0 +1,177 @@
+{
+ "core": {
+  "items": [
+   {
+    "id": "chaos",
+    "name": "Chaos Orb",
+    "category": "Currency",
+    "detailsId": "chaos-orb"
+   },
+   {
+    "id": "divine",
+    "name": "Divine Orb",
+    "category": "Currency",
+    "detailsId": "divine-orb"
+   }
+  ],
+  "rates": {
+   "divine": 0.00578
+  },
+  "primary": "chaos",
+  "secondary": "divine"
+ },
+ "lines": [
+  {
+   "id": "chimer",
+   "primaryValue": 17.74,
+   "volumePrimaryValue": 3278,
+   "maxVolumeCurrency": "chaos",
+   "maxVolumeRate": 0.05638,
+   "sparkline": {
+    "totalChange": 7.48,
+    "data": [
+     22.08,
+     8.5,
+     0.86,
+     3.93,
+     -1.57,
+     -9.78,
+     7.48
+    ]
+   }
+  },
+  {
+   "id": "droxs-crest",
+   "primaryValue": 6.21,
+   "volumePrimaryValue": 1188,
+   "maxVolumeCurrency": "chaos",
+   "maxVolumeRate": 0.1611,
+   "sparkline": {
+    "totalChange": 9.52,
+    "data": [
+     -18.24,
+     11.03,
+     -12.49,
+     -15.03,
+     -24.33,
+     -31.72,
+     9.52
+    ]
+   }
+  },
+  {
+   "id": "fragment-of-enslavement",
+   "primaryValue": 20.11,
+   "volumePrimaryValue": 4952,
+   "maxVolumeCurrency": "chaos",
+   "maxVolumeRate": 0.04972,
+   "sparkline": {
+    "totalChange": -33.77,
+    "data": [
+     -7.25,
+     -15.7,
+     -31.21,
+     -36.4,
+     -25.44,
+     -30.59,
+     -33.77
+    ]
+   }
+  },
+  {
+   "id": "hydra",
+   "primaryValue": 4.95,
+   "volumePrimaryValue": 1002,
+   "maxVolumeCurrency": "chaos",
+   "maxVolumeRate": 0.202,
+   "sparkline": {
+    "totalChange": -64.72,
+    "data": [
+     -4.96,
+     -12.33,
+     -3.35,
+     -2.95,
+     -22.33,
+     -41.81,
+     -64.72
+    ]
+   }
+  },
+  {
+   "id": "minot",
+   "primaryValue": 6.31,
+   "volumePrimaryValue": 1244,
+   "maxVolumeCurrency": "chaos",
+   "maxVolumeRate": 0.1584,
+   "sparkline": {
+    "totalChange": -33.39,
+    "data": [
+     -5.86,
+     -12.93,
+     -12.34,
+     -13.36,
+     -27.64,
+     -41.89,
+     -33.39
+    ]
+   }
+  },
+  {
+   "id": "phoenix",
+   "primaryValue": 4.02,
+   "volumePrimaryValue": 835.0,
+   "maxVolumeCurrency": "chaos",
+   "maxVolumeRate": 0.2489,
+   "sparkline": {
+    "totalChange": -58.29,
+    "data": [
+     -9.8,
+     -31.32,
+     -38.12,
+     -30.64,
+     -54.18,
+     -58.07,
+     -58.29
+    ]
+   }
+  }
+ ],
+ "items": [
+  {
+   "id": "chimer",
+   "name": "Fragment of the Chimera",
+   "category": "Fragments",
+   "detailsId": "fragment-of-the-chimera"
+  },
+  {
+   "id": "droxs-crest",
+   "name": "Drox's Crest",
+   "category": "Fragments",
+   "detailsId": "droxs-crest"
+  },
+  {
+   "id": "fragment-of-enslavement",
+   "name": "Fragment of Enslavement",
+   "category": "Fragments",
+   "detailsId": "fragment-of-enslavement"
+  },
+  {
+   "id": "hydra",
+   "name": "Fragment of the Hydra",
+   "category": "Fragments",
+   "detailsId": "fragment-of-the-hydra"
+  },
+  {
+   "id": "minot",
+   "name": "Fragment of the Minotaur",
+   "category": "Fragments",
+   "detailsId": "fragment-of-the-minotaur"
+  },
+  {
+   "id": "phoenix",
+   "name": "Fragment of the Phoenix",
+   "category": "Fragments",
+   "detailsId": "fragment-of-the-phoenix"
+  }
+ ]
+}
