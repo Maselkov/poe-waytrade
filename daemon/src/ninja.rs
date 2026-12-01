@@ -525,6 +525,7 @@ pub(crate) mod tests {
 
     /// poe.ninja replies captured by fixtures/refresh.py.
     const EXCHANGE: &str = include_str!("../fixtures/ninja-exchange-currency.json");
+    const FRAGMENTS: &str = include_str!("../fixtures/ninja-exchange-fragment.json");
     const ITEMS: &[(&str, &str)] = &[
         ("UniqueArmour", include_str!("../fixtures/ninja-unique-armour.json")),
         ("UniqueMap", include_str!("../fixtures/ninja-unique-map.json")),
@@ -544,6 +545,8 @@ pub(crate) mod tests {
     /// A price list built from the fixtures the way `fetch` builds it.
     pub(crate) fn fixture_db() -> PriceDb {
         let mut db = PriceDb::new("Fixture");
+        // Currency last: its divine rate is the one the tests check.
+        db.add_exchange("Fragment", serde_json::from_str(FRAGMENTS).expect("fragment overview"), "chaos");
         db.add_exchange("Currency", serde_json::from_str(EXCHANGE).expect("exchange overview"), "chaos");
         for (kind, json) in ITEMS {
             let ov: ItemOverview = serde_json::from_str(json).unwrap_or_else(|e| panic!("{kind} overview: {e}"));

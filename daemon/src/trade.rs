@@ -1705,9 +1705,10 @@ fn tiered_map_base(item: &Item) -> bool {
 }
 
 /// A map is priced by what it gives, not by its mods (those are for the map
-/// check): its tier (unless the base names it), its drop bonuses (ticked),
-/// pack size and rarity (unticked), and blight.
-fn map_filters(item: &Item) -> Vec<Filter> {
+/// check): its tier (unless the base names it), the conqueror or Elder
+/// guardian it holds (ticked), its drop bonuses (ticked), pack size and
+/// rarity (unticked), and blight.
+fn map_filters(item: &Item, data: &TradeData) -> Vec<Filter> {
     let mut filters = Vec::new();
     if let Some(tier) = item.map_tier.filter(|_| !tiered_map_base(item)) {
         let t = tier as f64;
@@ -1721,6 +1722,7 @@ fn map_filters(item: &Item) -> Vec<Filter> {
             Section::Map,
         ));
     }
+    filters.extend(map_boss_filter(item, data));
     if item.class == "Waystones" {
         filters.extend(waystone_filters(item));
         return filters;
@@ -1767,6 +1769,30 @@ fn map_filters(item: &Item) -> Vec<Filter> {
         filters.push(flag("Blighted", "map_blighted"));
     }
     filters
+}
+
+/// A conqueror's citadel or an Elder guardian on a map ("Map is occupied by
+/// The Enslaver"): ticked, as it's what sets the map's price. The trade site
+/// has these as one stat with an option per boss.
+fn map_boss_filter(item: &Item, data: &TradeData) -> Option<Filter> {
+    let implicit = crate::lookup::map_boss(item)?.implicit();
+    let id = data.stats.get(&("implicit".to_string(), implicit.clone()))?;
+    let (id, option) = id.split_once('|')?;
+    Some(Filter {
+        label: implicit,
+        target: Target::StatOption(id.to_string(), option.parse().ok()?),
+        min: None,
+        slider: None,
+        draw_slider: true,
+        step: 1.0,
+        max_roll: false,
+        default_on: true,
+        section: Section::Implicit,
+        tier: None,
+        increased: None,
+        max: None,
+        roll: None,
+    })
 }
 
 /// A Facetor's Lens is worth its experience: listings with at least as
@@ -2327,7 +2353,7 @@ fn alternatives(prices: Option<&PriceDb>, item: &Item) -> Vec<String> {
 fn build_filters_with(item: &Item, data: &TradeData, preset: Preset, alternatives: &[String]) -> Vec<Filter> {
     let item = &join_wrapped(item, data);
     if (item.class == "Maps" || item.class == "Waystones") && item.rarity != "Unique" {
-        return map_filters(item);
+        return map_filters(item, data);
     }
     if item.rarity == "Unique" {
         return unique_filters(item, data, alternatives);
@@ -4672,6 +4698,57 @@ mod tests {
         assert_eq!(q["type"], "Blighted Map (Tier 16)");
         assert_eq!(q["filters"]["map_filters"]["filters"]["map_blighted"]["option"], "true");
         assert_eq!(q["stats"][0]["filters"][0]["id"], "pseudo.pseudo_map_more_scarab_drops");
+    }
+
+    #[test]
+    fn map_boss_ticked() {
+        let map = |implicit: &str| {
+            let text = format!(
+                "Item Class: Maps\nRarity: Rare\nSavage Path\nMap (Tier 16)\n--------\nItem Level: 83\n--------\n\
+                 Monster Level: 83\n--------\n{{ Implicit Modifier }}\n{implicit} — Unscalable Value\n--------\n\
+                 {{ Prefix Modifier \"Savage\" (Tier: 1) — Damage }}\n24(22-25)% increased Monster Damage\n"
+            );
+            crate::item::parse(&text).unwrap()
+        };
+        let boss = |item: &Item| {
+            build_filters(item, &real_data(), Preset::Normal)
+                .into_iter()
+                .find(|f| f.section == Section::Implicit)
+                .map(|f| (f.label, f.target, f.default_on))
+        };
+        let occupied = map("Map is occupied by The Enslaver");
+        assert_eq!(
+            boss(&occupied),
+            Some((
+                "Map is occupied by The Enslaver".into(),
+                Target::StatOption("implicit.stat_3624393862".into(), 1),
+                true
+            ))
+        );
+        // The user's copy, with the citadel's reminder elided.
+        let citadel = map("Map contains Drox's Citadel(...)");
+        assert_eq!(
+            boss(&citadel),
+            Some((
+                "Map contains Drox's Citadel".into(),
+                Target::StatOption("implicit.stat_2563183002".into(), 4),
+                true
+            ))
+        );
+        let filters = build_filters(&citadel, &real_data(), Preset::Normal);
+        let opts = SearchOptions {
+            six_link: false,
+            unidentified: false,
+            orbs_only: false,
+            base_only: true,
+            corrupted: Corrupted::Any,
+            preset: Preset::Normal,
+            status: Status::Instant,
+        };
+        let chosen: Vec<_> = filters.iter().map(|f| f.default_on.then_some((None, None))).collect();
+        let q = query(&citadel, &filters, &chosen, opts);
+        let stat = &q["query"]["stats"][0]["filters"][0];
+        assert_eq!((&stat["id"], &stat["value"]["option"]), (&json!("implicit.stat_2563183002"), &json!(4)));
     }
 
     #[test]
