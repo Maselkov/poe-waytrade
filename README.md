@@ -370,8 +370,8 @@ batch of currency. **Copy** only puts the last search on the clipboard.
   tooltip. Under it is what your atlas tree's increased effect of Explicit
   Modifiers makes of it on a six-mod map (the profile's numbers from the
   settings). Each profile keeps its own.
-- The status line shows each search's length: the game takes at most 250
-  characters.
+- The game's search takes at most 250 characters. The status line shows a
+  search's length once it gets close, in red over the limit.
 
 Each deadly mod is matched by a short piece of its text that no other map mod
 has (from a list of every PoE1 map mod), and mods that share one use it

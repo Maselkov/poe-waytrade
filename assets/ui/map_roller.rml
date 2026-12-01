@@ -45,7 +45,7 @@
         </div>
         <div data-attr-class="r_pending ? 'roll-status pending' : 'roll-status'">
             <div class="roll-deadly">{{r_deadly}}</div>
-            <div data-attr-class="r_over ? 'roll-lengths over' : 'roll-lengths'">Safe {{r_safe_len}} · Ready {{r_ready_len}}</div>
+            <div data-if="r_length != ''" data-attr-class="r_over ? 'roll-lengths over' : 'roll-lengths'">{{r_length}}</div>
             <div class="roll-copy" data-event-click="roller_copy">Copy</div>
         </div>
         <div class="setting-desc warn" data-if="r_broad != ''">{{r_broad}}</div>

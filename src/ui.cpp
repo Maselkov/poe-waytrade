@@ -354,9 +354,9 @@ struct Model {
     // Map roller (r_*)
     int r_profile = 1;
     Rml::Vector<UiWant> r_wants;
-    // The status line: deadly mods hidden, and each search's length
-    // ("98", or "263 / 250" when over the game's limit).
-    Rml::String r_deadly, r_safe_len, r_ready_len, r_broad, r_note, r_hint;
+    // The status line: deadly mods hidden, and the longer search's length
+    // once it nears the game's limit ("" before that).
+    Rml::String r_deadly, r_length, r_broad, r_note, r_hint;
     Rml::String r_last;  // safe | ready: the search the hotkey repeats
     bool r_over = false, r_note_error = false, r_pending = false;
     // Start-up notice
@@ -958,8 +958,7 @@ void OverlayUi::Impl::bind_model() {
     c.Bind("s_note_error", &model.s_note_error);
     c.Bind("r_profile", &model.r_profile);
     c.Bind("r_wants", &model.r_wants);
-    c.Bind("r_safe_len", &model.r_safe_len);
-    c.Bind("r_ready_len", &model.r_ready_len);
+    c.Bind("r_length", &model.r_length);
     c.Bind("r_last", &model.r_last);
     c.Bind("r_deadly", &model.r_deadly);
     c.Bind("r_broad", &model.r_broad);
@@ -1686,24 +1685,26 @@ void OverlayUi::Impl::sync_roller(PriceCheck& pc, Model& m) {
     }
     m.r_pending = r.pending();
     m.r_last = r.last() == MapRoller::Search::Safe ? "safe" : "ready";
-    // Lengths only matter near the game's limit: the number, and the limit
-    // once over it.
-    auto length = [&](MapRoller::Search s) {
-        int n = r.length(s);
-        if (r.regex(s).empty()) return Rml::String("—");
-        return n > r.limit() ? std::to_string(n) + " / " + std::to_string(r.limit()) : std::to_string(n);
-    };
-    m.r_safe_len = length(MapRoller::Search::Safe);
-    m.r_ready_len = length(MapRoller::Search::Ready);
-    m.r_over = r.length(MapRoller::Search::Safe) > r.limit() || r.length(MapRoller::Search::Ready) > r.limit();
+    // Lengths only matter near the game's limit: the longer search's, once
+    // it's past 80% of it. (Ready has Safe's terms and more, but Safe is
+    // checked too in case nothing is ticked.)
+    MapRoller::Search longer = r.length(MapRoller::Search::Ready) >= r.length(MapRoller::Search::Safe)
+                                   ? MapRoller::Search::Ready
+                                   : MapRoller::Search::Safe;
+    int longest = r.length(longer);
+    if (longest * 5 > r.limit() * 4)
+        m.r_length = std::string(longer == MapRoller::Search::Ready ? "Ready" : "Safe") + " search " +
+                     std::to_string(longest) + " / " + std::to_string(r.limit()) + " characters";
+    m.r_over = longest > r.limit();
     static const char* const names[] = {"I", "II", "III"};
     const char* name = names[std::clamp(r.profile(), 1, 3) - 1];
     if (!r.loaded()) m.r_deadly = "Asking the daemon…";
     else if (r.deadly() == 0) m.r_deadly = std::string("No deadly mods in ") + name + ": mark some in the map check";
     else m.r_deadly = std::to_string(r.deadly()) + " deadly mod" + (r.deadly() == 1 ? "" : "s") + " in " + name;
     if (!r.broad().empty())
-        m.r_broad = "Also hides lines containing: " + r.broad()[0] +
-                    (r.broad().size() > 1 ? " (+" + std::to_string(r.broad().size() - 1) + ")" : "");
+        m.r_broad = "\"" + r.broad()[0] + "\"" +
+                    (r.broad().size() > 1 ? " (+" + std::to_string(r.broad().size() - 1) + " more)" : "") +
+                    " has no wording of its own: some maps with similar mods are greyed too";
     KeyCombo key = pc.settings().values().hotkeys[(int)SettingsPage::Action::MapRoll];
     if (r.typing()) m.r_hint = "Type a number · Tab: next · Enter: done · Esc: cancel";
     else if (!key.empty()) m.r_hint = "Grey maps get rerolled · " + combo_label(key) + " again repeats the lit button";

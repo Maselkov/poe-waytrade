@@ -223,12 +223,17 @@ fn exclusion_tokens(deadly: &[String], universe: &[String]) -> (Vec<String>, Vec
         }
         tokens.push(token.clone());
     }
-    // Lines with no piece of their own: their longest literal part.
+    // Lines with no piece of their own: the run of their text (between
+    // numbers and characters a token can't have) in the fewest other lines,
+    // so as few other maps as can be are hidden with them.
     for line in &broad {
-        let segment = line.split('#').map(str::trim).max_by_key(|s| s.len()).unwrap_or_default();
-        let piece: String = segment.chars().take_while(|&c| plain(c)).collect();
-        if piece.trim().chars().count() >= MIN_TOKEN {
-            tokens.push(piece.trim().to_string());
+        let best = line
+            .split(|c: char| c == '#' || !plain(c))
+            .map(str::trim)
+            .filter(|run| run.chars().count() >= MIN_TOKEN)
+            .min_by_key(|run| (others.iter().filter(|o| o.contains(run)).count(), run.len()));
+        if let Some(run) = best {
+            tokens.push(run.to_string());
         }
     }
     tokens.sort();
@@ -378,7 +383,12 @@ mod tests {
         for line in MAP_LINES.lines().filter(|l| l.contains(' ') && !l.contains(':')) {
             let (tokens, broad) = exclusion_tokens(&[line.to_lowercase()], &u);
             if !broad.is_empty() {
-                continue; // in another line whole, e.g. "Monsters are Hexproof"
+                // Every piece is in another line too ("Monsters have #%
+                // increased Area of Effect"): still excluded, by one of its
+                // runs, which also hides some other lines.
+                assert_eq!(tokens.len(), 1, "{line}: {tokens:?}");
+                assert!(line.to_lowercase().contains(&tokens[0]), "{line}: {}", tokens[0]);
+                continue;
             }
             assert_eq!(tokens.len(), 1, "{line}: {tokens:?}");
             let others = u.iter().filter(|l| **l != line.to_lowercase() && l.contains(&tokens[0])).count();
