@@ -22,7 +22,7 @@ jobs:
       run:
         working-directory: daemon
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install dependencies
         working-directory: .
         run: .github/scripts/arch-setup.sh rust gcc
@@ -46,7 +46,7 @@ jobs:
     runs-on: ubuntu-latest
     container: archlinux:latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install dependencies
         run: .github/scripts/arch-setup.sh rust gcc
       - name: Daemon tests
@@ -69,12 +69,12 @@ jobs:
       CCACHE_DIR: /ccache
       CCACHE_MAXSIZE: 500M
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install dependencies
         run: |
           .github/scripts/arch-setup.sh ccache cmake ninja gcc pkgconf \
             vulkan-headers wayland wayland-protocols shaderc freetype2
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         with:
           path: /ccache
           key: ccache-layer-${{ github.sha }}
@@ -91,7 +91,7 @@ jobs:
       - name: Drop cache entries unused for two weeks
         if: github.event_name != 'pull_request'
         run: ccache --evict-older-than 14d
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         if: github.event_name != 'pull_request'
         with:
           path: /ccache
@@ -108,7 +108,7 @@ jobs:
       # and the build's version comes from `git describe`.
       - name: Install git
         run: pacman -Sy --noconfirm --needed git
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Install dependencies
@@ -118,7 +118,7 @@ jobs:
         run: su builder -c 'makepkg --noconfirm --nocheck'
       - name: Layer exports only Vulkan entry points
         run: .github/scripts/check-exports.sh packaging/arch/pkg/poe-waytrade/usr/lib/libVkLayer_poe_waytrade.so
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: arch-package
           path: packaging/arch/*.pkg.tar.zst

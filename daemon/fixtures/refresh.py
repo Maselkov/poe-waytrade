@@ -104,6 +104,13 @@ STAT_TEXTS = {
     "of Aisling's Veil",
     # An imbued gem's built-in support (trade.rs's imbued gem test).
     "Supported by Level 1 Lifetap",
+    # An Inscribed Ultimatum's trial modifiers (trade.rs's ultimatum test).
+    "Choking Miasma",
+    "Blistering Cold IV",
+    "Totem of Costly Might",
+    "Lessened Reach",
+    "Escalating Damage Taken",
+    "Occasional Impotence",
 }
 
 # Fields the daemon doesn't read and that only make the files big.

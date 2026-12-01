@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     container: archlinux:latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Before arch-setup.sh, which hands the checkout to the build user.
       - name: Version from the tag
@@ -93,7 +93,7 @@ jobs:
       AUR_SSH_KEY: ${{ secrets.AUR_SSH_KEY }}
       AUR_HOST_KEY: ${{ secrets.AUR_HOST_KEY }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install dependencies
         if: env.AUR_SSH_KEY != ''

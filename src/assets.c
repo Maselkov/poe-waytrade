@@ -24,6 +24,9 @@ static const unsigned char debug_rml[] = {
 static const unsigned char settings_rml[] = {
 #embed "ui/settings.rml"
 };
+static const unsigned char map_roller_rml[] = {
+#embed "ui/map_roller.rml"
+};
 static const unsigned char toast_rml[] = {
 #embed "ui/toast.rml"
 };
@@ -43,6 +46,7 @@ const struct EmbeddedFile embedded_files[] = {
     {"ui/map_check.rml", map_check_rml, sizeof map_check_rml},
     {"ui/debug.rml", debug_rml, sizeof debug_rml},
     {"ui/settings.rml", settings_rml, sizeof settings_rml},
+    {"ui/map_roller.rml", map_roller_rml, sizeof map_roller_rml},
     {"ui/toast.rml", toast_rml, sizeof toast_rml},
     {"ui/scan_labels.rml", scan_labels_rml, sizeof scan_labels_rml},
     {"ui/gear.png", gear_png, sizeof gear_png},

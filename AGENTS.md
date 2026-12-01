@@ -30,6 +30,15 @@ dozen requests, no account needed):
 python3 daemon/fixtures/refresh.py
 ```
 
+The map roller's list of every PoE1 map mod line,
+`daemon/data/poe1-map-mods.txt`, is generated from RePoE-fork's export of the
+game data. After a patch that changes map mods, re-generate it (three
+requests, about 30 MB) and re-run the tests:
+
+```bash
+python3 daemon/data/refresh_map_mods.py
+```
+
 When you touch the launcher (`packaging/waytrade`), run the rest of `test`:
 
 ```bash

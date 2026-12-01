@@ -4,6 +4,7 @@
 #include <linux/input-event-codes.h>
 #include <fcntl.h>
 #include <poll.h>
+#include <sys/eventfd.h>
 #include <unistd.h>
 
 #include <algorithm>
@@ -190,6 +191,13 @@ WaylandInput::WaylandInput(wl_display* display, wl_surface* parent) : display_(d
 }
 
 WaylandInput::~WaylandInput() {
+    if (serve_thread_.joinable()) {
+        serve_stop_ = true;
+        uint64_t one = 1;
+        if (write(serve_wake_, &one, sizeof one) < 0) {}
+        serve_thread_.join();
+    }
+    if (serve_wake_ >= 0) close(serve_wake_);
     destroy_color_objects();
     destroy_pointer_objects();
     cancel_receive();
@@ -206,6 +214,7 @@ WaylandInput::~WaylandInput() {
     if (seat_) wl_seat_destroy(seat_);
     if (registry_) wl_registry_destroy(registry_);
     if (queue_) wl_event_queue_destroy(queue_);
+    if (serve_queue_) wl_event_queue_destroy(serve_queue_);
 }
 
 void WaylandInput::poll() {
@@ -224,13 +233,17 @@ void WaylandInput::poll() {
 
     continue_receive();
     continue_save();
+    // Something else was copied: our saved content is no longer needed.
+    if (own_cancelled_.exchange(false)) {
+        drop_own_source();
+        clear_saved();
+    }
     if (restore_wanted_ && save_state_ == SaveState::Ready) do_restore();
     if (restore_wanted_ && now_ms() > restore_deadline_ms_) {
         poe_log("clipboard: saving took too long, not restoring");
         restore_wanted_ = false;
         clear_saved();
     }
-    continue_writes();
 }
 
 const char* WaylandInput::status() const {
@@ -525,11 +538,114 @@ void WaylandInput::forget_saved_selection() {
 }
 
 void WaylandInput::drop_own_source() {
-    if (own_source_) wl_data_source_destroy(own_source_);
-    if (own_control_source_) ext_data_control_source_v1_destroy(own_control_source_);
-    own_source_ = nullptr;
-    own_control_source_ = nullptr;
+    {
+        // Not while the serving thread is dispatching the source's events.
+        std::lock_guard lock(serve_mutex_);
+        if (own_source_) wl_data_source_destroy(own_source_);
+        if (own_control_source_) ext_data_control_source_v1_destroy(own_control_source_);
+        own_source_ = nullptr;
+        own_control_source_ = nullptr;
+        served_.clear();  // writes already started keep their own copy
+    }
+    own_text_.reset();
     expect_own_selection_ = false;
+}
+
+// A proxy whose new objects (and their events) go to `queue`.
+template <typename T>
+T* on_queue(T* proxy, wl_event_queue* queue) {
+    auto* wrapper = static_cast<T*>(wl_proxy_create_wrapper(proxy));
+    wl_proxy_set_queue(reinterpret_cast<wl_proxy*>(wrapper), queue);
+    return wrapper;
+}
+
+// Becomes the clipboard owner, offering `contents`, which the serving thread
+// writes to whoever asks (serve_loop). Drops our earlier source first; its
+// cancel mustn't clear what's saved, so callers keep saved_ and own_text_
+// across this themselves.
+bool WaylandInput::offer_own(std::vector<Served> contents) {
+    if (!control_device_ && !(data_device_ && data_manager_)) return false;
+    if (!serve_queue_) {
+        serve_queue_ = wl_display_create_queue(display_);
+        serve_wake_ = eventfd(0, EFD_CLOEXEC | EFD_NONBLOCK);
+        if (serve_wake_ < 0) {
+            poe_log("clipboard: eventfd failed: %s", strerror(errno));
+            return false;
+        }
+        serve_thread_ = std::thread([this] { serve_loop(); });
+    }
+    {
+        std::lock_guard lock(serve_mutex_);
+        served_ = std::move(contents);
+        if (control_device_) {
+            // No input serial needed: KWin refuses a core set_selection
+            // without a fresh one, and the keys we just sent may not count.
+            auto* manager = on_queue(control_manager_, serve_queue_);
+            own_control_source_ = ext_data_control_manager_v1_create_data_source(manager);
+            wl_proxy_wrapper_destroy(manager);
+            ext_data_control_source_v1_add_listener(own_control_source_, &control_source_listener, this);
+            for (const Served& m : served_) ext_data_control_source_v1_offer(own_control_source_, m.mime.c_str());
+            ext_data_control_device_v1_set_selection(control_device_, own_control_source_);
+        } else {
+            auto* manager = on_queue(data_manager_, serve_queue_);
+            own_source_ = wl_data_device_manager_create_data_source(manager);
+            wl_proxy_wrapper_destroy(manager);
+            wl_data_source_add_listener(own_source_, &source_listener, this);
+            for (const Served& m : served_) wl_data_source_offer(own_source_, m.mime.c_str());
+            wl_data_device_set_selection(data_device_, own_source_, last_serial_);
+        }
+    }
+    expect_own_selection_ = true;
+    wl_display_flush(display_);
+    uint64_t one = 1;
+    if (write(serve_wake_, &one, sizeof one) < 0) {}  // it may be idle
+    return true;
+}
+
+// The serving thread. While we own the clipboard (or still write to a
+// reader), it reads the game's Wayland connection alongside the game and
+// our frames (the multi-reader pattern of poll()), dispatches our sources'
+// events and writes what's asked for. Otherwise it sleeps, out of the way.
+void WaylandInput::serve_loop() {
+    const int display_fd = wl_display_get_fd(display_);
+    while (!serve_stop_) {
+        bool busy;
+        {
+            std::lock_guard lock(serve_mutex_);
+            busy = own_source_ || own_control_source_ || !writes_.empty();
+        }
+        if (!busy) {
+            pollfd wake = {serve_wake_, POLLIN, 0};
+            ::poll(&wake, 1, -1);
+            uint64_t n;
+            if (read(serve_wake_, &n, sizeof n) < 0) {}
+            continue;
+        }
+        while (wl_display_prepare_read_queue(display_, serve_queue_) != 0) {
+            std::lock_guard lock(serve_mutex_);
+            wl_display_dispatch_queue_pending(display_, serve_queue_);
+        }
+        wl_display_flush(display_);
+        std::vector<pollfd> fds = {{display_fd, POLLIN, 0}, {serve_wake_, POLLIN, 0}};
+        {
+            std::lock_guard lock(serve_mutex_);
+            for (const PendingWrite& w : writes_) fds.push_back({w.fd, POLLOUT, 0});
+        }
+        // Another reader of the connection waits for us to read once it's
+        // readable, which wakes this poll too; the timeout is only a guard.
+        ::poll(fds.data(), fds.size(), 100);
+        if (fds[0].revents)
+            wl_display_read_events(display_);
+        else
+            wl_display_cancel_read(display_);
+        if (fds[1].revents) {
+            uint64_t n;
+            if (read(serve_wake_, &n, sizeof n) < 0) {}
+        }
+        std::lock_guard lock(serve_mutex_);
+        wl_display_dispatch_queue_pending(display_, serve_queue_);
+        continue_writes();
+    }
 }
 
 void WaylandInput::do_restore() {
@@ -538,36 +654,41 @@ void WaylandInput::do_restore() {
     std::vector<SavedMime> keep = std::move(saved_);
     drop_own_source();  // an earlier restore's; its cancel mustn't clear `keep`
     saved_ = std::move(keep);
-    // Sources come from our managers, so their events come to our queue.
-    if (control_device_) {
-        // No input serial needed: KWin refuses a core set_selection without
-        // a fresh one, and the keys we just sent may not count.
-        own_control_source_ = ext_data_control_manager_v1_create_data_source(control_manager_);
-        ext_data_control_source_v1_add_listener(own_control_source_, &control_source_listener, this);
-        for (const SavedMime& m : saved_) ext_data_control_source_v1_offer(own_control_source_, m.mime.c_str());
-        ext_data_control_device_v1_set_selection(control_device_, own_control_source_);
-    } else if (data_device_ && data_manager_) {
-        own_source_ = wl_data_device_manager_create_data_source(data_manager_);
-        wl_data_source_add_listener(own_source_, &source_listener, this);
-        for (const SavedMime& m : saved_) wl_data_source_offer(own_source_, m.mime.c_str());
-        wl_data_device_set_selection(data_device_, own_source_, last_serial_);
-    } else {
-        return;
-    }
-    expect_own_selection_ = true;
-    wl_display_flush(display_);
-    poe_log("clipboard: restored (%s)", own_control_source_ ? "data-control" : "data device");
+    std::vector<Served> contents;
+    for (const SavedMime& m : saved_) contents.push_back({m.mime, m.data});
+    if (offer_own(std::move(contents)))
+        poe_log("clipboard: restored (%s)", own_control_source_ ? "data-control" : "data device");
 }
 
+bool WaylandInput::set_clipboard_text(std::string text, bool keep_saved) {
+    if (!keep_saved) {
+        restore_wanted_ = false;
+        clear_saved();
+    }
+    std::vector<SavedMime> keep = std::move(saved_);
+    SaveState state = save_state_;
+    drop_own_source();
+    saved_ = std::move(keep);
+    save_state_ = state;
+    std::vector<Served> contents;
+    for (const char* mime : kTextMimes) contents.push_back({mime, text, true});
+    if (!offer_own(std::move(contents))) return false;
+    own_text_ = std::move(text);
+    poe_log("clipboard: set to %zu bytes of our own", own_text_->size());
+    return true;
+}
+
+// On the serving thread, with serve_mutex_ held (like everything below that
+// a source's event calls).
 void WaylandInput::queue_write(const char* mime, int fd) {
-    auto it = std::find_if(saved_.begin(), saved_.end(), [&](const SavedMime& m) { return m.mime == mime; });
-    if (it == saved_.end()) {
+    auto it = std::find_if(served_.begin(), served_.end(), [&](const Served& m) { return m.mime == mime; });
+    if (it == served_.end()) {
         close(fd);
         return;
     }
-    // Written a bit every frame: a slow reader mustn't stall the game.
+    // Non-blocking, so a slow reader doesn't hold up the others.
     fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK);
-    writes_.push_back({fd, it->data});
+    writes_.push_back({fd, it->data, 0, it->own_text});
     continue_writes();
 }
 
@@ -602,22 +723,19 @@ void WaylandInput::continue_writes() {
         if (w.fd >= 0 && w.offset >= w.data.size()) {
             close(w.fd);
             w.fd = -1;
+            if (w.own_text) own_text_reads_++;
         }
     }
     std::erase_if(writes_, [](const PendingWrite& w) { return w.fd < 0; });
 }
 
-// Something else was copied: our saved content is no longer needed.
+// Something else was copied: poll() drops our source and what's saved.
 void WaylandInput::on_source_cancelled(wl_data_source* source) {
-    if (source != own_source_) return;
-    drop_own_source();
-    clear_saved();
+    if (source == own_source_) own_cancelled_ = true;
 }
 
 void WaylandInput::on_control_cancelled(ext_data_control_source_v1* source) {
-    if (source != own_control_source_) return;
-    drop_own_source();
-    clear_saved();
+    if (source == own_control_source_) own_cancelled_ = true;
 }
 
 void WaylandInput::on_control_finished() {

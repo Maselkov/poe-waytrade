@@ -758,7 +758,38 @@
   {
    "id": "ultimatum",
    "label": "Ultimatum",
-   "entries": []
+   "entries": [
+    {
+     "id": "ultimatum.umod_40225",
+     "text": "Choking Miasma",
+     "type": "ultimatum"
+    },
+    {
+     "id": "ultimatum.umod_3273",
+     "text": "Blistering Cold IV",
+     "type": "ultimatum"
+    },
+    {
+     "id": "ultimatum.umod_8887",
+     "text": "Totem of Costly Might",
+     "type": "ultimatum"
+    },
+    {
+     "id": "ultimatum.umod_50320",
+     "text": "Lessened Reach",
+     "type": "ultimatum"
+    },
+    {
+     "id": "ultimatum.umod_57621",
+     "text": "Escalating Damage Taken",
+     "type": "ultimatum"
+    },
+    {
+     "id": "ultimatum.umod_65051",
+     "text": "Occasional Impotence",
+     "type": "ultimatum"
+    }
+   ]
   },
   {
    "id": "sanctum",

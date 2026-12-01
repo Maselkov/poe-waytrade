@@ -105,15 +105,19 @@ void PriceCheck::update(WaylandInput& input, Clock::time_point now, int frame_he
         case Hotkey::PriceCheckLocked:
             request_copy(input, Mode::Locked, Purpose::Price);
             break;
-        case Hotkey::MapCheck:
-            // Alt+D: the old map check key, now the same as Ctrl+Alt+D.
-            request_copy(input, Mode::Locked, Purpose::Price);
-            break;
         case Hotkey::Displays:
             displays_toggles_++;
             break;
         case Hotkey::Wiki:
             request_copy(input, Mode::Locked, Purpose::Wiki);
+            break;
+        case Hotkey::MapRoll:
+            // Pressed again with the panel open: the last search again,
+            // for checking the stash after each batch of currency.
+            if (roller_.visible())
+                roller_.repeat();
+            else
+                roller_.open();
             break;
         case Hotkey::Settings:
             if (settings_.visible())
@@ -135,12 +139,13 @@ void PriceCheck::update(WaylandInput& input, Clock::time_point now, int frame_he
 
     if (copy_queued_ && (input.selection_saved() || now > copy_queued_until_)) send_copy_keys(input);
     // Not while typing into a panel: the keyboard isn't the game's then.
-    bool typing = grab_.active() || settings_.typing();
+    bool typing = grab_.active() || settings_.typing() || roller_.typing();
     stash_scroll_.update(input, keyboard_, frame_height, settings_.values().stash_scroll && !typing);
     if (waiting_) wait_for_clipboard(input, now);
     int game_clicks = input.take_game_clicks();
     apply_closing_rules(input, game_clicks, now);
     settings_.update(input, game_clicks);
+    roller_.update(input, keyboard_, game_clicks, now);
     grab_.poll();
     if (grab_.focused() != grab_focused_) {
         grab_focused_ = grab_.focused();

@@ -165,6 +165,24 @@
 //!   request:  "MAPRESET\n" + profile: that profile's marks back to the
 //!             defaults ("status ok")
 //!
+//!   request:  "MAPROLL\n" + profile [+ "\t" + settings]: the map roller's
+//!             stash search for that profile (0: the active one), which
+//!             also becomes the active one; with settings ("a1:70,r0:50,p0:20", see
+//!             maproll.rs), they're saved as the profile's first
+//!   response: status ok (or bad_request, error)
+//!     profile <1-3>
+//!     roll    <settings>              (the profile's)
+//!     effect  <percent>               (its atlas tree's explicit mod
+//!                                     effect on a 6-mod map, for hints)
+//!     regex   <search>                (Ready: no deadly mods, and every
+//!                                     ticked minimum)
+//!     length  <characters> <limit>
+//!     safe    <search> <characters>   (Safe: no deadly mods, whatever
+//!                                     the minimums)
+//!     deadly  <deadly mods excluded>
+//!     broad   <mod key>               (0+: deadly mods without a piece of
+//!                                     their own, excluded whole)
+//!
 //!   request:  "SETTINGS\n": the settings (settings.rs), and what the
 //!             settings page shows with them
 //!   response: status ok
@@ -198,6 +216,7 @@ mod history;
 mod item;
 mod lookup;
 mod mapcheck;
+mod maproll;
 mod ninja;
 mod ocr;
 mod scan;
@@ -519,6 +538,8 @@ fn handle(state: &State, mut stream: UnixStream) -> io::Result<()> {
     } else if let Some(n) = request.strip_prefix("MAPRESET\n") {
         let mut marks = state.map_marks.lock().unwrap();
         if marks.reset(n.trim().parse().unwrap_or(0)) { save_marks(&marks) } else { bad_request("Bad profile") }
+    } else if let Some(rest) = request.strip_prefix("MAPROLL\n") {
+        map_roll(state, rest)
     } else if request == "SETTINGS\n" {
         settings_reply(state)
     } else if let Some(changes) = request.strip_prefix("SET\n") {
@@ -589,7 +610,12 @@ fn change_settings(state: &State, changes: &str) -> String {
         if line.trim() == "reset" {
             // The map check's atlas numbers are on the Map tab, which the
             // reset link isn't on: they stay.
-            new = settings::Settings { map_effects: new.map_effects, ..settings::Settings::default() };
+            // Nor are the map roller's.
+            new = settings::Settings {
+                map_effects: new.map_effects,
+                map_rolls: new.map_rolls,
+                ..settings::Settings::default()
+            };
             continue;
         }
         let (key, value) = line.split_once('\t').unwrap_or((line, ""));
@@ -716,6 +742,50 @@ fn map_check(state: &State, text: &str) -> String {
         }
         write_prices(&mut out, prices);
     }
+    out
+}
+
+/// "MAPROLL\n" + profile [+ "\t" + settings]: see the protocol above.
+fn map_roll(state: &State, rest: &str) -> String {
+    let (profile, value) = rest.trim().split_once('\t').unwrap_or((rest.trim(), ""));
+    let p = match profile.trim().parse::<usize>() {
+        Ok(0) => state.map_marks.lock().unwrap().profile,
+        Ok(p) if (1..=mapcheck::PROFILES).contains(&p) => p,
+        _ => return bad_request("Bad profile"),
+    };
+    if !value.trim().is_empty() {
+        let reply = change_settings(state, &format!("map_roll.{p}\t{}\n", value.trim()));
+        if !reply.starts_with("status\tok") {
+            return reply;
+        }
+    }
+    // Read before the marks are locked.
+    let (roll, effect) = {
+        let s = state.settings.lock().unwrap();
+        (s.map_rolls[p - 1], s.map_effects[p - 1])
+    };
+    let mut marks = state.map_marks.lock().unwrap();
+    if marks.profile != p {
+        marks.profile = p;
+        if let Err(e) = marks.save() {
+            eprintln!("map marks: {e}");
+        }
+    }
+    let deadly: Vec<&str> =
+        marks.mods.iter().filter(|(_, m)| m.chars().nth(p - 1) == Some('d')).map(|(key, _)| key.as_str()).collect();
+    let universe = maproll::universe(marks.mods.keys().map(String::as_str));
+    let built = maproll::build(&deadly, &universe, &roll);
+    let safe = maproll::build(&deadly, &universe, &maproll::RollSettings::none());
+    let mut out = format!("status\tok\nprofile\t{p}\nroll\t{}\neffect\t{}\n", roll.format(), effect.percent(6));
+    let _ = writeln!(out, "regex\t{}", clean(&built.regex));
+    let _ = writeln!(out, "length\t{}\t{}", built.length(), maproll::LIMIT);
+    let _ = writeln!(out, "safe\t{}\t{}", clean(&safe.regex), safe.length());
+    let _ = writeln!(out, "deadly\t{}", built.deadly);
+    for lower in &built.broad {
+        let key = deadly.iter().find(|k| k.to_lowercase() == *lower).copied().unwrap_or(lower);
+        let _ = writeln!(out, "broad\t{}", clean(key));
+    }
+    drop(marks);
     out
 }
 
@@ -959,13 +1029,19 @@ fn respond(state: &State, text: &str, trade_search: Option<&TradeRequest>, prese
         || item.rarity == "Gem"
         || item.class == "Viscera"
         || white_map
+        || lookup::is_valdo_map(&item)
+        || item.ultimatum.is_some()
         || trade::is_temple(&item);
     if priced_and_searched && trade::searchable(&item) {
         // Identified uniques, gems and Viscera limbs: trade filters for
         // their rolls (a gem's level and quality), with the poe.ninja price
         // alongside. White maps and invitations: their listings by type,
-        // with the poe.ninja price alongside. Chronicles of Atzoatl: their
-        // open rooms, with the best rooms' poe.ninja prices alongside.
+        // with the poe.ninja price alongside. Valdo maps: their reward and
+        // mods, with the reward's poe.ninja prices alongside. Inscribed
+        // Ultimatums: their trade and trial, with what the trade is worth
+        // alongside. Chronicles of
+        // Atzoatl: their open rooms, with the best rooms' poe.ninja prices
+        // alongside.
         out = trade_response(state, &item, trade_search, preset, Some(&db));
         if out.starts_with("status\ttrade")
             && let lookup::Outcome::Found { prices, .. } = lookup::lookup(&db, &item)

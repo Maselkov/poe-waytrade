@@ -166,10 +166,12 @@ POE_WAYTRADE_UI_DIR=$PWD/assets POE_WAYTRADE_DEMO_ITEM=item.txt \
 | `POE_WAYTRADE_DEMO_PRESET=base` | Open a demo item on the Base item preset |
 | `POE_WAYTRADE_DEMO_RANGE=<n>` | Click a demo item's price graph `n` times: through 30 days and the league |
 | `POE_WAYTRADE_DEMO_SETTINGS=<0-4>` | Open the settings page on that tab |
+| `POE_WAYTRADE_DEMO_ROLLER=1` | Open the map roller on start (`=copy`: and press Copy) |
 | `POE_WAYTRADE_ART_DUMP=<file.ppm>` | Save the pixels each art match sends the daemon (the cursor and cell size in a comment), to see what it compares |
 | `POE_WAYTRADE_SNAPSHOT=<file.ppm>` | Save one of the app's rendered frames (after 300 frames), for checking the UI without screenshots |
 | `POE_WAYTRADE_SNAPSHOT_FRAMES=<n>` | Save it after `n` frames instead, to wait for a slow reply (a trade search) |
 | `POE_WAYTRADE_TEST_COPY=1` | Do a Ctrl+D two seconds in, without sending keys |
+| `POE_WAYTRADE_TEST_STALL=<ms>` | After the map roller's Copy, hold up that frame this long, as Wine's blocking read on Ctrl+V holds up the game: the clipboard must still be served |
 | `POE_WAYTRADE_SOCKET=<name>` | Talk to a daemon on another abstract socket (the layer and `poe-waytrade-daemon query`), to test a new daemon next to the installed one |
 | `POE_WAYTRADE_DEBUG=1` | A debug window: focus, last key, clipboard state |
 | `POE_WAYTRADE_LOG=<file>` | Also write the layer's log to this file |
@@ -181,6 +183,9 @@ an item to an image, in a nested, invisible KWin with its own daemon, using
 
 `tests/clipboard-kwin.sh [text|image]` uses `POE_WAYTRADE_TEST_COPY` in a
 nested, invisible KWin to check that the clipboard is restored.
+`tests/clipboard-kwin.sh roller` checks that the map roller's Copy puts its
+search on the clipboard (with its own daemon and default marks), and that
+it's served while the frames are held up.
 
 ## Installing (Arch)
 

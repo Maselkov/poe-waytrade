@@ -14,8 +14,11 @@
 
 #include "hotkeys.h"
 
+#include <atomic>
 #include <cstdint>
+#include <mutex>
 #include <optional>
+#include <thread>
 #include <set>
 #include <string>
 #include <unordered_map>
@@ -58,10 +61,10 @@ struct wp_image_description_info_v1;
 enum class Hotkey {
     PriceCheck,        // Ctrl+D: quick look; we send Ctrl+C ourselves
     PriceCheckLocked,  // Ctrl+Alt+D: a panel that stays until dismissed
-    MapCheck,          // Alt+D: the old map check key, now like Ctrl+Alt+D
     Settings,          // Ctrl+Alt+S: the settings page
     Displays,          // Ctrl+Alt+F: price the item displays on screen (on/off)
     Wiki,              // Ctrl+W: the hovered item's page on the wiki
+    MapRoll,           // Alt+D: the map roller (PoE1)
     CopySeen,          // Ctrl+C pressed by the user (fixed)
 };
 
@@ -164,6 +167,15 @@ public:
     // The copy didn't happen; the clipboard never changed.
     void forget_saved_selection();
 
+    // Our own text as the clipboard (the map roller's search). With
+    // `keep_saved`, what save_selection() saved stays for a later
+    // restore_selection(); otherwise it's dropped. False if there's no
+    // way to set the clipboard.
+    bool set_clipboard_text(std::string text, bool keep_saved);
+    // Bumped each time another client (the game, pasting) has read all of
+    // that text.
+    uint64_t own_text_reads() const { return own_text_reads_.load(); }
+
     // Listener callbacks (called by libwayland on our queue).
     void on_global(wl_registry* reg, uint32_t name, const char* iface, uint32_t version);
     void on_seat_caps(uint32_t caps);
@@ -219,9 +231,17 @@ private:
     void clear_saved();
     void continue_save();
     void do_restore();
+    // What our source offers: each type's bytes, and whether it's
+    // set_clipboard_text()'s (its reads count in own_text_reads_).
+    struct Served {
+        std::string mime, data;
+        bool own_text = false;
+    };
     void continue_writes();
     void queue_write(const char* mime, int fd);
     void drop_own_source();
+    bool offer_own(std::vector<Served> contents);
+    void serve_loop();
 
     wl_display* display_;
     wl_event_queue* queue_ = nullptr;
@@ -272,12 +292,33 @@ private:
     wl_data_source* own_source_ = nullptr;
     bool own_active() const { return own_source_ || own_control_source_; }
     bool expect_own_selection_ = false;
+    // set_clipboard_text()'s, while our source offers it.
+    std::optional<std::string> own_text_;
+    // Our source is served by a thread of its own, on an event queue of its
+    // own: whoever reads the clipboard gets it at once, whatever the game's
+    // frames are doing. Serving it from the frames deadlocks: Wine reads a
+    // paste (Ctrl+V) with a blocking read on the game's thread, which then
+    // holds up the frames that would write it, and any other reader (a
+    // clipboard manager, a browser) hangs on it too.
+    // serve_mutex_ guards the sources' lifetime, served_ and writes_, and is
+    // held while the thread dispatches serve_queue_ (the sources' events).
+    wl_event_queue* serve_queue_ = nullptr;
+    std::thread serve_thread_;
+    int serve_wake_ = -1;  // eventfd: something to serve, or stop
+    std::atomic<bool> serve_stop_{false};
+    std::mutex serve_mutex_;
+    std::vector<Served> served_;
+    // Set by the thread when our source is cancelled (something else was
+    // copied); poll() drops it and the saved content.
+    std::atomic<bool> own_cancelled_{false};
+    std::atomic<uint64_t> own_text_reads_{0};
     struct PendingWrite {
         int fd;
         std::string data;
         size_t offset = 0;
+        bool own_text = false;  // counts in own_text_reads_ once written
     };
-    std::vector<PendingWrite> writes_;
+    std::vector<PendingWrite> writes_;  // the serving thread's
     uint32_t last_serial_ = 0;  // latest input event, for set_selection
 
     // Mouse: our input-only subsurface over the game's surface.

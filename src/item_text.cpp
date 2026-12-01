@@ -52,6 +52,8 @@ bool is_map_like(const ParsedItem& item) {
     static const char* const classes[] = {"Maps",       "Misc Map Items",   "Contracts",           "Heist Contracts",
                                           "Blueprints", "Heist Blueprints", "Expedition Logbooks", "Waystones"};
     if (item.item_class == "Maps" && item.rarity == "Unique") return false;
+    // An Inscribed Ultimatum is a "Misc Map Item", but its trial isn't a map's.
+    if (item.base == "Inscribed Ultimatum") return false;
     for (const char* c : classes)
         if (item.item_class == c) return true;
     return false;
