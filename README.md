@@ -347,6 +347,10 @@ logbooks open on their price, with the map check one click away.
 
 ### Map roller
 
+<p align="center">
+  <img src="docs/media/map-roller.webp" alt="The map roller: profile buttons, Atlas Drops, Item Rarity and Pack Size minimums, and the Safe and Ready buttons" width="380">
+</p>
+
 **Alt+D** opens a panel with stash searches for rolling maps, the way
 [poe.re](https://poe.re) builds them, from the map check's marks. Both
 searches light up the maps that pass:
