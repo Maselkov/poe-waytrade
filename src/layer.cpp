@@ -228,6 +228,10 @@ VKAPI_ATTR VkResult VKAPI_CALL CreateSwapchainKHR(VkDevice device, const VkSwapc
     // And sample them: the display labels' tracking finds their tooltips in
     // the frame on the GPU (gpu_track.h).
     if (caps.supportedUsageFlags & VK_IMAGE_USAGE_SAMPLED_BIT) patched.imageUsage |= VK_IMAGE_USAGE_SAMPLED_BIT;
+    // And read them as input attachments: on HDR10, the overlay is blended
+    // over the game's pixels in a shader (overlay.cpp's composite subpass).
+    if (caps.supportedUsageFlags & VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT)
+        patched.imageUsage |= VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT;
     VkResult res = data->CreateSwapchainKHR(device, &patched, alloc, out);
     if (res == VK_SUCCESS) overlay_swapchain_created(data, *out, &patched);
     return res;

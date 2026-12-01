@@ -34,7 +34,7 @@ struct OverlayDevice;
     X(CreateCommandPool) X(DestroyCommandPool)                                     \
     X(AllocateCommandBuffers) X(FreeCommandBuffers)                                \
     X(BeginCommandBuffer) X(EndCommandBuffer) X(ResetCommandBuffer)                \
-    X(CmdBeginRenderPass) X(CmdEndRenderPass)                                      \
+    X(CmdBeginRenderPass) X(CmdEndRenderPass) X(CmdNextSubpass) X(CmdDraw)         \
     X(CreateFence) X(DestroyFence) X(WaitForFences) X(ResetFences)                 \
     X(GetFenceStatus)                                                              \
     X(CreateSemaphore) X(DestroySemaphore)                                         \

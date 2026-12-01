@@ -40,9 +40,10 @@ void main() {
     vec4 c = color * texture(tex, uv);
     // Colours are premultiplied and sRGB-encoded: un-premultiply, convert,
     // premultiply again. The swapchain still blends the encoded values, so
-    // edges and translucent panels blend in PQ space under HDR10 (like they
-    // do in sRGB space on a UNORM swapchain): not exact, but close enough
-    // for a UI.
+    // straight into an HDR10 image, edges and translucent panels blend in
+    // PQ space, which thins text badly: only the fallback for swapchains
+    // that can't be input attachments. Otherwise HDR10 is drawn as mode 1
+    // into an sRGB image and composite.frag puts it on the frame.
     if (pc.mode != 0 && c.a > 0.0) {
         vec3 lin = srgb_to_linear(clamp(c.rgb / c.a, 0.0, 1.0));
         if (pc.mode == 1) {

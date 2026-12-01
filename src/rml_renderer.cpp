@@ -25,6 +25,12 @@ const uint32_t kVertSpv[] = {
 const uint32_t kFragSpv[] = {
 #include "rml.frag.inc"
 };
+const uint32_t kCompositeVertSpv[] = {
+#include "composite.vert.inc"
+};
+const uint32_t kCompositeFragSpv[] = {
+#include "composite.frag.inc"
+};
 
 struct Push {
     float transform[16];
@@ -36,6 +42,8 @@ struct Push {
 };
 // Sets of label tracking data: one per swapchain image, a few swapchains.
 constexpr uint32_t kMaxLabelSets = 32;
+// composite.frag's inputs: likewise.
+constexpr uint32_t kMaxCompositeSets = 32;
 
 // Frames to wait before freeing what RmlUi released: the overlay waits on a
 // swapchain image's fence before reusing it, and swapchains have <= 4 images.
@@ -69,6 +77,10 @@ RmlRenderer::~RmlRenderer() {
     if (white_) destroy_texture(white_);
     if (pipeline_) dev_->DestroyPipeline(device_, pipeline_, nullptr);
     if (layout_) dev_->DestroyPipelineLayout(device_, layout_, nullptr);
+    if (composite_pipeline_) dev_->DestroyPipeline(device_, composite_pipeline_, nullptr);
+    if (composite_layout_) dev_->DestroyPipelineLayout(device_, composite_layout_, nullptr);
+    if (composite_pool_) dev_->DestroyDescriptorPool(device_, composite_pool_, nullptr);
+    if (composite_set_layout_) dev_->DestroyDescriptorSetLayout(device_, composite_set_layout_, nullptr);
     if (pool_) dev_->DestroyDescriptorPool(device_, pool_, nullptr);
     if (set_layout_) dev_->DestroyDescriptorSetLayout(device_, set_layout_, nullptr);
     if (label_pool_) dev_->DestroyDescriptorPool(device_, label_pool_, nullptr);
@@ -133,34 +145,69 @@ bool RmlRenderer::create_static_objects() {
     plci.pPushConstantRanges = &range;
     if (dev_->CreatePipelineLayout(device_, &plci, nullptr, &layout_) != VK_SUCCESS) return false;
 
+    VkDescriptorSetLayoutBinding inputs[2] = {};
+    for (uint32_t i = 0; i < 2; i++) {
+        inputs[i].binding = i;
+        inputs[i].descriptorType = VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT;
+        inputs[i].descriptorCount = 1;
+        inputs[i].stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
+    }
+    lci.bindingCount = 2;
+    lci.pBindings = inputs;
+    if (dev_->CreateDescriptorSetLayout(device_, &lci, nullptr, &composite_set_layout_) != VK_SUCCESS) return false;
+    VkDescriptorPoolSize input_size = {VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT, kMaxCompositeSets * 2};
+    pci.maxSets = kMaxCompositeSets;
+    pci.pPoolSizes = &input_size;
+    if (dev_->CreateDescriptorPool(device_, &pci, nullptr, &composite_pool_) != VK_SUCCESS) return false;
+    VkPushConstantRange composite_range = {VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof(float)};
+    plci.setLayoutCount = 1;
+    plci.pSetLayouts = &composite_set_layout_;
+    plci.pPushConstantRanges = &composite_range;
+    if (dev_->CreatePipelineLayout(device_, &plci, nullptr, &composite_layout_) != VK_SUCCESS) return false;
+
     VkCommandPoolCreateInfo cpci = {VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO};
     cpci.flags = VK_COMMAND_POOL_CREATE_TRANSIENT_BIT;
     cpci.queueFamilyIndex = family_;
     return dev_->CreateCommandPool(device_, &cpci, nullptr, &upload_pool_) == VK_SUCCESS;
 }
 
-bool RmlRenderer::set_target(VkRenderPass render_pass, VkFormat format, VkColorSpaceKHR color_space) {
+bool RmlRenderer::set_target(VkRenderPass render_pass, VkFormat format, VkColorSpaceKHR color_space,
+                             bool composite) {
     // HDR swapchains get the overlay's sRGB colours mapped to paper white
-    // (hdr.h); other colour spaces are drawn as SDR.
-    if (color_space == VK_COLOR_SPACE_HDR10_ST2084_EXT)
+    // (hdr.h); other colour spaces are drawn as SDR. Composited, the UI is
+    // drawn into an _SRGB image, and composite.frag does the mapping.
+    if (composite)
+        mode_ = (int)OutputMode::Srgb;
+    else if (color_space == VK_COLOR_SPACE_HDR10_ST2084_EXT)
         mode_ = (int)OutputMode::Hdr10;
     else if (color_space == VK_COLOR_SPACE_EXTENDED_SRGB_LINEAR_EXT)
         mode_ = (int)OutputMode::ScrgbLinear;
     else
         mode_ = (int)(is_srgb(format) ? OutputMode::Srgb : OutputMode::Unorm);
-    if (pipeline_) {
+    if (pipeline_ || composite_pipeline_) {
         dev_->DeviceWaitIdle(device_);
-        dev_->DestroyPipeline(device_, pipeline_, nullptr);
-        pipeline_ = VK_NULL_HANDLE;
+        if (pipeline_) dev_->DestroyPipeline(device_, pipeline_, nullptr);
+        if (composite_pipeline_) dev_->DestroyPipeline(device_, composite_pipeline_, nullptr);
+        pipeline_ = composite_pipeline_ = VK_NULL_HANDLE;
     }
 
-    VkShaderModule modules[2] = {};
-    const std::pair<const uint32_t*, size_t> code[2] = {{kVertSpv, sizeof(kVertSpv)}, {kFragSpv, sizeof(kFragSpv)}};
-    for (int i = 0; i < 2; i++) {
+    VkShaderModule modules[4] = {};
+    const std::pair<const uint32_t*, size_t> code[4] = {{kVertSpv, sizeof(kVertSpv)},
+                                                        {kFragSpv, sizeof(kFragSpv)},
+                                                        {kCompositeVertSpv, sizeof(kCompositeVertSpv)},
+                                                        {kCompositeFragSpv, sizeof(kCompositeFragSpv)}};
+    auto destroy_modules = [&] {
+        for (VkShaderModule m : modules)
+            if (m) dev_->DestroyShaderModule(device_, m, nullptr);
+    };
+    for (int i = 0; i < 4; i++) {
         VkShaderModuleCreateInfo ci = {VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO};
         ci.codeSize = code[i].second;
         ci.pCode = code[i].first;
-        if (dev_->CreateShaderModule(device_, &ci, nullptr, &modules[i]) != VK_SUCCESS) return false;
+        if (dev_->CreateShaderModule(device_, &ci, nullptr, &modules[i]) != VK_SUCCESS) {
+            destroy_modules();
+            return false;
+        }
     }
 
     VkPipelineShaderStageCreateInfo stages[2] = {};
@@ -227,12 +274,65 @@ bool RmlRenderer::set_target(VkRenderPass render_pass, VkFormat format, VkColorS
     gp.layout = layout_;
     gp.renderPass = render_pass;
     VkResult res = dev_->CreateGraphicsPipelines(device_, VK_NULL_HANDLE, 1, &gp, nullptr, &pipeline_);
-    for (VkShaderModule m : modules) dev_->DestroyShaderModule(device_, m, nullptr);
+    if (res == VK_SUCCESS && composite) {
+        // Subpass 1: a triangle over the frame; composite.frag blends, so
+        // the pixels are written as they come out.
+        stages[0].module = modules[2];
+        stages[1].module = modules[3];
+        VkPipelineVertexInputStateCreateInfo no_input = {VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO};
+        VkPipelineColorBlendAttachmentState write = {};
+        write.colorWriteMask = 0xF;
+        cb.pAttachments = &write;
+        gp.pVertexInputState = &no_input;
+        gp.layout = composite_layout_;
+        gp.subpass = 1;
+        res = dev_->CreateGraphicsPipelines(device_, VK_NULL_HANDLE, 1, &gp, nullptr, &composite_pipeline_);
+    }
+    destroy_modules();
     if (res != VK_SUCCESS) {
         poe_log("ui: pipeline creation failed: %d", res);
         return false;
     }
     return true;
+}
+
+void RmlRenderer::composite(VkCommandBuffer cmd, VkExtent2D extent, VkDescriptorSet set) {
+    dev_->CmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, composite_pipeline_);
+    dev_->CmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, composite_layout_, 0, 1, &set, 0, nullptr);
+    VkViewport viewport = {0, 0, (float)extent.width, (float)extent.height, 0, 1};
+    dev_->CmdSetViewport(cmd, 0, 1, &viewport);
+    VkRect2D scissor = {{0, 0}, extent};
+    dev_->CmdSetScissor(cmd, 0, 1, &scissor);
+    float hdr_scale = paper_white_ / 10000.0f;
+    dev_->CmdPushConstants(cmd, composite_layout_, VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof(hdr_scale), &hdr_scale);
+    dev_->CmdDraw(cmd, 3, 1, 0, 0);
+}
+
+VkDescriptorSet RmlRenderer::create_composite_set(VkImageView frame, VkImageView overlay) {
+    VkDescriptorSetAllocateInfo ai = {VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO};
+    ai.descriptorPool = composite_pool_;
+    ai.descriptorSetCount = 1;
+    ai.pSetLayouts = &composite_set_layout_;
+    VkDescriptorSet set = VK_NULL_HANDLE;
+    if (dev_->AllocateDescriptorSets(device_, &ai, &set) != VK_SUCCESS) return VK_NULL_HANDLE;
+    // The layouts they're in during subpass 1 (overlay.cpp's render pass).
+    VkDescriptorImageInfo infos[2] = {{VK_NULL_HANDLE, frame, VK_IMAGE_LAYOUT_GENERAL},
+                                      {VK_NULL_HANDLE, overlay, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL}};
+    VkWriteDescriptorSet writes[2] = {};
+    for (uint32_t i = 0; i < 2; i++) {
+        writes[i].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+        writes[i].dstSet = set;
+        writes[i].dstBinding = i;
+        writes[i].descriptorCount = 1;
+        writes[i].descriptorType = VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT;
+        writes[i].pImageInfo = &infos[i];
+    }
+    dev_->UpdateDescriptorSets(device_, 2, writes, 0, nullptr);
+    return set;
+}
+
+void RmlRenderer::free_composite_set(VkDescriptorSet set) {
+    if (set) dev_->FreeDescriptorSets(device_, composite_pool_, 1, &set);
 }
 
 void RmlRenderer::begin_frame() {

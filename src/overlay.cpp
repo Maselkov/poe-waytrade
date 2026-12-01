@@ -23,6 +23,9 @@ struct OverlayImage {
     VkCommandBuffer cmd = VK_NULL_HANDLE;
     VkFence fence = VK_NULL_HANDLE;
     VkSemaphore done = VK_NULL_HANDLE;
+    // composite.frag's inputs (this image, the swapchain's UI image), made
+    // on first use: the renderer comes after the swapchain's set-up.
+    VkDescriptorSet composite_set = VK_NULL_HANDLE;
 };
 
 struct OverlaySwapchain {
@@ -40,6 +43,12 @@ struct OverlaySwapchain {
     bool can_copy = false;  // created with TRANSFER_SRC (layer.cpp)
     // Created with SAMPLED, in a format that filters: GPU label tracking.
     bool can_sample = false;
+    // HDR10 with INPUT_ATTACHMENT (layer.cpp): the UI is drawn into ui_image
+    // and blended over the frame in linear light (create_render_pass).
+    bool composite = false;
+    VkImage ui_image = VK_NULL_HANDLE;
+    VkDeviceMemory ui_memory = VK_NULL_HANDLE;
+    VkImageView ui_view = VK_NULL_HANDLE;
     VkRenderPass render_pass = VK_NULL_HANDLE;
     VkCommandPool pool = VK_NULL_HANDLE;
     std::vector<OverlayImage> images;
@@ -106,6 +115,7 @@ struct OverlayDevice {
     VkRenderPass ui_render_pass = VK_NULL_HANDLE;
     VkFormat ui_format = VK_FORMAT_UNDEFINED;
     VkColorSpaceKHR ui_color_space = VK_COLOR_SPACE_SRGB_NONLINEAR_KHR;
+    bool ui_composite = false;
     bool ui_failed = false;
     float logged_paper_white = 0;  // the HDR overlay's white, last logged
 
@@ -143,41 +153,143 @@ std::atomic<DeviceData*> g_overlay_device{nullptr};
         }                                                               \
     } while (0)
 
-VkRenderPass create_render_pass(DeviceData* dev, VkFormat format) {
-    VkAttachmentDescription att = {};
-    att.format = format;
-    att.samples = VK_SAMPLE_COUNT_1_BIT;
-    att.loadOp = VK_ATTACHMENT_LOAD_OP_LOAD;  // keep the game's frame
-    att.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
-    att.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
-    att.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
-    att.initialLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
-    att.finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+// What the UI image is (OverlaySwapchain::composite): blending into an _SRGB
+// format happens in linear light, and reading it back decodes.
+constexpr VkFormat kUiFormat = VK_FORMAT_R8G8B8A8_SRGB;
 
-    VkAttachmentReference ref = {0, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL};
-    VkSubpassDescription sub = {};
-    sub.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
-    sub.colorAttachmentCount = 1;
-    sub.pColorAttachments = &ref;
+// Drawing the overlay over the game's frame in the swapchain image. Without
+// `composite`, one subpass draws the UI straight into it. With it (HDR10),
+// subpass 0 draws the UI into its own image (attachment 1), where the GPU
+// blends it in linear light, and subpass 1 reads both and blends the UI over
+// the game's PQ pixels in linear light too (composite.frag), writing them
+// back in place. Straight into an HDR10 image, the GPU would blend PQ values,
+// which thins text to a blur (its anti-aliased edges all but vanish).
+VkRenderPass create_render_pass(DeviceData* dev, VkFormat format, bool composite) {
+    VkAttachmentDescription atts[2] = {};
+    atts[0].format = format;
+    atts[0].samples = VK_SAMPLE_COUNT_1_BIT;
+    atts[0].loadOp = VK_ATTACHMENT_LOAD_OP_LOAD;  // keep the game's frame
+    atts[0].storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+    atts[0].stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+    atts[0].stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+    atts[0].initialLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+    atts[0].finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+    atts[1].format = kUiFormat;
+    atts[1].samples = VK_SAMPLE_COUNT_1_BIT;
+    atts[1].loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+    atts[1].storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+    atts[1].stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+    atts[1].stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+    atts[1].initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+    atts[1].finalLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
 
-    VkSubpassDependency dep = {};
-    dep.srcSubpass = VK_SUBPASS_EXTERNAL;
-    dep.dstSubpass = 0;
-    dep.srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
-    dep.dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
-    dep.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
+    VkAttachmentReference direct = {0, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL};
+    VkAttachmentReference ui = {1, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL};
+    // Subpass 1 reads the frame where it writes it: GENERAL, as Vulkan wants
+    // for an attachment that's both. Each pixel is read and written by one
+    // invocation of one draw, so the read sees the game's pixel.
+    VkAttachmentReference inputs[2] = {{0, VK_IMAGE_LAYOUT_GENERAL}, {1, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL}};
+    VkAttachmentReference frame = {0, VK_IMAGE_LAYOUT_GENERAL};
+    uint32_t preserve = 0;
+    VkSubpassDescription subs[2] = {};
+    subs[0].pipelineBindPoint = subs[1].pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
+    subs[0].colorAttachmentCount = 1;
+    subs[0].pColorAttachments = composite ? &ui : &direct;
+    if (composite) {
+        subs[0].preserveAttachmentCount = 1;
+        subs[0].pPreserveAttachments = &preserve;
+        subs[1].inputAttachmentCount = 2;
+        subs[1].pInputAttachments = inputs;
+        subs[1].colorAttachmentCount = 1;
+        subs[1].pColorAttachments = &frame;
+    }
+
+    VkSubpassDependency deps[3] = {};
+    // The game's drawing (the present's semaphores are waited for at this
+    // stage), and composited, the last frame's use of the UI image, which
+    // the swapchain's images share.
+    deps[0].srcSubpass = VK_SUBPASS_EXTERNAL;
+    deps[0].dstSubpass = 0;
+    deps[0].srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+    deps[0].dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+    deps[0].dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
+    if (composite) {
+        deps[0].srcStageMask |= VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
+        deps[0].srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
+        // The game's frame, read in subpass 1's fragment shader.
+        deps[1].srcSubpass = VK_SUBPASS_EXTERNAL;
+        deps[1].dstSubpass = 1;
+        deps[1].srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+        deps[1].dstStageMask = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT | VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+        deps[1].srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
+        deps[1].dstAccessMask = VK_ACCESS_INPUT_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
+        // The UI, drawn in subpass 0.
+        deps[2].srcSubpass = 0;
+        deps[2].dstSubpass = 1;
+        deps[2].srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+        deps[2].dstStageMask = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
+        deps[2].srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
+        deps[2].dstAccessMask = VK_ACCESS_INPUT_ATTACHMENT_READ_BIT;
+        deps[2].dependencyFlags = VK_DEPENDENCY_BY_REGION_BIT;
+    }
 
     VkRenderPassCreateInfo ci = {VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO};
-    ci.attachmentCount = 1;
-    ci.pAttachments = &att;
-    ci.subpassCount = 1;
-    ci.pSubpasses = &sub;
-    ci.dependencyCount = 1;
-    ci.pDependencies = &dep;
+    ci.attachmentCount = composite ? 2 : 1;
+    ci.pAttachments = atts;
+    ci.subpassCount = composite ? 2 : 1;
+    ci.pSubpasses = subs;
+    ci.dependencyCount = composite ? 3 : 1;
+    ci.pDependencies = deps;
 
     VkRenderPass rp = VK_NULL_HANDLE;
     if (dev->CreateRenderPass(dev->device, &ci, nullptr, &rp) != VK_SUCCESS) return VK_NULL_HANDLE;
     return rp;
+}
+
+void destroy_ui_image(DeviceData* dev, OverlaySwapchain& sc) {
+    if (sc.ui_view) dev->DestroyImageView(dev->device, sc.ui_view, nullptr);
+    if (sc.ui_image) dev->DestroyImage(dev->device, sc.ui_image, nullptr);
+    if (sc.ui_memory) dev->FreeMemory(dev->device, sc.ui_memory, nullptr);
+    sc.ui_view = VK_NULL_HANDLE;
+    sc.ui_image = VK_NULL_HANDLE;
+    sc.ui_memory = VK_NULL_HANDLE;
+}
+
+// The composited UI's image, the swapchain's size. One for all its images:
+// the render pass's first dependency orders each frame's use after the last.
+bool create_ui_image(DeviceData* dev, OverlaySwapchain& sc) {
+    VkImageCreateInfo ici = {VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO};
+    ici.imageType = VK_IMAGE_TYPE_2D;
+    ici.format = kUiFormat;
+    ici.extent = {sc.extent.width, sc.extent.height, 1};
+    ici.mipLevels = 1;
+    ici.arrayLayers = 1;
+    ici.samples = VK_SAMPLE_COUNT_1_BIT;
+    ici.tiling = VK_IMAGE_TILING_OPTIMAL;
+    ici.usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT;
+    ici.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+    VK_CHECK(dev->CreateImage(dev->device, &ici, nullptr, &sc.ui_image));
+    VkMemoryRequirements req;
+    dev->GetImageMemoryRequirements(dev->device, sc.ui_image, &req);
+    VkPhysicalDeviceMemoryProperties props;
+    dev->instance->GetPhysicalDeviceMemoryProperties(dev->physical_device, &props);
+    VkMemoryAllocateInfo ai = {VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO};
+    ai.allocationSize = req.size;
+    ai.memoryTypeIndex = UINT32_MAX;
+    for (uint32_t i = 0; i < props.memoryTypeCount && ai.memoryTypeIndex == UINT32_MAX; i++)
+        if ((req.memoryTypeBits & (1u << i)) &&
+            (props.memoryTypes[i].propertyFlags & VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT))
+            ai.memoryTypeIndex = i;
+    if (ai.memoryTypeIndex == UINT32_MAX) return false;
+    VK_CHECK(dev->AllocateMemory(dev->device, &ai, nullptr, &sc.ui_memory));
+    VK_CHECK(dev->BindImageMemory(dev->device, sc.ui_image, sc.ui_memory, 0));
+    VkImageViewCreateInfo vci = {VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO};
+    vci.image = sc.ui_image;
+    vci.viewType = VK_IMAGE_VIEW_TYPE_2D;
+    vci.format = kUiFormat;
+    vci.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
+    VK_CHECK(dev->CreateImageView(dev->device, &vci, nullptr, &sc.ui_view));
+    return true;
 }
 
 void destroy_swapchain_resources(DeviceData* dev, OverlaySwapchain& sc) {
@@ -185,7 +297,10 @@ void destroy_swapchain_resources(DeviceData* dev, OverlaySwapchain& sc) {
     std::vector<VkFence> fences;
     for (auto& img : sc.images) fences.push_back(img.fence);
     dev->WaitForFences(dev->device, (uint32_t)fences.size(), fences.data(), VK_TRUE, UINT64_MAX);
+    RmlRenderer* renderer = dev->overlay ? dev->overlay->renderer.get() : nullptr;
     for (auto& img : sc.images) {
+        if (renderer) renderer->free_composite_set(img.composite_set);
+        img.composite_set = VK_NULL_HANDLE;
         dev->DestroyFramebuffer(dev->device, img.framebuffer, nullptr);
         dev->DestroyImageView(dev->device, img.view, nullptr);
         dev->DestroyFence(dev->device, img.fence, nullptr);
@@ -193,13 +308,19 @@ void destroy_swapchain_resources(DeviceData* dev, OverlaySwapchain& sc) {
     }
     dev->DestroyCommandPool(dev->device, sc.pool, nullptr);
     dev->DestroyRenderPass(dev->device, sc.render_pass, nullptr);
+    destroy_ui_image(dev, sc);
     if (dev->overlay && dev->overlay->gpu) dev->overlay->gpu->remove_swapchain(&sc);
     sc.images.clear();
     sc.ready = false;
 }
 
 bool setup_swapchain(DeviceData* dev, OverlaySwapchain& sc, uint32_t family) {
-    sc.render_pass = create_render_pass(dev, sc.format);
+    if (sc.composite && !create_ui_image(dev, sc)) {
+        poe_log("hdr: no image to blend the overlay in; drawing it straight into the frame");
+        destroy_ui_image(dev, sc);
+        sc.composite = false;
+    }
+    sc.render_pass = create_render_pass(dev, sc.format, sc.composite);
     if (!sc.render_pass) return false;
 
     VkCommandPoolCreateInfo pci = {VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO};
@@ -227,8 +348,9 @@ bool setup_swapchain(DeviceData* dev, OverlaySwapchain& sc, uint32_t family) {
 
         VkFramebufferCreateInfo fci = {VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO};
         fci.renderPass = sc.render_pass;
-        fci.attachmentCount = 1;
-        fci.pAttachments = &img.view;
+        VkImageView views[2] = {img.view, sc.ui_view};
+        fci.attachmentCount = sc.composite ? 2 : 1;
+        fci.pAttachments = views;
         fci.width = sc.extent.width;
         fci.height = sc.extent.height;
         fci.layers = 1;
@@ -251,8 +373,9 @@ bool setup_swapchain(DeviceData* dev, OverlaySwapchain& sc, uint32_t family) {
                         : sc.color_space == VK_COLOR_SPACE_HDR10_ST2084_EXT         ? "HDR10 (PQ)"
                         : sc.color_space == VK_COLOR_SPACE_EXTENDED_SRGB_LINEAR_EXT ? "scRGB (linear)"
                                                                                     : "other, drawn as sRGB";
-    poe_log("swapchain ready: %ux%u, format %d, colour space %d, drawn as %s, %u images", sc.extent.width,
-            sc.extent.height, sc.format, sc.created_color_space, space, count);
+    poe_log("swapchain ready: %ux%u, format %d, colour space %d, drawn as %s%s, %u images", sc.extent.width,
+            sc.extent.height, sc.format, sc.created_color_space, space,
+            sc.composite ? ", blended in linear light" : "", count);
     return true;
 }
 
@@ -278,9 +401,9 @@ bool init_ui(DeviceData* dev, OverlayDevice& ov, OverlaySwapchain& sc, VkQueue q
     }
     // The pipeline is tied to a render pass format, and draws for a colour
     // space; rebuild if either changed.
-    if (ov.ui_format != sc.format || ov.ui_color_space != sc.color_space) {
-        VkRenderPass rp = create_render_pass(dev, sc.format);
-        if (!rp || !ov.renderer->set_target(rp, sc.format, sc.color_space)) {
+    if (ov.ui_format != sc.format || ov.ui_color_space != sc.color_space || ov.ui_composite != sc.composite) {
+        VkRenderPass rp = create_render_pass(dev, sc.format, sc.composite);
+        if (!rp || !ov.renderer->set_target(rp, sc.format, sc.color_space, sc.composite)) {
             if (rp) dev->DestroyRenderPass(dev->device, rp, nullptr);
             ov.ui_failed = true;
             return false;
@@ -289,6 +412,7 @@ bool init_ui(DeviceData* dev, OverlayDevice& ov, OverlaySwapchain& sc, VkQueue q
         ov.ui_render_pass = rp;
         ov.ui_format = sc.format;
         ov.ui_color_space = sc.color_space;
+        ov.ui_composite = sc.composite;
     }
     if (!ov.ui) {
         ov.ui = std::make_unique<OverlayUi>(ov.renderer.get());
@@ -784,11 +908,6 @@ bool record_and_submit(DeviceData* dev, OverlayDevice& ov, OverlaySwapchain& sc,
     record_capture(dev, ov, sc, img);
     record_scan(dev, ov, sc, img);
 
-    VkRenderPassBeginInfo rbi = {VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO};
-    rbi.renderPass = sc.render_pass;
-    rbi.framebuffer = img.framebuffer;
-    rbi.renderArea.extent = sc.extent;
-    dev->CmdBeginRenderPass(img.cmd, &rbi, VK_SUBPASS_CONTENTS_INLINE);
     // The display labels, moved on the GPU to where their tooltips are in
     // this very frame (gpu_track.h); else where the CPU tracking puts them.
     VkDescriptorSet labels = VK_NULL_HANDLE;
@@ -810,8 +929,26 @@ bool record_and_submit(DeviceData* dev, OverlayDevice& ov, OverlaySwapchain& sc,
             labels = ov.gpu->record(&sc, index, img.cmd, img.image, gpu_labels);
         }
     }
+    if (sc.composite && !img.composite_set) {
+        img.composite_set = ov.renderer->create_composite_set(img.view, sc.ui_view);
+        if (!img.composite_set) return false;
+    }
+
+    // After the tracking: its compute work can't be inside a render pass.
+    VkClearValue clear[2] = {};  // the UI image starts transparent
+    VkRenderPassBeginInfo rbi = {VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO};
+    rbi.renderPass = sc.render_pass;
+    rbi.framebuffer = img.framebuffer;
+    rbi.renderArea.extent = sc.extent;
+    rbi.clearValueCount = sc.composite ? 2 : 0;
+    rbi.pClearValues = clear;
+    dev->CmdBeginRenderPass(img.cmd, &rbi, VK_SUBPASS_CONTENTS_INLINE);
     ov.renderer->begin_render(img.cmd, sc.extent, labels);
     ov.ui->render(labels != VK_NULL_HANDLE);
+    if (sc.composite) {
+        dev->CmdNextSubpass(img.cmd, VK_SUBPASS_CONTENTS_INLINE);
+        ov.renderer->composite(img.cmd, sc.extent, img.composite_set);
+    }
     dev->CmdEndRenderPass(img.cmd);
     VK_CHECK(dev->EndCommandBuffer(img.cmd));
 
@@ -878,6 +1015,8 @@ void overlay_swapchain_created(DeviceData* dev, VkSwapchainKHR handle, const VkS
     dev->instance->GetPhysicalDeviceFormatProperties(dev->physical_device, info->imageFormat, &fp);
     VkFormatFeatureFlags want = VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT | VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_LINEAR_BIT;
     sc->can_sample = (info->imageUsage & VK_IMAGE_USAGE_SAMPLED_BIT) && (fp.optimalTilingFeatures & want) == want;
+    sc->composite = sc->color_space == VK_COLOR_SPACE_HDR10_ST2084_EXT &&
+                    (info->imageUsage & VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT);
     dev->overlay->swapchains.push_back(std::move(sc));
 }
 
@@ -920,6 +1059,7 @@ VkResult overlay_present(DeviceData* dev, VkQueue queue, const VkPresentInfoKHR*
             finish_capture_on(dev, ov, *sc);
             finish_scans_on(dev, ov, *sc);
             destroy_swapchain_resources(dev, *sc);
+            destroy_ui_image(dev, *sc);  // made before the set-up failed
             sc->unsupported = true;
             continue;
         }

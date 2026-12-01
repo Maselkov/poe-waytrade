@@ -58,7 +58,7 @@ add_custom_target(poe_waytrade_version
 find_program(GLSLC glslc REQUIRED)
 set(SHADER_DIR ${CMAKE_BINARY_DIR}/shaders)
 set(SHADER_OUTPUTS)
-foreach(shader rml.vert rml.frag track.comp)
+foreach(shader rml.vert rml.frag track.comp composite.vert composite.frag)
   set(out ${SHADER_DIR}/${shader}.inc)
   add_custom_command(
     OUTPUT ${out}
