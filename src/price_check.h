@@ -4,6 +4,7 @@
 #pragma once
 
 #include "daemon_client.h"
+#include "map_roller.h"
 #include "settings_page.h"
 #include "item_text.h"
 #include "stash_scroll.h"
@@ -62,7 +63,7 @@ public:
     void update(WaylandInput& input, Clock::time_point now, int frame_height);
 
     // State for the UI. revision() changes whenever anything below does.
-    uint64_t revision() const { return revision_ + settings_.revision(); }
+    uint64_t revision() const { return revision_ + settings_.revision() + roller_.revision(); }
     bool visible() const { return visible_; }
     Mode mode() const { return mode_; }
     Purpose purpose() const { return purpose_; }
@@ -97,6 +98,9 @@ public:
     SettingsPage& settings() { return settings_; }
     const SettingsPage& settings() const { return settings_; }
     void open_settings();
+    // The map roller (its own hotkey).
+    MapRoller& roller() { return roller_; }
+    const MapRoller& roller() const { return roller_; }
     // The quick look hotkey's modifiers: holding them keeps a quick panel
     // open (Ctrl, by default).
     uint32_t hold_mods() const { return settings_.values().hotkeys[0].mods & ~(kModShift | kModSuper); }
@@ -286,6 +290,7 @@ private:
 
     int displays_toggles_ = 0;
     SettingsPage settings_;
+    MapRoller roller_;
     KeyboardGrab grab_;
     bool grab_focused_ = false;  // as last shown
     std::optional<BoundsEdit> edit_;

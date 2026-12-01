@@ -6,7 +6,9 @@
 #
 # Needs vkcube, a built layer (build/) and daemon (daemon/target/debug/).
 # Usage: tests/ui-snapshot.sh <item.txt> <out.png|out.ppm> [ui dir]
-#   item.txt  item text as copied from the game (maps open the map check)
+#   item.txt  item text as copied from the game (maps open the map check),
+#             or - for no item (with POE_WAYTRADE_DEMO_SETTINGS or
+#             POE_WAYTRADE_DEMO_ROLLER, say)
 #   ui dir    a directory holding ui/*, default assets/ (to compare against
 #             another version: git archive HEAD assets/ui | tar -x -C dir
 #             --strip-components=1)
@@ -19,7 +21,7 @@ if [ -z "${WAYTRADE_IN_DBUS:-}" ]; then
 fi
 [ $# -ge 2 ] || { sed -n 's/^# \{0,1\}//; 2,15p' "$0"; exit 2; }
 repo=$(cd "$(dirname "$0")/.." && pwd)
-item=$(realpath "$1")
+if [ "$1" = - ]; then item=; else item=$(realpath "$1"); fi
 out=$(realpath -m "$2")
 ui=$(realpath "${3:-$repo/assets}")
 tmp=$(mktemp -d)
@@ -61,7 +63,9 @@ for _ in $(seq 60); do
 done
 
 # The layer saves a frame after 300 frames, then the app keeps running.
-WAYLAND_DISPLAY=$sock POE_WAYTRADE_SOCKET=$daemon_sock POE_WAYTRADE_UI_DIR="$ui" POE_WAYTRADE_DEMO_ITEM="$item" \
+# An empty POE_WAYTRADE_DEMO_ITEM would still open the panel (on an error).
+[ -n "$item" ] && export POE_WAYTRADE_DEMO_ITEM="$item"
+WAYLAND_DISPLAY=$sock POE_WAYTRADE_SOCKET=$daemon_sock POE_WAYTRADE_UI_DIR="$ui" \
     POE_WAYTRADE_SNAPSHOT="$tmp/shot.ppm" POE_WAYTRADE_LOG="$tmp/layer.log" \
     VK_ADD_IMPLICIT_LAYER_PATH="$repo/build/layer" ENABLE_POE_WAYTRADE=1 \
     vkcube --wsi wayland >/dev/null 2>&1 &

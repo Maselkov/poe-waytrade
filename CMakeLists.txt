@@ -97,6 +97,7 @@ add_library(VkLayer_poe_waytrade SHARED
   src/screen_scan.cpp
   src/gpu_track.cpp
   src/settings_page.cpp
+  src/map_roller.cpp
   src/stash_scroll.cpp
   src/hotkeys.cpp
   src/daemon_client.cpp

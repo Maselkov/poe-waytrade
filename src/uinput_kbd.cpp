@@ -27,6 +27,11 @@ UinputKeyboard::UinputKeyboard() {
               ioctl(fd_, UI_SET_KEYBIT, KEY_LEFTCTRL) == 0 &&
               ioctl(fd_, UI_SET_KEYBIT, KEY_LEFTALT) == 0 &&
               ioctl(fd_, UI_SET_KEYBIT, KEY_C) == 0 &&
+              // Ctrl+F, Ctrl+A, Ctrl+V: the map roller's paste into the
+              // stash search.
+              ioctl(fd_, UI_SET_KEYBIT, KEY_F) == 0 &&
+              ioctl(fd_, UI_SET_KEYBIT, KEY_A) == 0 &&
+              ioctl(fd_, UI_SET_KEYBIT, KEY_V) == 0 &&
               ioctl(fd_, UI_SET_KEYBIT, KEY_LEFT) == 0 &&
               ioctl(fd_, UI_SET_KEYBIT, KEY_RIGHT) == 0 &&
               ioctl(fd_, UI_DEV_SETUP, &setup) == 0 &&

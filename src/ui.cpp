@@ -36,7 +36,8 @@ const char* const kDebugDoc = "ui/debug.rml";
 const char* const kSettingsDoc = "ui/settings.rml";
 const char* const kToastDoc = "ui/toast.rml";
 const char* const kScanDoc = "ui/scan_labels.rml";
-const char* const kDocuments[] = {kScanDoc, kPriceDoc, kMapDoc, kSettingsDoc, kToastDoc, kDebugDoc};
+const char* const kRollerDoc = "ui/map_roller.rml";
+const char* const kDocuments[] = {kScanDoc, kPriceDoc, kMapDoc, kSettingsDoc, kRollerDoc, kToastDoc, kDebugDoc};
 
 // The start-up notice: shown once the daemon has answered (or after a
 // moment without it), for a few seconds, fading out. While prices load it
@@ -273,6 +274,13 @@ struct UiLeague {
     Rml::String value, label, now;
     bool on = false;
 };
+// A map roller property: ticked, its minimum, and what the atlas tree makes
+// of that minimum.
+struct UiWant {
+    int index = 0;
+    Rml::String label, value, hint;
+    bool on = false, editing = false;
+};
 
 struct Model {
     Rml::String name, base, subtitle, rarity;
@@ -343,6 +351,14 @@ struct Model {
     Rml::Vector<UiAbout> s_about;
     Rml::String s_note;
     bool s_note_error = false;
+    // Map roller (r_*)
+    int r_profile = 1;
+    Rml::Vector<UiWant> r_wants;
+    // The status line: deadly mods hidden, and the longer search's length
+    // once it nears the game's limit ("" before that).
+    Rml::String r_deadly, r_length, r_broad, r_note, r_hint;
+    Rml::String r_last;  // safe | ready: the search the hotkey repeats
+    bool r_over = false, r_note_error = false, r_pending = false;
     // Start-up notice
     Rml::String t_state, t_hint, t_warn;
     bool t_busy = false;
@@ -616,7 +632,8 @@ struct OverlayUi::Impl {
     double toast_started = -1;  // elapsed seconds; < 0: not yet
     double toast_fade_at = 0;   // when it starts fading out
     std::string toast_state;    // the daemon state it last showed
-    bool toast_off = getenv("POE_WAYTRADE_DEMO_ITEM") || getenv("POE_WAYTRADE_DEMO_SETTINGS");
+    bool toast_off =
+        getenv("POE_WAYTRADE_DEMO_ITEM") || getenv("POE_WAYTRADE_DEMO_SETTINGS") || getenv("POE_WAYTRADE_DEMO_ROLLER");
     void update_toast(PriceCheck& pc, VkExtent2D extent);
     // The display scan's labels: one element each, above its tooltip.
     void update_scan_labels(const ScreenScan& scan, VkExtent2D extent);
@@ -624,6 +641,7 @@ struct OverlayUi::Impl {
     float ui_scale = 1.0f;     // POE_WAYTRADE_UI_SCALE, else the setting
     bool ui_scale_env = false;
     void sync_settings(PriceCheck& pc, Model& m);
+    void sync_roller(PriceCheck& pc, Model& m);
     int frame = 0;
     time_t loaded_mtime = 0;
     bool ok = false;
@@ -813,6 +831,15 @@ void OverlayUi::Impl::bind_model() {
         h.RegisterMember("editing", &UiEffect::editing);
     }
     c.RegisterArray<Rml::Vector<UiEffect>>();
+    if (auto h = c.RegisterStruct<UiWant>()) {
+        h.RegisterMember("index", &UiWant::index);
+        h.RegisterMember("label", &UiWant::label);
+        h.RegisterMember("value", &UiWant::value);
+        h.RegisterMember("hint", &UiWant::hint);
+        h.RegisterMember("on", &UiWant::on);
+        h.RegisterMember("editing", &UiWant::editing);
+    }
+    c.RegisterArray<Rml::Vector<UiWant>>();
     if (auto h = c.RegisterStruct<UiMapStat>()) {
         h.RegisterMember("label", &UiMapStat::label);
         h.RegisterMember("value", &UiMapStat::value);
@@ -929,6 +956,17 @@ void OverlayUi::Impl::bind_model() {
     c.Bind("s_about", &model.s_about);
     c.Bind("s_note", &model.s_note);
     c.Bind("s_note_error", &model.s_note_error);
+    c.Bind("r_profile", &model.r_profile);
+    c.Bind("r_wants", &model.r_wants);
+    c.Bind("r_length", &model.r_length);
+    c.Bind("r_last", &model.r_last);
+    c.Bind("r_deadly", &model.r_deadly);
+    c.Bind("r_broad", &model.r_broad);
+    c.Bind("r_note", &model.r_note);
+    c.Bind("r_hint", &model.r_hint);
+    c.Bind("r_over", &model.r_over);
+    c.Bind("r_note_error", &model.r_note_error);
+    c.Bind("r_pending", &model.r_pending);
     c.Bind("t_state", &model.t_state);
     c.Bind("t_hint", &model.t_hint);
     c.Bind("t_warn", &model.t_warn);
@@ -1056,6 +1094,30 @@ void OverlayUi::Impl::bind_model() {
         ev.StopPropagation();
     });
     settings_event("settings_reset", [](SettingsPage& s, Args) { s.reset_defaults(); });
+
+    // Map roller
+    auto roller_event = [this, &c](const char* name, auto fn) {
+        c.BindEventCallback(name, [this, fn](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+            if (price_check) fn(price_check->roller(), args);
+        });
+    };
+    roller_event("roller_close", [](MapRoller& r, Args) { r.close(); });
+    roller_event("roller_profile", [arg](MapRoller& r, Args a) { r.set_profile(arg(a)); });
+    roller_event("roller_toggle", [arg](MapRoller& r, Args a) { r.toggle_want(arg(a)); });
+    roller_event("roller_edit", [arg](MapRoller& r, Args a) { r.edit_min(arg(a)); });
+    roller_event("roller_step", [](MapRoller& r, Args a) {
+        if (a.size() >= 2) r.step_min(a[0].Get<int>(), a[1].Get<int>());
+    });
+    roller_event("roller_copy", [](MapRoller& r, Args) { r.copy(); });
+    roller_event("roller_safe", [](MapRoller& r, Args) { r.submit(MapRoller::Search::Safe); });
+    roller_event("roller_ready", [](MapRoller& r, Args) { r.submit(MapRoller::Search::Ready); });
+    // roller_scroll(index): the wheel steps a minimum by 1.
+    c.BindEventCallback("roller_scroll", [this](Rml::DataModelHandle, Rml::Event& ev, const Rml::VariantList& args) {
+        float delta = ev.GetParameter<float>("wheel_delta_y", 0);
+        if (price_check && !args.empty() && delta != 0)
+            price_check->roller().step_min(args[0].Get<int>(), delta < 0 ? 1 : -1);
+        ev.StopPropagation();
+    });
     handle = c.GetModelHandle();
 }
 
@@ -1139,8 +1201,9 @@ void OverlayUi::update(PriceCheck& pc, ScreenScan& scan, WaylandInput* input, Vk
         if (want && !it->second->IsVisible()) it->second->Show(Rml::ModalFlag::None, Rml::FocusFlag::None);
         if (!want && it->second->IsVisible()) it->second->Hide();
     }
-    if (auto it = d.docs.find(kSettingsDoc); it != d.docs.end()) {
-        bool want = pc.settings().visible();
+    for (auto [path, want] : {std::pair{kSettingsDoc, pc.settings().visible()}, std::pair{kRollerDoc, pc.roller().visible()}}) {
+        auto it = d.docs.find(path);
+        if (it == d.docs.end()) continue;
         if (want && !it->second->IsVisible()) it->second->Show(Rml::ModalFlag::None, Rml::FocusFlag::None);
         if (!want && it->second->IsVisible()) it->second->Hide();
     }
@@ -1156,7 +1219,8 @@ void OverlayUi::update(PriceCheck& pc, ScreenScan& scan, WaylandInput* input, Vk
     // Keeping the panel on screen needs its laid-out size; redo the layout
     // if that moved it.
     bool moved = d.keep_on_screen(d.shown_panel, extent);
-    if (d.keep_on_screen(kSettingsDoc, extent) || moved) d.context->Update();
+    moved = d.keep_on_screen(kSettingsDoc, extent) || moved;
+    if (d.keep_on_screen(kRollerDoc, extent) || moved) d.context->Update();
     d.mark_cut_mods();
     if (input) input->set_cursor(pc.settings().values().desktop_cursor, d.system.cursor);
 }
@@ -1205,6 +1269,7 @@ void OverlayUi::Impl::sync(PriceCheck& pc) {
     m.debug_lines = std::move(model.debug_lines);
     m.s_scaled = model.s_scaled;
     sync_settings(pc, m);
+    sync_roller(pc, m);
     const SettingsPage::Values& sv = pc.settings().values();
     // "ready" once prices are in; until then, or without the daemon, only running.
     m.t_busy = pc.daemon_state() != "ready" && !pc.daemon_state().empty();
@@ -1216,7 +1281,7 @@ void OverlayUi::Impl::sync(PriceCheck& pc) {
     if (pc.daemon_state() == "error") m.t_warn = pc.daemon_error();
     m.searching = pc.searching();
     bool map = pc.purpose() == PriceCheck::Purpose::Map;
-    // Only a locked panel (Ctrl+Alt+D, Alt+D) needs a close button: the
+    // Only a locked panel (Ctrl+Alt+D) needs a close button: the
     // others close by themselves when the mouse moves away.
     m.closable = pc.mode() == PriceCheck::Mode::Locked;
     switch (pc.mode()) {
@@ -1528,10 +1593,10 @@ void OverlayUi::Impl::sync_settings(PriceCheck& pc, Model& m) {
     static const char* const descs[SettingsPage::kActions] = {
         "Price of the hovered item; closes when the mouse moves away",
         "Stays open until × or a click in the game",
-        "Same as the locked panel, for old habits",
         "This page",
         "Prices the item displays on screen (vault reliquaries) until you leave the area",
         "The hovered item's page on the wiki, in your browser",
+        "Stash searches for rolling maps: Safe (no deadly mods) and Ready (and the minimums)",
     };
     for (int i = 0; i < SettingsPage::kActions; i++) {
         if (!SettingsPage::shown((Action)i)) continue;
@@ -1604,6 +1669,47 @@ void OverlayUi::Impl::sync_settings(PriceCheck& pc, Model& m) {
                                                        "compositor with layer-shell"});
     m.s_note = s.note();
     m.s_note_error = s.note_error();
+}
+
+void OverlayUi::Impl::sync_roller(PriceCheck& pc, Model& m) {
+    const MapRoller& r = pc.roller();
+    m.r_profile = r.profile();
+    for (int i = 0; i < MapRoller::kWants; i++) {
+        const MapRoller::Want& w = r.wants()[i];
+        UiWant u{i, MapRoller::want_label(i), "", "", w.on, r.editing() == i};
+        u.value = u.editing ? r.edit_text() : std::to_string(w.min);
+        // The tooltip's number is what the search matches; the atlas tree
+        // raises it in the map (the map check shows the same).
+        if (r.effect() > 0 && w.min > 0) u.hint = "→ +" + std::to_string(w.min * (100 + r.effect()) / 100) + "%";
+        m.r_wants.push_back(u);
+    }
+    m.r_pending = r.pending();
+    m.r_last = r.last() == MapRoller::Search::Safe ? "safe" : "ready";
+    // Lengths only matter near the game's limit: the longer search's, once
+    // it's past 80% of it. (Ready has Safe's terms and more, but Safe is
+    // checked too in case nothing is ticked.)
+    MapRoller::Search longer = r.length(MapRoller::Search::Ready) >= r.length(MapRoller::Search::Safe)
+                                   ? MapRoller::Search::Ready
+                                   : MapRoller::Search::Safe;
+    int longest = r.length(longer);
+    if (longest * 5 > r.limit() * 4)
+        m.r_length = std::string(longer == MapRoller::Search::Ready ? "Ready" : "Safe") + " search " +
+                     std::to_string(longest) + " / " + std::to_string(r.limit()) + " characters";
+    m.r_over = longest > r.limit();
+    static const char* const names[] = {"I", "II", "III"};
+    const char* name = names[std::clamp(r.profile(), 1, 3) - 1];
+    if (!r.loaded()) m.r_deadly = "Asking the daemon…";
+    else if (r.deadly() == 0) m.r_deadly = std::string("No deadly mods in ") + name + ": mark some in the map check";
+    else m.r_deadly = std::to_string(r.deadly()) + " deadly mod" + (r.deadly() == 1 ? "" : "s") + " in " + name;
+    if (!r.broad().empty())
+        m.r_broad = "\"" + r.broad()[0] + "\"" +
+                    (r.broad().size() > 1 ? " (+" + std::to_string(r.broad().size() - 1) + " more)" : "") +
+                    " has no wording of its own: some maps with similar mods are greyed too";
+    KeyCombo key = pc.settings().values().hotkeys[(int)SettingsPage::Action::MapRoll];
+    if (r.typing()) m.r_hint = "Type a number · Tab: next · Enter: done · Esc: cancel";
+    else if (!key.empty()) m.r_hint = combo_label(key) + " again repeats the lit button";
+    m.r_note = r.note();
+    m.r_note_error = r.note_error();
 }
 
 void OverlayUi::Impl::update_toast(PriceCheck& pc, VkExtent2D extent) {

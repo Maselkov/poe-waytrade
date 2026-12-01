@@ -175,3 +175,19 @@ std::string combo_label(const KeyCombo& c) {
     std::string mods = mods_label(c.mods);
     return mods.empty() ? key : mods + " + " + key;
 }
+
+char key_digit(uint32_t code) {
+    switch (code) {
+    case KEY_1: case KEY_KP1: return '1';
+    case KEY_2: case KEY_KP2: return '2';
+    case KEY_3: case KEY_KP3: return '3';
+    case KEY_4: case KEY_KP4: return '4';
+    case KEY_5: case KEY_KP5: return '5';
+    case KEY_6: case KEY_KP6: return '6';
+    case KEY_7: case KEY_KP7: return '7';
+    case KEY_8: case KEY_KP8: return '8';
+    case KEY_9: case KEY_KP9: return '9';
+    case KEY_0: case KEY_KP0: return '0';
+    default: return 0;
+    }
+}

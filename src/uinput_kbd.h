@@ -1,5 +1,6 @@
 // Minimal virtual keyboard on /dev/uinput, used to send Ctrl+C (the price
-// check) and the arrow keys (stash scroll) to the game.
+// check), the arrow keys (stash scroll) and Ctrl+F/A/V (the map roller's
+// paste into the stash search) to the game.
 //
 // Wayland gives clients no way to inject input into other windows, but a
 // uinput device is just another keyboard to the compositor, so its keys go

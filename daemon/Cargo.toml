@@ -15,6 +15,10 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 ureq = { version = "2", features = ["json"] }
 
+[dev-dependencies]
+# Runs the map roller's searches the way the game would.
+regex = { version = "1", default-features = false, features = ["std", "unicode-case", "unicode-perl"] }
+
 # OCR is unbearably slow unoptimized; tests run it too.
 [profile.dev.package.rten]
 opt-level = 3

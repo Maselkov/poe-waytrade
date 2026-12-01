@@ -11,6 +11,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, Ordering};
 
 use crate::mapcheck::{ModEffect, PROFILES};
+use crate::maproll::RollSettings;
 use crate::trade::Status;
 
 /// League settings that follow poe.ninja into each new league rather than
@@ -25,7 +26,6 @@ pub const KEYS: &[&str] = &[
     "ui_scale",
     "hotkey.quick",
     "hotkey.locked",
-    "hotkey.map_alias",
     "hotkey.settings",
     "stash_scroll",
     "cursor",
@@ -43,6 +43,10 @@ pub const KEYS: &[&str] = &[
     "map_effect.1",
     "map_effect.2",
     "map_effect.3",
+    "hotkey.map_roll",
+    "map_roll.1",
+    "map_roll.2",
+    "map_roll.3",
 ];
 
 /// Areas where the display price check starts by itself: mob-free rooms of
@@ -92,6 +96,9 @@ pub struct Settings {
     /// The atlas tree's increased effect of explicit modifiers, per map
     /// check profile: the map check scales its drop bonuses by it.
     pub map_effects: [ModEffect; PROFILES],
+    /// The map roller's wanted Atlas Drops, rarity and pack size, per
+    /// profile.
+    pub map_rolls: [RollSettings; PROFILES],
 }
 
 /// Each a key combination as the layer matches it: modifiers and an evdev
@@ -101,14 +108,14 @@ pub struct Settings {
 pub struct Hotkeys {
     pub quick: String,
     pub locked: String,
-    /// The old map check key; "" turns it off.
-    pub map_alias: String,
     pub settings: String,
     /// Prices the item displays on screen until the area changes; "" turns
     /// it off.
     pub displays: String,
     /// Opens the hovered item's page on the wiki; "" turns it off.
     pub wiki: String,
+    /// Opens the map roller; "" turns it off.
+    pub map_roll: String,
 }
 
 impl Default for Settings {
@@ -131,6 +138,7 @@ impl Default for Settings {
             compact_graph: false,
             orbs_only: true,
             map_effects: [ModEffect::default(); PROFILES],
+            map_rolls: [RollSettings::default(); PROFILES],
         }
     }
 }
@@ -140,25 +148,28 @@ impl Default for Hotkeys {
     fn default() -> Hotkeys {
         // PoE2 can move with WASD, and the game sees our hotkeys too: Ctrl+D
         // would walk away from the stash. The key under Esc (41) is free
-        // there. No map check alias or item displays in PoE2.
+        // there. No item displays or map roller in PoE2.
         if crate::game::current() == crate::game::Game::Poe2 {
             return Hotkeys {
                 quick: "ctrl+41".to_string(),
                 locked: "ctrl+alt+41".to_string(),
-                map_alias: String::new(),
                 settings: "ctrl+alt+31".to_string(),
                 displays: String::new(),
                 // Ctrl+Shift+`: W walks with WASD, and Ctrl+W is a skill.
                 wiki: "ctrl+shift+41".to_string(),
+                // The roller's regex is PoE1's.
+                map_roll: String::new(),
             };
         }
         Hotkeys {
             quick: "ctrl+32".to_string(),
             locked: "ctrl+alt+32".to_string(),
-            map_alias: "alt+32".to_string(),
             settings: "ctrl+alt+31".to_string(),
             displays: "ctrl+alt+33".to_string(),
             wiki: "ctrl+17".to_string(),
+            // Alt+D, once the old map check key (now gone: files that still
+            // have "map_alias" load without it).
+            map_roll: "alt+32".to_string(),
         }
     }
 }
@@ -251,12 +262,12 @@ impl Settings {
             "ui_scale" => format_scale(self.ui_scale),
             "hotkey.quick" => self.hotkeys.quick.clone(),
             "hotkey.locked" => self.hotkeys.locked.clone(),
-            "hotkey.map_alias" => self.hotkeys.map_alias.clone(),
             "hotkey.settings" => self.hotkeys.settings.clone(),
             "stash_scroll" => if self.stash_scroll { "on" } else { "off" }.to_string(),
             "cursor" => self.cursor.clone(),
             "hotkey.displays" => self.hotkeys.displays.clone(),
             "hotkey.wiki" => self.hotkeys.wiki.clone(),
+            "hotkey.map_roll" => self.hotkeys.map_roll.clone(),
             "auto_watch" => if self.auto_watch { "on" } else { "off" }.to_string(),
             "auto_watch_areas" => self.auto_watch_areas.join(";"),
             "client_log" => self.client_log.clone(),
@@ -266,9 +277,10 @@ impl Settings {
             "copy_check" => if self.copy_check { "on" } else { "off" }.to_string(),
             "compact_graph" => if self.compact_graph { "on" } else { "off" }.to_string(),
             "orbs_only" => if self.orbs_only { "on" } else { "off" }.to_string(),
-            _ => match effect_profile(key) {
-                Some(p) => self.map_effects[p].format(),
-                None => String::new(),
+            _ => match (effect_profile(key), roll_profile(key)) {
+                (Some(p), _) => self.map_effects[p].format(),
+                (_, Some(p)) => self.map_rolls[p].format(),
+                _ => String::new(),
             },
         }
     }
@@ -306,14 +318,14 @@ impl Settings {
                     _ => self.hotkeys.settings = combo,
                 }
             }
-            "hotkey.map_alias" => {
-                self.hotkeys.map_alias = if value.is_empty() { String::new() } else { parse_combo(value)? };
-            }
             "hotkey.displays" => {
                 self.hotkeys.displays = if value.is_empty() { String::new() } else { parse_combo(value)? };
             }
             "hotkey.wiki" => {
                 self.hotkeys.wiki = if value.is_empty() { String::new() } else { parse_combo(value)? };
+            }
+            "hotkey.map_roll" => {
+                self.hotkeys.map_roll = if value.is_empty() { String::new() } else { parse_combo(value)? };
             }
             "auto_watch" => match value {
                 "on" => self.auto_watch = true,
@@ -372,12 +384,16 @@ impl Settings {
                 }
                 self.cursor = value.to_string();
             }
-            _ => match effect_profile(key) {
-                Some(p) => {
+            _ => match (effect_profile(key), roll_profile(key)) {
+                (Some(p), _) => {
                     self.map_effects[p] = ModEffect::parse(value)
                         .ok_or("Explicit modifier effect is three numbers to 999% and 0 to 3 Threads")?;
                 }
-                None => return Err(format!("Unknown setting {key}")),
+                (_, Some(p)) => {
+                    self.map_rolls[p] =
+                        RollSettings::parse(value).ok_or("The map roller wants Atlas Drops, rarity and pack size")?;
+                }
+                _ => return Err(format!("Unknown setting {key}")),
             },
         }
         Ok(())
@@ -392,6 +408,12 @@ impl Settings {
 /// "map_effect.2" -> 1: the profile's index.
 fn effect_profile(key: &str) -> Option<usize> {
     let p: usize = key.strip_prefix("map_effect.")?.parse().ok()?;
+    (1..=PROFILES).contains(&p).then(|| p - 1)
+}
+
+/// "map_roll.2" -> 1.
+pub fn roll_profile(key: &str) -> Option<usize> {
+    let p: usize = key.strip_prefix("map_roll.")?.parse().ok()?;
     (1..=PROFILES).contains(&p).then(|| p - 1)
 }
 
@@ -445,7 +467,7 @@ mod tests {
         s.set("ui_scale", "1.234").unwrap();
         s.set("status", "available").unwrap();
         s.set("hotkey.quick", "alt+shift+33").unwrap();
-        s.set("hotkey.map_alias", "").unwrap();
+        s.set("hotkey.map_roll", "ctrl+alt+19").unwrap();
         s.set("league", "auto-hardcore").unwrap();
         assert_eq!(s.get("league"), "auto-hardcore");
         s.set("league", "Standard").unwrap();
@@ -481,12 +503,18 @@ mod tests {
         assert_eq!(s.get("stash_scroll"), "off");
         assert_eq!(s.get("ui_scale"), "1.25");
         assert_eq!(s.hotkeys.quick, "alt+shift+33");
-        assert_eq!(s.hotkeys.map_alias, "");
+        assert_eq!(s.hotkeys.map_roll, "ctrl+alt+19");
         assert_eq!(s.get("map_effect.2"), "10,5,2,3");
         s.set("map_effect.2", "16,0,3,1").unwrap();
         assert_eq!(s.map_effects[1], ModEffect { flat: 16, per_thread: 0, per_mod: 3, threads: 1 });
         assert_eq!(s.map_effects[0], ModEffect::default(), "other profiles keep theirs");
         assert_eq!(s.get("map_effect.2"), "16,0,3,1");
+        assert_eq!(s.get("map_roll.3"), "a1:70,r0:50,p0:20");
+        s.set("map_roll.3", "a0:80,r1:40,p1:25").unwrap();
+        assert_eq!(s.get("map_roll.3"), "a0:80,r1:40,p1:25");
+        assert_eq!(s.map_rolls[0], RollSettings::default(), "other profiles keep theirs");
+        s.set("hotkey.map_roll", "").unwrap();
+        assert_eq!(s.get("hotkey.map_roll"), "");
         for (key, value) in [
             ("min_percent", "20"),
             ("min_percent", "x"),
@@ -508,6 +536,8 @@ mod tests {
             ("map_effect.0", "10,5,2,3"),
             ("map_effect.4", "10,5,2,3"),
             ("map_effect", "10,5,2,3"),
+            ("map_roll.1", "a1:70"),
+            ("map_roll.4", "a1:70,r0:50,p0:20"),
             ("nonsense", "1"),
         ] {
             let before = s.clone();
@@ -532,6 +562,10 @@ mod tests {
         assert!(!s.compact_graph, "missing from older files: off");
         assert_eq!(s.auto_watch_areas.len(), DEFAULT_WATCH_AREAS.len());
         assert_eq!(s.hotkeys.displays, "ctrl+alt+33");
+        assert_eq!(s.hotkeys.map_roll, "alt+32", "missing from older files: Alt+D");
+        let old: Settings = serde_json::from_str(r#"{"hotkeys": {"map_alias": "alt+32"}}"#).unwrap();
+        assert_eq!(old.validated().hotkeys.map_roll, "alt+32", "the old map check key's file still loads");
+        assert_eq!(s.map_rolls, [RollSettings::default(); PROFILES]);
 
         let s: Settings = serde_json::from_str(r#"{"stash_scroll": false}"#).unwrap();
         assert!(!s.validated().stash_scroll);
