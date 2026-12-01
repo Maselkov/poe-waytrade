@@ -1707,8 +1707,7 @@ void OverlayUi::Impl::sync_roller(PriceCheck& pc, Model& m) {
                     " has no wording of its own: some maps with similar mods are greyed too";
     KeyCombo key = pc.settings().values().hotkeys[(int)SettingsPage::Action::MapRoll];
     if (r.typing()) m.r_hint = "Type a number · Tab: next · Enter: done · Esc: cancel";
-    else if (!key.empty()) m.r_hint = "Grey maps get rerolled · " + combo_label(key) + " again repeats the lit button";
-    else m.r_hint = "Grey maps get rerolled";
+    else if (!key.empty()) m.r_hint = combo_label(key) + " again repeats the lit button";
     m.r_note = r.note();
     m.r_note_error = r.note_error();
 }

@@ -349,13 +349,12 @@ logbooks open on their price, with the map check one click away.
 
 **Alt+D** opens a panel with stash searches for rolling maps, the way
 [poe.re](https://poe.re) builds them, from the map check's marks. Both
-searches light up the maps to keep, so the grey ones always get rerolled:
+searches light up the maps that pass:
 
-- **Safe** lights maps with none of the profile's **deadly** mods. Use it
-  before exalting: reroll the grey ones, then exalt all the rest.
+- **Safe** lights maps with none of the profile's **deadly** mods, whatever
+  their numbers.
 - **Ready** lights maps with no deadly mods *and* at least every ticked
-  minimum: Atlas Drops, Item Rarity, Pack Size. Use it after exalting (which
-  can add a deadly mod): reroll the grey ones, run the lit ones.
+  minimum: Atlas Drops, Item Rarity, Pack Size.
 
 A button pastes its search into the game and closes the panel: it presses
 Ctrl+F, Ctrl+A and Ctrl+V, and puts your clipboard back afterwards. Open your

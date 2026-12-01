@@ -36,11 +36,11 @@
         <div class="roll-actions">
             <div data-attr-class="r_last == 'safe' ? 'roll-button last' : 'roll-button'" data-event-click="roller_safe">
                 Safe
-                <div class="roll-tip">Lights maps with no deadly mods. Before exalting: reroll the grey ones, exalt the rest.</div>
+                <div class="roll-tip">Lights maps with none of the profile's deadly mods.</div>
             </div>
             <div data-attr-class="r_last == 'ready' ? 'roll-button last' : 'roll-button'" data-event-click="roller_ready">
                 Ready
-                <div class="roll-tip">Lights maps with no deadly mods and every ticked minimum. After exalting: reroll the grey ones, run the rest.</div>
+                <div class="roll-tip">Lights maps with no deadly mods and every ticked minimum.</div>
             </div>
         </div>
         <div data-attr-class="r_pending ? 'roll-status pending' : 'roll-status'">
