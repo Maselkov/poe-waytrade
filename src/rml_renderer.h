@@ -16,8 +16,17 @@ public:
     bool ok() const { return ok_; }
 
     // (Re)build the pipeline for this render pass/format, and draw for the
-    // swapchain's colour space (SDR, or HDR10/scRGB: hdr.h).
-    bool set_target(VkRenderPass render_pass, VkFormat format, VkColorSpaceKHR color_space);
+    // swapchain's colour space (SDR, or HDR10/scRGB: hdr.h). `composite`:
+    // the render pass is overlay.cpp's two-subpass one, where the UI is drawn
+    // into an sRGB image (subpass 0) and composite() puts it on the HDR10
+    // frame (subpass 1).
+    bool set_target(VkRenderPass render_pass, VkFormat format, VkColorSpaceKHR color_space, bool composite);
+    // Subpass 1 of a composite render pass: the UI over the frame, blended
+    // in linear light. `set`: from create_composite_set.
+    void composite(VkCommandBuffer cmd, VkExtent2D extent, VkDescriptorSet set);
+    // composite.frag's inputs: the swapchain image's view and the UI image's.
+    VkDescriptorSet create_composite_set(VkImageView frame, VkImageView overlay);
+    void free_composite_set(VkDescriptorSet set);
     // Once per frame, after the frame's fence wait: frees resources RmlUi
     // released a few frames ago, which the GPU can no longer be using.
     void begin_frame();
@@ -92,6 +101,12 @@ private:
     bool label_mode_ = false;
     VkPipelineLayout layout_ = VK_NULL_HANDLE;
     VkPipeline pipeline_ = VK_NULL_HANDLE;
+    // composite(): its inputs (frame, UI image), and its pipeline while the
+    // target is a composite render pass.
+    VkDescriptorSetLayout composite_set_layout_ = VK_NULL_HANDLE;
+    VkDescriptorPool composite_pool_ = VK_NULL_HANDLE;
+    VkPipelineLayout composite_layout_ = VK_NULL_HANDLE;
+    VkPipeline composite_pipeline_ = VK_NULL_HANDLE;
     VkCommandPool upload_pool_ = VK_NULL_HANDLE;
     Texture* white_ = nullptr;  // for untextured geometry
     int mode_ = 0;  // OutputMode (hdr.h)

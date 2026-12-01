@@ -2,6 +2,7 @@
 // handful of calls we intercept. Rendering lives in overlay.cpp.
 #include "layer.h"
 #include "game.h"
+#include "hdr.h"
 #include "version.h"
 #include "wl_input.h"
 
@@ -228,6 +229,13 @@ VKAPI_ATTR VkResult VKAPI_CALL CreateSwapchainKHR(VkDevice device, const VkSwapc
     // And sample them: the display labels' tracking finds their tooltips in
     // the frame on the GPU (gpu_track.h).
     if (caps.supportedUsageFlags & VK_IMAGE_USAGE_SAMPLED_BIT) patched.imageUsage |= VK_IMAGE_USAGE_SAMPLED_BIT;
+    // And on HDR10, read them as input attachments: the overlay is blended
+    // over the game's pixels in a shader (overlay.cpp's composite subpass).
+    // Only there: other swapchains don't use it, and extra usage can cost
+    // the game's own rendering (less compression on some GPUs).
+    if (effective_color_space(ci->imageFormat, ci->imageColorSpace) == VK_COLOR_SPACE_HDR10_ST2084_EXT &&
+        (caps.supportedUsageFlags & VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT))
+        patched.imageUsage |= VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT;
     VkResult res = data->CreateSwapchainKHR(device, &patched, alloc, out);
     if (res == VK_SUCCESS) overlay_swapchain_created(data, *out, &patched);
     return res;
