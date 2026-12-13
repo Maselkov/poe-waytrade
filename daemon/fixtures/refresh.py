@@ -273,6 +273,14 @@ def main_poe2():
         "items": [slim(i) for i in ex["items"] if i["id"] in CURRENCIES2],
     })
 
+    # A lineage support gem: a gem priced by the exchange.
+    ex = get(f"{NINJA2}/economy/exchange/current/overview?league={q}&type=LineageSupportGems")
+    save("poe2/ninja-exchange-lineage.json", {
+        "core": slim(ex["core"]) | {"items": [slim(i) for i in ex["core"].get("items", [])]},
+        "lines": [slim(line) for line in ex["lines"] if line["id"] == "arjuns-medal"],
+        "items": [slim(i) for i in ex["items"] if i["id"] == "arjuns-medal"],
+    })
+
     # Uniques: one on two bases (plain and Runemastered), and one listed once.
     ov = get(f"{NINJA2}/economy/stash/current/item/overview?league={q}&type=UniqueArmours")
     keep = [line for line in ov["lines"] if line["name"] in ("Black Sun Crest", "Atziri's Step")]

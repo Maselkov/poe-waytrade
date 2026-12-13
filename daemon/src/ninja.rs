@@ -566,6 +566,8 @@ pub(crate) mod tests {
         let mut db = PriceDb::new("Fixture");
         let exchange = include_str!("../fixtures/poe2/ninja-exchange-currency.json");
         db.add_exchange("Currency", serde_json::from_str(exchange).unwrap(), "exalted");
+        let lineage = include_str!("../fixtures/poe2/ninja-exchange-lineage.json");
+        db.add_exchange("LineageSupportGems", serde_json::from_str(lineage).unwrap(), "exalted");
         let armours = include_str!("../fixtures/poe2/ninja-unique-armours.json");
         db.add_items("UniqueArmours", serde_json::from_str(armours).unwrap(), "exalted");
         db

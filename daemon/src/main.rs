@@ -1026,7 +1026,7 @@ fn respond(state: &State, text: &str, trade_search: Option<&TradeRequest>, prese
 
     let white_map = item.rarity == "Normal" && mapcheck::is_map_like(&item);
     let priced_and_searched = item.rarity == "Unique"
-        || item.rarity == "Gem"
+        || (item.rarity == "Gem" && !lookup::is_exchange_gem(&db, &item))
         || item.class == "Viscera"
         || white_map
         || lookup::is_valdo_map(&item)
