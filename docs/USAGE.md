@@ -47,6 +47,8 @@ From poe.ninja:
   every unique on that base.
 - Skill gems, by level, quality and corruption. Imbued gems get no poe.ninja
   price, since poe.ninja doesn't tell them apart; they get a trade search.
+- PoE2's lineage support gems, by their Currency Exchange price. A corrupted
+  one also gets a trade search.
 - Maps, Blight-ravaged maps, invitations and beasts. A conqueror's or Elder
   guardian's map ("Map contains Drox's Citadel") is priced by its own
   poe.ninja line, with the fragment its boss drops shown next to it. A

@@ -1,0 +1,19 @@
+Item Class: Support Gems
+Rarity: Gem
+Arjun's Medal
+--------
+Support, Lineage, Ammunition, Projectile
+Category: Ammo Conservation
+--------
+Requires: Level 65 (unmet)
+Support Requirements: +5 Dex
+--------
+Supports Crossbow Skills, causing them to load a bolt into all Crossbow Ammunition on kill.
+--------
+25% chance to load a bolt into all Crossbow skills on dealing a Killing Blow with Supported Skill
+--------
+Confident their enemy was defenceless, the Keitans brazenly
+charged the walls - but Arjun's ammunition supply reports
+had been... 'inaccurate'... just like everything else Bardiyan.
+--------
+Place into a Skill's Support Gem socket in the Skills Panel to apply its effects to that Skill. You cannot have multiple Support Gems of the same Category socketed within one Skill.

@@ -104,6 +104,14 @@ fn clone_base(item: &Item) -> Item {
 /// Most variants worth showing for one item (e.g. a unique's rolls).
 const MAX_PRICES: usize = 4;
 
+/// A gem sold on the currency exchange: PoE2's lineage support gems
+/// ("Arjun's Medal"). They have no level or quality, so each is worth its
+/// exchange price, like currency. Not a corrupted one, which the exchange
+/// doesn't take.
+pub fn is_exchange_gem(db: &PriceDb, item: &Item) -> bool {
+    item.rarity == "Gem" && !item.corrupted && db.exchange.contains_key(&item.base)
+}
+
 pub fn lookup(db: &PriceDb, item: &Item) -> Outcome {
     let title = item.name.clone().unwrap_or_else(|| item.base.clone());
 
@@ -111,7 +119,9 @@ pub fn lookup(db: &PriceDb, item: &Item) -> Outcome {
     if item.rarity == "Gem" && (item.imbued || item.imbued_support.is_some()) {
         return Outcome::Unsupported("poe.ninja has no price for imbued gems".into());
     }
-    if item.rarity == "Gem" {
+    // PoE2's lineage support gems have no levels: they're priced below, by
+    // the currency exchange.
+    if item.rarity == "Gem" && !db.exchange.contains_key(&item.base) {
         return match db.items.get(&item.base).and_then(|lines| best_gem(lines, item)) {
             Some(line) => found(title, vec![line_price(db, line)]),
             None => Outcome::NotFound(format!("No poe.ninja price for {}", item.base)),
@@ -1501,6 +1511,25 @@ pub(crate) mod tests {
             "Item Class: Body Armours\nRarity: {rarity}\nVaal Regalia\n--------\nItem Level: {ilvl}\n--------\n{extra}"
         );
         base_prices(&fixture_db(), &parse(&text).unwrap()).into_iter().map(|p| (p.label, p.chaos)).collect()
+    }
+
+    /// A lineage support gem is priced by the currency exchange.
+    #[test]
+    fn poe2_lineage_gem() {
+        let db = crate::ninja::tests::poe2_fixture_db();
+        let json = include_str!("../fixtures/poe2/ninja-exchange-lineage.json");
+        let raw: serde_json::Value = serde_json::from_str(json).unwrap();
+        let divines = raw["lines"][0]["primaryValue"].as_f64().unwrap();
+        let mut item = crate::item::parse(include_str!("../fixtures/poe2/items/lineage-support-gem.txt")).unwrap();
+        assert_eq!((item.rarity.as_str(), item.base.as_str()), ("Gem", "Arjun's Medal"));
+        assert!(is_exchange_gem(&db, &item));
+        let Outcome::Found { prices, .. } = lookup(&db, &item) else { panic!("no price for Arjun's Medal") };
+        assert_eq!(prices.len(), 1, "{prices:?}");
+        assert!((prices[0].divine - divines).abs() < 1e-6, "{prices:?}");
+        assert_eq!(prices[0].history.as_deref(), Some("exchange:LineageSupportGems:arjuns-medal"));
+        // The exchange takes no corrupted ones: those get a trade search.
+        item.corrupted = true;
+        assert!(!is_exchange_gem(&db, &item));
     }
 
     #[test]
