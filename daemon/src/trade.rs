@@ -128,8 +128,9 @@ pub struct Filter {
     pub increased: Option<u32>,
     /// The item's own value, marked on the slider.
     pub roll: Option<f64>,
-    /// Default maximum. Only Viscera have one: their tiers share a trade
-    /// base, so a limb's implicit is capped at its tier's best roll.
+    /// Default maximum. Only Viscera and relics have one: limbs' tiers share
+    /// a trade base, so a limb's implicit is capped at its tier's best roll,
+    /// and a relic's "reduced" mod is searched as at most a negative value.
     pub max: Option<f64>,
 }
 
@@ -1227,6 +1228,7 @@ fn category(item: &Item) -> Option<(&'static str, &'static str)> {
         "Wands" => ("weapon.wand", "Wand"),
         "Fishing Rods" => ("weapon.rod", "Fishing Rod"),
         "Maps" => ("map", "Map"),
+        "Relics" => ("sanctum.relic", "Relic"),
         c if c.ends_with("Flasks") => ("flask", "Flask"),
         _ => return None,
     })
@@ -1311,12 +1313,19 @@ enum Local {
     /// No "(Local)" stats, but `TINCTURE_STATS` instead of the flask's or
     /// jewel's stat with the same text.
     Tincture,
+    /// No "(Local)" stats: a relic's mods, whatever their kind, are in the
+    /// trade site's "sanctum" group, even those worded like other items'
+    /// ("#% increased maximum Life").
+    Relic,
 }
 
 impl Local {
     fn of(item: &Item) -> Local {
         if item.class == "Tinctures" {
             return Local::Tincture;
+        }
+        if item.class == "Relics" {
+            return Local::Relic;
         }
         match category(item) {
             Some((c, _)) if c.starts_with("weapon.") => Local::Weapon,
@@ -1329,7 +1338,7 @@ impl Local {
 
     fn applies(self, template: &str) -> bool {
         match self {
-            Local::None | Local::Tincture => false,
+            Local::None | Local::Tincture | Local::Relic => false,
             Local::Weapon => true,
             Local::Armour => ["Armour", "Evasion", "Energy Shield"].iter().any(|d| template.contains(d)),
         }
@@ -1369,7 +1378,33 @@ impl Found {
 /// to gain Onslaught for 4 seconds on Kill"): a mod matches one of those
 /// when its own numbers there are the same.
 fn find_stat(data: &TradeData, kind: ModKind, template: &str, values: &[f64], local: Local) -> Option<Found> {
-    let group = kind.trade_group().to_string();
+    if local == Local::Relic
+        && let Some(found) = find_group_stat(data, "sanctum", kind, &relic_wording(template), values, local)
+    {
+        return Some(found);
+    }
+    find_group_stat(data, kind.trade_group(), kind, template, values, local)
+}
+
+/// A relic mod's text as the trade site words its stat: always in the
+/// singular ("2 additional Rooms are revealed on the Trial Map" is "An
+/// additional Room is revealed on the Trial Map" with a value of 2).
+fn relic_wording(template: &str) -> String {
+    template
+        .replace("# additional Rooms are revealed", "An additional Room is revealed")
+        .replace("# additional Choices", "an additional Choice")
+        .replace("# metres to", "# metre to")
+}
+
+/// `find_stat` in one of the trade site's stat groups.
+fn find_group_stat(
+    data: &TradeData,
+    group: &str,
+    kind: ModKind,
+    template: &str,
+    values: &[f64],
+    local: Local,
+) -> Option<Found> {
     let mut wordings = vec![(template.to_string(), 1.0)];
     // "10% reduced X" is searched as "#% increased X" with a negative value.
     for (from, to) in [("reduced", "increased"), ("less", "more")] {
@@ -1400,7 +1435,7 @@ fn find_stat(data: &TradeData, kind: ModKind, template: &str, values: &[f64], lo
     let candidates = with_locals(wordings);
     let unsigned = with_locals(unsigned);
     let found = |text: &str, sign, fixed| {
-        let mut ids = data.stat_ids(&group, text);
+        let mut ids = data.stat_ids(group, text);
         // PoE2's desecrated mods are explicit mods once revealed: an item
         // like this one may have the mod either way.
         if kind == ModKind::Desecrated
@@ -1415,7 +1450,7 @@ fn find_stat(data: &TradeData, kind: ModKind, template: &str, values: &[f64], lo
     let search = |candidates: &[(String, f64)]| {
         candidates.iter().find_map(|(t, sign)| found(t, *sign, Vec::new())).or_else(|| {
             candidates.iter().find_map(|(t, sign)| {
-                let (text, slots) = data.numbered.get(&(group.clone(), t.clone()))?.iter().find(|(_, slots)| {
+                let (text, slots) = data.numbered.get(&(group.to_string(), t.clone()))?.iter().find(|(_, slots)| {
                     slots.len() == values.len()
                         && slots.iter().zip(values).all(|(slot, v)| slot.is_none_or(|n| (n - v).abs() < 1e-9))
                 })?;
@@ -2254,6 +2289,30 @@ fn viscera_filters(item: &Item, data: &TradeData) -> Vec<Filter> {
         .collect()
 }
 
+/// A relic is its mods: each one ticked. Nothing else tells relics apart,
+/// and without them the search finds the cheapest relics there are.
+fn relic_filters(item: &Item, data: &TradeData) -> Vec<Filter> {
+    item.mods
+        .iter()
+        .filter_map(|m| {
+            let mut filter = mod_filter(m, data, Local::Relic, true, Section::Mod)?;
+            let (template, values) = templatize(&m.text);
+            if let Some(roll) = filter.roll.filter(|r| *r < 0.0) {
+                // "Monsters deal 8% reduced Damage" is -8% increased: at
+                // most that, so that 4% reduced isn't compared with it.
+                let range = mod_value(&values, &m.ranges).and_then(|(_, range)| range);
+                filter.max = defaults(-roll, range, false).0.map(|min| -min);
+            } else if template.contains("# additional ") {
+                // A count, not a roll: two rooms aren't nearly two.
+                filter.min = filter.roll;
+                filter.slider = None;
+                filter.draw_slider = false;
+            }
+            Some(filter)
+        })
+        .collect()
+}
+
 /// APT's "base item" preset: what makes the item worth as a crafting base.
 /// Like APT: the gem's level (ticked at its maximum, which is where gems
 /// sell) and quality (ticked from 16% on a plain gem, 20% on a transfigured
@@ -2474,6 +2533,9 @@ fn build_filters_with(item: &Item, data: &TradeData, preset: Preset, alternative
     }
     if item.class == "Viscera" {
         return viscera_filters(item, data);
+    }
+    if item.class == "Relics" && preset == Preset::Normal {
+        return relic_filters(item, data);
     }
     if item.rarity == "Gem" {
         return gem_filters(item, data);
@@ -5319,6 +5381,105 @@ mod tests {
         assert_eq!(
             find(ModKind::Desecrated, "+256 to Armour", Local::Armour),
             Some(Target::AnyStat(vec!["desecrated.stat_3484657501".into(), "explicit.stat_3484657501".into()]))
+        );
+    }
+
+    fn relic_query(item: &Item, filters: &[Filter]) -> Value {
+        let chosen: Vec<Option<Bounds>> = filters.iter().map(|f| Some((f.min, f.max))).collect();
+        let options = SearchOptions {
+            six_link: false,
+            unidentified: false,
+            orbs_only: false,
+            base_only: false,
+            corrupted: Corrupted::No,
+            preset: Preset::Normal,
+            status: Status::Instant,
+        };
+        query(item, filters, &chosen, options)
+    }
+
+    /// Relics' mods are in a group of their own, and all of them count.
+    #[test]
+    fn poe2_relic() {
+        let data = poe2_data();
+        let path = format!("{}/fixtures/poe2/items/relic-magic.txt", env!("CARGO_MANIFEST_DIR"));
+        let item = crate::item::parse(&std::fs::read_to_string(path).unwrap()).unwrap();
+        assert_eq!(item.base, "Amphora Relic");
+        assert!(searchable(&item));
+        let filters = build_filters(&item, &data, Preset::Normal);
+        let got: Vec<_> = filters.iter().map(|f| (f.label.as_str(), f.min, f.max, f.default_on)).collect();
+        assert_eq!(
+            got,
+            [
+                ("17% increased maximum Honour", Some(17.0), None, true),
+                ("+17% to Honour Resistance", Some(15.0), None, true),
+            ]
+        );
+        assert_eq!(
+            relic_query(&item, &filters)["query"]["stats"][0]["filters"],
+            json!([
+                { "id": "sanctum.stat_3970123360", "value": { "min": 17 } },
+                { "id": "sanctum.stat_2287831219", "value": { "min": 15 } },
+            ])
+        );
+
+        let relic = |mods: &str| {
+            let text = format!(
+                "Item Class: Relics\nRarity: Magic\nUrn Relic\n--------\nItem Level: 80\n--------\n{mods}\n--------\n\
+                 Place this item on the Relic Altar at the start of the Trial of the Sekhemas\n"
+            );
+            let filters = build_filters(&crate::item::parse(&text).unwrap(), &data, Preset::Normal);
+            filters.into_iter().map(|f| (f.target, f.min, f.max)).collect::<Vec<_>>()
+        };
+        let stat = |id: &str| Target::Stat(id.to_string());
+        // Also an explicit stat, which no relic has.
+        assert_eq!(
+            relic("{ Prefix Modifier \"Hardy\" (Tier: 1) }\n8(5-8)% increased maximum Life"),
+            [(stat("sanctum.stat_1200789871"), Some(8.0), None)]
+        );
+        assert_eq!(
+            relic("{ Suffix Modifier \"of Lunging\" (Tier: 1) }\n+0.4(0.3-0.4) metres to Dodge Roll distance"),
+            [(stat("sanctum.stat_1040593638"), Some(0.4), None)]
+        );
+        // Less of something: at most its negative, within the tier.
+        assert_eq!(
+            relic("{ Prefix Modifier \"Fortified\" (Tier: 2) }\nMonsters deal 9(10-8)% reduced Damage"),
+            [(stat("sanctum.stat_1890519597"), None, Some(-8.0))]
+        );
+        // With or without the ranges of an advanced copy.
+        for header in ["{ Suffix Modifier \"of Clairvoyance\" (Tier: 2) }\n", ""] {
+            assert_eq!(
+                relic(&format!("{header}2 additional Rooms are revealed on the Trial Map")),
+                [(stat("sanctum.stat_386901949"), Some(2.0), None)]
+            );
+        }
+        assert_eq!(
+            relic("An additional Room is revealed on the Trial Map"),
+            [(stat("sanctum.stat_386901949"), None, None)]
+        );
+    }
+
+    #[test]
+    fn poe1_relic() {
+        let item = crate::item::parse(
+            "Item Class: Relics\nRarity: Magic\nPauper's Urn Relic of Clairvoyance\n--------\nItem Level: 85\n\
+             --------\n{ Prefix Modifier \"Pauper's\" (Tier: 5) }\n\
+             Gain 16(10-19) Aureus Coins at the start of the Sanctum\n\
+             { Suffix Modifier \"of Clairvoyance\" (Tier: 1) }\n\
+             2 additional Rooms are revealed on the Sanctum Map\n--------\n\
+             Place this item on the Relic Altar at the start of each Sanctum run\n",
+        )
+        .unwrap();
+        let filters = build_filters(&item, &real_data(), Preset::Normal);
+        assert!(filters.iter().all(|f| f.default_on));
+        let q = relic_query(&item, &filters);
+        assert_eq!(q["query"]["filters"]["type_filters"]["filters"]["category"]["option"], "sanctum.relic");
+        assert_eq!(
+            q["query"]["stats"][0]["filters"],
+            json!([
+                { "id": "sanctum.stat_2393318075", "value": { "min": 14 } },
+                { "id": "sanctum.stat_386901949", "value": { "min": 2 } },
+            ])
         );
     }
 

@@ -79,6 +79,16 @@
      "id": "explicit.stat_2704225257",
      "text": "# to Spirit",
      "type": "explicit"
+    },
+    {
+     "id": "explicit.stat_983749596",
+     "text": "#% increased maximum Life",
+     "type": "explicit"
+    },
+    {
+     "id": "explicit.stat_258119672",
+     "text": "# metre to Dodge Roll distance",
+     "type": "explicit"
     }
    ]
   },
@@ -99,6 +109,11 @@
     {
      "id": "implicit.stat_809229260",
      "text": "# to Armour",
+     "type": "implicit"
+    },
+    {
+     "id": "implicit.stat_983749596",
+     "text": "#% increased maximum Life",
      "type": "implicit"
     }
    ]
@@ -166,6 +181,16 @@
      "id": "fractured.stat_2704225257",
      "text": "# to Spirit",
      "type": "fractured"
+    },
+    {
+     "id": "fractured.stat_983749596",
+     "text": "#% increased maximum Life",
+     "type": "fractured"
+    },
+    {
+     "id": "fractured.stat_258119672",
+     "text": "# metre to Dodge Roll distance",
+     "type": "fractured"
     }
    ]
   },
@@ -211,6 +236,11 @@
     {
      "id": "crafted.stat_691932474",
      "text": "# to Accuracy Rating (Local)",
+     "type": "crafted"
+    },
+    {
+     "id": "crafted.stat_983749596",
+     "text": "#% increased maximum Life",
      "type": "crafted"
     }
    ]
@@ -294,6 +324,16 @@
      "id": "rune.stat_518292764",
      "text": "#% to Critical Hit Chance",
      "type": "augment"
+    },
+    {
+     "id": "rune.stat_983749596",
+     "text": "#% increased maximum Life",
+     "type": "augment"
+    },
+    {
+     "id": "rune.stat_258119672",
+     "text": "# metre to Dodge Roll distance",
+     "type": "augment"
     }
    ]
   },
@@ -360,6 +400,16 @@
      "id": "desecrated.stat_3523867985",
      "text": "#% increased Armour, Evasion and Energy Shield",
      "type": "desecrated"
+    },
+    {
+     "id": "desecrated.stat_983749596",
+     "text": "#% increased maximum Life",
+     "type": "desecrated"
+    },
+    {
+     "id": "desecrated.stat_258119672",
+     "text": "# metre to Dodge Roll distance",
+     "type": "desecrated"
     }
    ]
   },
@@ -375,6 +425,36 @@
     {
      "id": "sanctum.stat_1016362888",
      "text": "#% increased Armour, Evasion and Energy Shield",
+     "type": "sanctum"
+    },
+    {
+     "id": "sanctum.stat_1890519597",
+     "text": "Monsters deal #% increased Damage",
+     "type": "sanctum"
+    },
+    {
+     "id": "sanctum.stat_1040593638",
+     "text": "# metre to Dodge Roll distance",
+     "type": "sanctum"
+    },
+    {
+     "id": "sanctum.stat_1200789871",
+     "text": "#% increased maximum Life",
+     "type": "sanctum"
+    },
+    {
+     "id": "sanctum.stat_2287831219",
+     "text": "#% to Honour Resistance",
+     "type": "sanctum"
+    },
+    {
+     "id": "sanctum.stat_386901949",
+     "text": "An additional Room is revealed on the Trial Map",
+     "type": "sanctum"
+    },
+    {
+     "id": "sanctum.stat_3970123360",
+     "text": "#% increased maximum Honour",
      "type": "sanctum"
     }
    ]

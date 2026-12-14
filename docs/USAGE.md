@@ -61,6 +61,7 @@ From poe.ninja:
   room it has open. The panel also lists the open rooms as trade filters,
   with the most valuable one ticked.
 - Wickerman limbs (Viscera), matched by their implicits.
+- Sanctum and Trial of the Sekhemas relics, matched by all their mods.
 - Corpses, by tier, and Wombgifts, by item level bracket.
 - White and magic cluster jewels, by enchant, passive count and item level
   bracket.

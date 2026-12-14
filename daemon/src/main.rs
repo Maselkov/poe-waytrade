@@ -905,10 +905,7 @@ fn trade_response(
         let on = search.map_or(f.default_on, |_| chosen.is_some());
         let min = chosen.and_then(|c| c.min).or(f.min).map(trade::trim_number).unwrap_or_default();
         // Once searched, an empty maximum is the user's: don't put it back.
-        let max = match search {
-            Some(_) => chosen.and_then(|c| c.max),
-            None => f.max,
-        };
+        let max = chosen.map_or(f.max, |c| c.max);
         let max = max.map(trade::trim_number).unwrap_or_default();
         let (lo, hi) = f
             .slider

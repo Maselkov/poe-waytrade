@@ -794,7 +794,18 @@
   {
    "id": "sanctum",
    "label": "Sanctum",
-   "entries": []
+   "entries": [
+    {
+     "id": "sanctum.stat_386901949",
+     "text": "An additional Room is revealed on the Sanctum Map",
+     "type": "sanctum"
+    },
+    {
+     "id": "sanctum.stat_2393318075",
+     "text": "Gain # Aureus Coins at the start of the Sanctum",
+     "type": "sanctum"
+    }
+   ]
   },
   {
    "id": "crucible",
