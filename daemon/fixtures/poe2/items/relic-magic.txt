@@ -1,0 +1,12 @@
+Item Class: Relics
+Rarity: Magic
+Honourable Amphora Relic of Worth
+--------
+Item Level: 24
+--------
+{ Prefix Modifier "Honourable" (Tier: 5) }
+17(17-20)% increased maximum Honour
+{ Suffix Modifier "of Worth" (Tier: 5) }
++17(15-20)% to Honour Resistance
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas

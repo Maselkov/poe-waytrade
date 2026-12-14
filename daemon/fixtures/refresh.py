@@ -42,6 +42,13 @@ STAT_TEXTS2 = {
     "#% to Critical Hit Chance",
     "# to Spirit",
     "# to Level of all Spell Skills",
+    # Relics' (the "sanctum" group), one also an explicit stat.
+    "#% increased maximum Honour",
+    "#% to Honour Resistance",
+    "#% increased maximum Life",
+    "# metre to Dodge Roll distance",
+    "Monsters deal #% increased Damage",
+    "An additional Room is revealed on the Trial Map",
     "+# total maximum Life",
     "+#% total Elemental Resistance",
 }
@@ -111,6 +118,9 @@ STAT_TEXTS = {
     "Lessened Reach",
     "Escalating Damage Taken",
     "Occasional Impotence",
+    # A Sanctum relic's mods.
+    "Gain # Aureus Coins at the start of the Sanctum",
+    "An additional Room is revealed on the Sanctum Map",
 }
 
 # Fields the daemon doesn't read and that only make the files big.
