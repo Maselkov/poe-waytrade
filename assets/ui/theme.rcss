@@ -19,6 +19,8 @@
 @define $error #f0857a;
 @define $danger #e0625a;
 @define $danger-bg #3a1716;
+@define $caution #e8c44f;
+@define $caution-bg #2b2510;
 @define $good #6cc08b;
 @define $good-bg #13291d;
 
@@ -219,7 +221,21 @@ body {
 .answer .pr-icon { width: 22dp; height: 22dp; }
 .pr-meta { display: flex; align-items: center; margin-top: 1dp; font-size: 11dp; color: $text-faint; }
 .pr-meta-text { flex: 1; min-width: 0; }
-.pr-meta .tag { margin: 0 0 0 8dp; font-size: 10dp; padding: 0 6dp; }
+/* poe.ninja's confidence in a price, like its own mark: red when very few
+   listings back it, yellow when relatively few. Hovering it says so. */
+.conf { position: relative; width: 12dp; height: 12dp; margin-right: 7dp; border: 1dp; border-radius: 7dp;
+        font-size: 10dp; line-height: 12dp; text-align: center; font-weight: bold; cursor: help; }
+.conf.low { color: $danger; border-color: $danger; }
+.conf.medium { color: $caution; border-color: $caution; }
+.conf-tip { display: none; position: absolute; right: -10dp; bottom: 100%; margin-bottom: 7dp; width: 220dp;
+            padding: 7dp 10dp; border: 1dp; border-radius: 8dp; color: $text; font-size: 11dp;
+            font-weight: normal; text-align: left; z-index: 10; }
+.conf.low .conf-tip { background-color: $danger-bg; border-color: $danger; }
+.conf.medium .conf-tip { background-color: $caution-bg; border-color: $caution; }
+.conf-head { font-weight: bold; }
+.conf.low .conf-head { color: $danger; }
+.conf.medium .conf-head { color: $caution; }
+.conf:hover .conf-tip { display: block; }
 .pr-foot { margin-top: 4dp; }
 
 /* A price's last week (<sparkline>, sparkline.cpp): the line takes the

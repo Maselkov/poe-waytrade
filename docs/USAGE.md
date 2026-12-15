@@ -67,6 +67,10 @@ From poe.ninja:
   bracket.
 - Plain bases of item level 82+, by item level and influences.
 
+A price from few listings gets poe.ninja's own warning, a "!" before it:
+yellow for medium confidence (under 10 listings behind the price), red for
+low (under 5). Hover it for what it means.
+
 White maps, invitations and waystones have no mods to judge, so Ctrl+D opens
 them on their price rather than the map check.
 
@@ -76,7 +80,7 @@ Each poe.ninja price comes with its last week: a graph and the change over
 the week. One item gets a large graph under its price; several prices
 (variants, an unidentified unique's candidates) each get a small one in
 their row. Hover a graph for a day's price. A week with missing days, or a
-price with few listings, is drawn dashed; one with fewer than three days
+low-confidence price, is drawn dashed; one with fewer than three days
 gets no graph. Click the change under the large graph to see the last 30
 days or the whole league, and again to go back.
 

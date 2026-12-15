@@ -10,6 +10,9 @@ pub struct Price {
     pub chaos: f64,
     pub divine: f64,
     pub listings: Option<u32>,
+    /// How far to trust it, as poe.ninja grades it: None when enough
+    /// listings back it (or poe.ninja doesn't say).
+    pub confidence: Option<Confidence>,
     /// The unique this price is for, on an unidentified unique's list of
     /// candidates: the panel checks the item as that one when it's clicked.
     pub unique: Option<String>,
@@ -17,6 +20,34 @@ pub struct Price {
     pub spark: Option<Spark>,
     /// Where its whole history is, for the panel to ask for (history.rs).
     pub history: Option<String>,
+}
+
+/// poe.ninja's warning on a price from few listings: it counts those its
+/// price is made from (`count`), warns under 10 ("medium confidence") and
+/// hides lines under 5 by default ("low confidence").
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Confidence {
+    Low,
+    Medium,
+}
+
+impl Confidence {
+    /// From the listings a price is made from.
+    pub fn of(count: u32) -> Option<Confidence> {
+        match count {
+            0..5 => Some(Confidence::Low),
+            5..10 => Some(Confidence::Medium),
+            _ => None,
+        }
+    }
+
+    /// As the panel's price line says it.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Confidence::Low => "low",
+            Confidence::Medium => "medium",
+        }
+    }
 }
 
 pub enum Outcome {
@@ -192,6 +223,7 @@ pub fn lookup(db: &PriceDb, item: &Item) -> Outcome {
             chaos,
             divine: db.to_divine(chaos),
             listings: None,
+            confidence: None,
             unique: None,
             spark: spark.clone(),
             history: history.clone(),
@@ -203,6 +235,7 @@ pub fn lookup(db: &PriceDb, item: &Item) -> Outcome {
                 chaos: total,
                 divine: db.to_divine(total),
                 listings: None,
+                confidence: None,
                 unique: None,
                 spark,
                 history,
@@ -373,6 +406,7 @@ fn exchange_price(db: &PriceDb, name: &str) -> Option<Price> {
         chaos,
         divine: db.to_divine(chaos),
         listings: None,
+        confidence: None,
         unique: None,
         spark: db.exchange_spark.get(name).cloned(),
         history: db.exchange_history.get(name).cloned(),
@@ -456,6 +490,7 @@ fn ultimatum_prices(db: &PriceDb, item: &Item, u: &crate::item::Ultimatum) -> Ve
                 chaos,
                 divine: db.to_divine(chaos),
                 listings: None,
+                confidence: None,
                 unique: None,
                 spark: db.exchange_spark.get(sacrifice).cloned(),
                 history: db.exchange_history.get(sacrifice).cloned(),
@@ -607,6 +642,8 @@ fn line_price(db: &PriceDb, line: &ItemLine) -> Price {
         chaos: line.chaos_value,
         divine: line.divine_value.unwrap_or_else(|| db.to_divine(line.chaos_value)),
         listings: line.listing_count,
+        // What poe.ninja grades by; PoE2's lines only have the listings.
+        confidence: line.count.or(line.listing_count).and_then(Confidence::of),
         unique: None,
         spark: line.spark_line.clone(),
         history: line.history_ref(),
@@ -1283,6 +1320,26 @@ pub(crate) mod tests {
         // poe.ninja's Autoexertion lines are plain gems': no price for an imbued one.
         let item = parse(crate::item::tests::AUTOEXERTION).unwrap();
         assert!(matches!(lookup(&fixture_db(), &item), Outcome::Unsupported(_)));
+    }
+
+    /// poe.ninja's grades: under 5 listings low, under 10 medium.
+    #[test]
+    fn confidence_by_count() {
+        assert_eq!(Confidence::of(0), Some(Confidence::Low));
+        assert_eq!(Confidence::of(4), Some(Confidence::Low));
+        assert_eq!(Confidence::of(5), Some(Confidence::Medium));
+        assert_eq!(Confidence::of(9), Some(Confidence::Medium));
+        assert_eq!(Confidence::of(10), None);
+        // By the listings the price is made from, not all of them.
+        let db = fixture_db();
+        let mut line = db.items["Arc"][0].clone();
+        (line.listing_count, line.count) = (Some(12), Some(9));
+        assert_eq!(line_price(&db, &line).confidence, Some(Confidence::Medium));
+        // Without that count (PoE2), by the listings.
+        (line.listing_count, line.count) = (Some(3), None);
+        assert_eq!(line_price(&db, &line).confidence, Some(Confidence::Low));
+        (line.listing_count, line.count) = (Some(40), Some(38));
+        assert_eq!(line_price(&db, &line).confidence, None);
     }
 
     #[test]

@@ -189,6 +189,10 @@ pub struct ItemLine {
     #[serde(default)]
     primary_value: Option<f64>,
     pub listing_count: Option<u32>,
+    /// The listings the price is made from, which poe.ninja grades its
+    /// confidence by (lookup::Confidence). PoE1's only.
+    #[serde(default)]
+    pub count: Option<u32>,
     /// The price over the last week.
     #[serde(default)]
     pub spark_line: Option<Spark>,
