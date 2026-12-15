@@ -1,0 +1,73 @@
+{
+ "core": {
+  "items": [
+   {
+    "id": "divine",
+    "name": "Divine Orb",
+    "category": "Currency",
+    "detailsId": "divine-orb"
+   },
+   {
+    "id": "exalted",
+    "name": "Exalted Orb",
+    "category": "Currency",
+    "detailsId": "exalted-orb"
+   },
+   {
+    "id": "chaos",
+    "name": "Chaos Orb",
+    "category": "Currency",
+    "detailsId": "chaos-orb"
+   }
+  ],
+  "rates": {
+   "exalted": 148.9,
+   "chaos": 27.41
+  },
+  "primary": "divine",
+  "secondary": "chaos"
+ },
+ "lines": [
+  {
+   "id": 395,
+   "itemId": "The Last Flame Incense Relic",
+   "detailsId": "the-last-flame-incense-relic",
+   "name": "The Last Flame",
+   "baseType": "Incense Relic",
+   "levelRequired": 0,
+   "category": "Relic",
+   "primaryValue": 468.0,
+   "listingCount": 24,
+   "corrupted": false,
+   "sparkLine": {
+    "totalChange": 70.18,
+    "data": [
+     null,
+     null,
+     null,
+     null,
+     0,
+     40,
+     70.18
+    ]
+   },
+   "explicitModifiers": [
+    {
+     "text": "Zarokh, the Temporal drops Temporalis"
+    },
+    {
+     "text": "Damage taken cannot be [DamageAbsorption|Absorbed]"
+    },
+    {
+     "text": "Maximum [Honour] is 1"
+    },
+    {
+     "text": "Cannot be used with Trials below level 80"
+    },
+    {
+     "text": "This item is destroyed when applied to a Trial"
+    }
+   ]
+  }
+ ]
+}

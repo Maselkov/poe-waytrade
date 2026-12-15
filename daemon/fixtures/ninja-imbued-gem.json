@@ -1,0 +1,79 @@
+{
+ "lines": [
+  {
+   "id": 163498,
+   "name": "Fireball",
+   "levelRequired": 70,
+   "variant": "Lifetap",
+   "itemClass": 4,
+   "sparkLine": {
+    "totalChange": -42.11,
+    "data": [
+     0,
+     -33.0,
+     null,
+     null,
+     null,
+     null,
+     -42.11
+    ]
+   },
+   "chaosValue": 76530,
+   "exaltedValue": 55457,
+   "divineValue": 300.0,
+   "count": 7,
+   "detailsId": "fireball-lifetap",
+   "listingCount": 7
+  },
+  {
+   "id": 143334,
+   "name": "Autoexertion",
+   "levelRequired": 24,
+   "variant": "Lifetap",
+   "itemClass": 4,
+   "sparkLine": {
+    "totalChange": 71.21,
+    "data": [
+     0,
+     128.2,
+     128.2,
+     99.7,
+     99.7,
+     99.7,
+     71.21
+    ]
+   },
+   "chaosValue": 56.5,
+   "exaltedValue": 40.94,
+   "divineValue": 0.22,
+   "count": 6,
+   "detailsId": "autoexertion-lifetap",
+   "listingCount": 25
+  },
+  {
+   "id": 144285,
+   "name": "Autoexertion",
+   "levelRequired": 24,
+   "variant": "Inspiration",
+   "itemClass": 4,
+   "sparkLine": {
+    "totalChange": -45,
+    "data": [
+     0,
+     0,
+     0,
+     0,
+     -36,
+     -36,
+     -45
+    ]
+   },
+   "chaosValue": 27.5,
+   "exaltedValue": 19.93,
+   "divineValue": 0.11,
+   "count": 6,
+   "detailsId": "autoexertion-inspiration",
+   "listingCount": 23
+  }
+ ]
+}

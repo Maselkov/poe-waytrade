@@ -37,16 +37,19 @@ next to the stash for items on the left half of the screen.
 From poe.ninja:
 
 - Currency, fragments, essences, divination cards, omens, oils, fossils,
-  tattoos, threads and other Currency Exchange items. These prices come from
+  tattoos, threads, Ducats, Enshrouding Crystals, PoE2's Forgemarks and
+  Bloodmarks and other Currency Exchange items. These prices come from
   the in-game Currency Exchange, where currency actually trades.
 - Uniques, including 5L/6L, and the variant the item's mods match (Foulborn
-  mutations, Ralakesh's Impatience's charges, Mageblood's flask count).
+  mutations, Ralakesh's Impatience's charges, Mageblood's flask count,
+  Screams of the Desiccated's shrine buffs). PoE2's unique relics too.
+- Forbidden Flame and Flesh, by the passive they allocate.
 - Unidentified uniques, recognised by their art when several uniques share
   the base, so you get that unique's own price ("matched by art"). If no art
   matches clearly (on the ground, where items show no art, say), you get
   every unique on that base.
-- Skill gems, by level, quality and corruption. Imbued gems get no poe.ninja
-  price, since poe.ninja doesn't tell them apart; they get a trade search.
+- Skill gems, by level, quality and corruption. Imbued gems by their
+  built-in support (fetched hourly), alongside their trade search.
 - PoE2's lineage support gems, by their Currency Exchange price. A corrupted
   one also gets a trade search.
 - Maps, Blight-ravaged maps, invitations and beasts. A conqueror's or Elder
@@ -63,6 +66,9 @@ From poe.ninja:
 - Wickerman limbs (Viscera), matched by their implicits.
 - Sanctum and Trial of the Sekhemas relics, matched by all their mods.
 - Corpses, by tier, and Wombgifts, by item level bracket.
+- Scrying Orbs, by their map area.
+- PoE2's Precursor Tablets, by base and rarity: a white one on its own, a
+  magic or rare one next to its trade filters.
 - White and magic cluster jewels, by enchant, passive count and item level
   bracket.
 - Plain bases of item level 82+, by item level and influences.

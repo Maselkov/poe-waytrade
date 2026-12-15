@@ -1,0 +1,128 @@
+{
+ "lines": [
+  {
+   "id": 130653,
+   "name": "Essence Glutton",
+   "baseType": "Crimson Jewel",
+   "variant": "Forbidden Flame",
+   "itemClass": 3,
+   "sparkLine": {
+    "totalChange": 25,
+    "data": [
+     0,
+     10,
+     25,
+     5.5,
+     -1.75,
+     -1.25,
+     25
+    ]
+   },
+   "itemType": "Jewel",
+   "chaosValue": 100.0,
+   "exaltedValue": 72.46,
+   "divineValue": 0.39,
+   "count": 31,
+   "detailsId": "forbidden-flame-essence-glutton",
+   "listingCount": 97,
+   "metadata": {
+    "baseClass": "Witch",
+    "ascendancy": "Necromancer",
+    "passiveName": "Essence Glutton"
+   }
+  },
+  {
+   "id": 130741,
+   "name": "Essence Glutton",
+   "baseType": "Cobalt Jewel",
+   "variant": "Forbidden Flesh",
+   "itemClass": 3,
+   "sparkLine": {
+    "totalChange": 54.67,
+    "data": [
+     0,
+     0,
+     23.73,
+     33.33,
+     33.33,
+     54.67,
+     54.67
+    ]
+   },
+   "itemType": "Jewel",
+   "chaosValue": 116.0,
+   "exaltedValue": 84.06,
+   "divineValue": 0.45,
+   "count": 20,
+   "detailsId": "forbidden-flesh-essence-glutton",
+   "listingCount": 74,
+   "metadata": {
+    "baseClass": "Witch",
+    "ascendancy": "Necromancer",
+    "passiveName": "Essence Glutton"
+   }
+  },
+  {
+   "id": 130888,
+   "name": "Liege of the Primordial",
+   "baseType": "Cobalt Jewel",
+   "variant": "Forbidden Flesh",
+   "itemClass": 10,
+   "sparkLine": {
+    "totalChange": 108.8,
+    "data": [
+     0,
+     17.17,
+     -14.39,
+     -7.73,
+     29.43,
+     176.4,
+     108.8
+    ]
+   },
+   "itemType": "Jewel",
+   "chaosValue": 17857,
+   "exaltedValue": 12940,
+   "divineValue": 70.0,
+   "count": 11,
+   "detailsId": "forbidden-flesh-liege-of-the-primordial",
+   "listingCount": 12,
+   "metadata": {
+    "baseClass": "Witch",
+    "ascendancy": "Elementalist",
+    "passiveName": "Liege of the Primordial"
+   }
+  },
+  {
+   "id": 130900,
+   "name": "Liege of the Primordial",
+   "baseType": "Crimson Jewel",
+   "variant": "Forbidden Flame",
+   "itemClass": 3,
+   "sparkLine": {
+    "totalChange": 526.7,
+    "data": [
+     0,
+     8.6,
+     -14.61,
+     -9.49,
+     null,
+     681.0,
+     526.7
+    ]
+   },
+   "itemType": "Jewel",
+   "chaosValue": 168902,
+   "exaltedValue": 122393,
+   "divineValue": 662.1,
+   "count": 8,
+   "detailsId": "forbidden-flame-liege-of-the-primordial",
+   "listingCount": 8,
+   "metadata": {
+    "baseClass": "Witch",
+    "ascendancy": "Elementalist",
+    "passiveName": "Liege of the Primordial"
+   }
+  }
+ ]
+}

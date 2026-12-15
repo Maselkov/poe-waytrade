@@ -1,0 +1,52 @@
+{
+ "lines": [
+  {
+   "id": 169065,
+   "name": "Strand",
+   "baseType": "Scrying Orb",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 0,
+    "data": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "chaosValue": 3.0,
+   "exaltedValue": 2.17,
+   "divineValue": 0.01,
+   "count": 44,
+   "detailsId": "strand",
+   "listingCount": 182
+  },
+  {
+   "id": 169136,
+   "name": "Desert Spring",
+   "baseType": "Scrying Orb",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 4.27,
+    "data": [
+     0,
+     13.8,
+     15.37,
+     10.57,
+     -8.34,
+     2.06,
+     4.27
+    ]
+   },
+   "chaosValue": 2551,
+   "exaltedValue": 1849,
+   "divineValue": 10.0,
+   "count": 42,
+   "detailsId": "desert-spring",
+   "listingCount": 42
+  }
+ ]
+}

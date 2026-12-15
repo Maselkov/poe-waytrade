@@ -6,24 +6,24 @@
    "baseType": "Prismatic Jewel",
    "itemClass": 3,
    "sparkLine": {
-    "totalChange": -17.43,
+    "totalChange": -20,
     "data": [
      0,
-     11.01,
-     0.92,
-     17.43,
-     -8.26,
-     -8.26,
-     -17.43
+     0,
+     100,
+     33.33,
+     -2,
+     -32,
+     -20
     ]
    },
    "itemType": "Jewel",
-   "chaosValue": 9.0,
-   "exaltedValue": 10.83,
-   "divineValue": 0.07,
+   "chaosValue": 12.0,
+   "exaltedValue": 8.7,
+   "divineValue": 0.05,
    "count": 399,
    "detailsId": "the-light-of-meaning-prismatic-jewel",
-   "listingCount": 6443,
+   "listingCount": 6589,
    "explicitModifiers": [
     {
      "text": "Passive Skills in Radius also grant +2 to all Attributes"

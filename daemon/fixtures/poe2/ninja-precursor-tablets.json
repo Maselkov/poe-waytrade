@@ -1,0 +1,107 @@
+{
+ "core": {
+  "items": [
+   {
+    "id": "divine",
+    "name": "Divine Orb",
+    "category": "Currency",
+    "detailsId": "divine-orb"
+   },
+   {
+    "id": "exalted",
+    "name": "Exalted Orb",
+    "category": "Currency",
+    "detailsId": "exalted-orb"
+   },
+   {
+    "id": "chaos",
+    "name": "Chaos Orb",
+    "category": "Currency",
+    "detailsId": "chaos-orb"
+   }
+  ],
+  "rates": {
+   "exalted": 148.9,
+   "chaos": 27.41
+  },
+  "primary": "divine",
+  "secondary": "chaos"
+ },
+ "lines": [
+  {
+   "id": 741,
+   "itemId": "Delirium Tablet Delirium Tablet Rare",
+   "detailsId": "delirium-tablet-delirium-tablet-rare",
+   "name": "Delirium Tablet",
+   "baseType": "Delirium Tablet",
+   "variant": "Rare",
+   "levelRequired": 0,
+   "category": "Tablet",
+   "primaryValue": 0.4378,
+   "listingCount": 1268,
+   "corrupted": false,
+   "sparkLine": {
+    "totalChange": 44.02,
+    "data": [
+     null,
+     null,
+     null,
+     0,
+     51.67,
+     105.7,
+     44.02
+    ]
+   }
+  },
+  {
+   "id": 739,
+   "itemId": "Delirium Tablet Delirium Tablet Normal",
+   "detailsId": "delirium-tablet-delirium-tablet-normal",
+   "name": "Delirium Tablet",
+   "baseType": "Delirium Tablet",
+   "variant": "Normal",
+   "levelRequired": 0,
+   "category": "Tablet",
+   "primaryValue": 0.4013,
+   "listingCount": 680,
+   "corrupted": false,
+   "sparkLine": {
+    "totalChange": 230.0,
+    "data": [
+     null,
+     null,
+     null,
+     0,
+     43.13,
+     293.3,
+     230.0
+    ]
+   }
+  },
+  {
+   "id": 740,
+   "itemId": "Delirium Tablet Delirium Tablet Magic",
+   "detailsId": "delirium-tablet-delirium-tablet-magic",
+   "name": "Delirium Tablet",
+   "baseType": "Delirium Tablet",
+   "variant": "Magic",
+   "levelRequired": 0,
+   "category": "Tablet",
+   "primaryValue": 0.4013,
+   "listingCount": 1615,
+   "corrupted": false,
+   "sparkLine": {
+    "totalChange": 560.1,
+    "data": [
+     null,
+     null,
+     null,
+     0,
+     355.0,
+     860.1,
+     560.1
+    ]
+   }
+  }
+ ]
+}

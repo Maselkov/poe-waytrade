@@ -1,0 +1,52 @@
+{
+ "core": {
+  "items": [
+   {
+    "id": "chaos",
+    "name": "Chaos Orb",
+    "category": "Currency",
+    "detailsId": "chaos-orb"
+   },
+   {
+    "id": "divine",
+    "name": "Divine Orb",
+    "category": "Currency",
+    "detailsId": "divine-orb"
+   }
+  ],
+  "rates": {
+   "divine": 0.003919
+  },
+  "primary": "chaos",
+  "secondary": "divine"
+ },
+ "lines": [
+  {
+   "id": "afarud-enshrouding-crystal",
+   "primaryValue": 9.85,
+   "volumePrimaryValue": 32.83,
+   "maxVolumeCurrency": "chaos",
+   "maxVolumeRate": 0.1015,
+   "sparkline": {
+    "totalChange": 320.0,
+    "data": [
+     12.38,
+     10.85,
+     14.1,
+     32.15,
+     294.3,
+     694.8,
+     320.0
+    ]
+   }
+  }
+ ],
+ "items": [
+  {
+   "id": "afarud-enshrouding-crystal",
+   "name": "Afarud Enshrouding Crystal",
+   "category": "EnshroudingCrystals",
+   "detailsId": "afarud-enshrouding-crystal"
+  }
+ ]
+}

@@ -1,0 +1,128 @@
+{
+ "lines": [
+  {
+   "id": 140567,
+   "name": "Screams of the Desiccated",
+   "levelRequired": 56,
+   "baseType": "Leather Belt",
+   "variant": "Diamond",
+   "itemClass": 3,
+   "sparkLine": {
+    "totalChange": 2.5,
+    "data": [
+     0,
+     1.26,
+     -4.09,
+     8.46,
+     -0.55,
+     -4.14,
+     2.5
+    ]
+   },
+   "itemType": "Belt",
+   "chaosValue": 109693,
+   "exaltedValue": 79488,
+   "divineValue": 430.0,
+   "count": 63,
+   "detailsId": "screams-of-the-desiccated-diamond",
+   "listingCount": 79,
+   "implicitModifiers": [
+    {
+     "text": "+(25-48) to maximum Life"
+    }
+   ],
+   "explicitModifiers": [
+    {
+     "text": "Players have Diamond Shrine Buff while affected by no Flasks"
+    },
+    {
+     "text": "+(23-38) to Intelligence"
+    },
+    {
+     "text": "+(23-44)% to Chaos Resistance"
+    }
+   ]
+  },
+  {
+   "id": 140577,
+   "name": "Screams of the Desiccated",
+   "levelRequired": 56,
+   "baseType": "Leather Belt",
+   "variant": "Acceleration",
+   "itemClass": 3,
+   "sparkLine": {
+    "totalChange": -9.94,
+    "data": [
+     0,
+     10.78,
+     3.46,
+     17.85,
+     -7.08,
+     -11.5,
+     -9.94
+    ]
+   },
+   "itemType": "Belt",
+   "chaosValue": 305890,
+   "exaltedValue": 221660,
+   "divineValue": 1199,
+   "count": 32,
+   "detailsId": "screams-of-the-desiccated-acceleration",
+   "listingCount": 36,
+   "implicitModifiers": [
+    {
+     "text": "+(25-48) to maximum Life"
+    }
+   ],
+   "explicitModifiers": [
+    {
+     "text": "Players have Acceleration Shrine Buff while affected by no Flasks"
+    },
+    {
+     "text": "+(23-38) to Intelligence"
+    },
+    {
+     "text": "+(23-44)% to Chaos Resistance"
+    }
+   ]
+  },
+  {
+   "id": 140549,
+   "name": "Screams of the Desiccated",
+   "levelRequired": 56,
+   "baseType": "Leather Belt",
+   "variant": "Acceleration, Massive",
+   "itemClass": 3,
+   "sparkLine": {
+    "totalChange": 0,
+    "data": []
+   },
+   "itemType": "Belt",
+   "chaosValue": 3351400,
+   "exaltedValue": 2428551,
+   "divineValue": 13138,
+   "count": 1,
+   "detailsId": "screams-of-the-desiccated-acceleration-massive",
+   "listingCount": 1,
+   "implicitModifiers": [
+    {
+     "text": "+(30-40) to maximum Life"
+    }
+   ],
+   "explicitModifiers": [
+    {
+     "text": "Players have Acceleration Shrine Buff while affected by no Flasks"
+    },
+    {
+     "text": "Players have Massive Shrine Buff while affected by no Flasks"
+    },
+    {
+     "text": "+(25-31) to Intelligence"
+    },
+    {
+     "text": "+(23-44)% to Chaos Resistance"
+    }
+   ]
+  }
+ ]
+}

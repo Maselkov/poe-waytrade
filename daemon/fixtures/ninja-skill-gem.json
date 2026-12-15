@@ -7,25 +7,25 @@
    "variant": "1/20",
    "itemClass": 4,
    "sparkLine": {
-    "totalChange": 100,
+    "totalChange": 0,
     "data": [
      0,
      0,
      0,
      0,
-     100,
-     100,
-     100
+     0,
+     -35.0,
+     0
     ]
    },
    "gemLevel": 1,
    "gemQuality": 20,
    "chaosValue": 2.0,
-   "exaltedValue": 2.34,
+   "exaltedValue": 1.45,
    "divineValue": 0.01,
-   "count": 294,
+   "count": 93,
    "detailsId": "arc-1-20",
-   "listingCount": 294
+   "listingCount": 336
   },
   {
    "id": 61286,
@@ -47,10 +47,38 @@
    },
    "gemLevel": 1,
    "chaosValue": 1.0,
-   "exaltedValue": 1.17,
-   "count": 292,
+   "exaltedValue": 0.72,
+   "count": 30,
    "detailsId": "arc-1",
-   "listingCount": 292
+   "listingCount": 265
+  },
+  {
+   "id": 3231,
+   "name": "Arc",
+   "levelRequired": 72,
+   "variant": "21/20c",
+   "itemClass": 4,
+   "sparkLine": {
+    "totalChange": -27.06,
+    "data": [
+     0,
+     2.94,
+     -11.76,
+     -2.94,
+     -10.59,
+     1.76,
+     -27.06
+    ]
+   },
+   "corrupted": true,
+   "gemLevel": 21,
+   "gemQuality": 20,
+   "chaosValue": 12.4,
+   "exaltedValue": 8.99,
+   "divineValue": 0.05,
+   "count": 47,
+   "detailsId": "arc-21-20c",
+   "listingCount": 89
   },
   {
    "id": 2645,
@@ -62,50 +90,22 @@
     "totalChange": 0,
     "data": [
      0,
-     -33.33,
-     -33.33,
-     -33.33,
-     -30,
      0,
+     0,
+     0,
+     -20.0,
+     -25.0,
      0
     ]
    },
    "corrupted": true,
    "gemLevel": 21,
-   "chaosValue": 3.0,
-   "exaltedValue": 3.5,
-   "divineValue": 0.01,
-   "count": 47,
-   "detailsId": "arc-21c",
-   "listingCount": 47
-  },
-  {
-   "id": 127090,
-   "name": "Arc",
-   "levelRequired": 12,
-   "variant": "1/23c",
-   "itemClass": 4,
-   "sparkLine": {
-    "totalChange": 0,
-    "data": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ]
-   },
-   "corrupted": true,
-   "gemLevel": 1,
-   "gemQuality": 23,
    "chaosValue": 2.0,
-   "exaltedValue": 2.34,
+   "exaltedValue": 1.45,
    "divineValue": 0.01,
-   "count": 47,
-   "detailsId": "arc-1-23c",
-   "listingCount": 47
+   "count": 14,
+   "detailsId": "arc-21c",
+   "listingCount": 58
   },
   {
    "id": 3732,
@@ -114,81 +114,53 @@
    "variant": "20/20",
    "itemClass": 4,
    "sparkLine": {
-    "totalChange": -64.49,
+    "totalChange": -63.12,
     "data": [
      0,
-     -54.83,
-     -56.39,
-     -61.68,
-     -23.36,
-     -53.27,
-     -64.49
+     -13.23,
+     -25.38,
+     -56.62,
+     -66.59,
+     -60.95,
+     -63.12
     ]
    },
    "gemLevel": 20,
    "gemQuality": 20,
-   "chaosValue": 11.4,
-   "exaltedValue": 13.31,
-   "divineValue": 0.05,
-   "count": 36,
+   "chaosValue": 8.5,
+   "exaltedValue": 6.16,
+   "divineValue": 0.03,
+   "count": 26,
    "detailsId": "arc-20-20",
-   "listingCount": 36
+   "listingCount": 32
   },
   {
-   "id": 3231,
+   "id": 127090,
    "name": "Arc",
-   "levelRequired": 72,
-   "variant": "21/20c",
+   "levelRequired": 12,
+   "variant": "1/23c",
    "itemClass": 4,
    "sparkLine": {
-    "totalChange": -35,
+    "totalChange": 75,
     "data": [
      0,
-     -35,
-     -50,
-     -35,
-     -34,
-     -21.25,
-     -35
+     0,
+     0,
+     0,
+     75,
+     75,
+     75
     ]
    },
    "corrupted": true,
-   "gemLevel": 21,
-   "gemQuality": 20,
-   "chaosValue": 13.0,
-   "exaltedValue": 15.18,
-   "divineValue": 0.06,
-   "count": 35,
-   "detailsId": "arc-21-20c",
-   "listingCount": 35
-  },
-  {
-   "id": 4454,
-   "name": "Arc",
-   "levelRequired": 70,
-   "variant": "20/23c",
-   "itemClass": 4,
-   "sparkLine": {
-    "totalChange": -32.43,
-    "data": [
-     0,
-     -39.19,
-     -39.19,
-     -39.19,
-     -38.51,
-     -38.51,
-     -32.43
-    ]
-   },
-   "corrupted": true,
-   "gemLevel": 20,
+   "gemLevel": 1,
    "gemQuality": 23,
-   "chaosValue": 10.0,
-   "exaltedValue": 11.68,
-   "divineValue": 0.05,
-   "count": 17,
-   "detailsId": "arc-20-23c",
-   "listingCount": 17
+   "chaosValue": 3.5,
+   "exaltedValue": 2.54,
+   "divineValue": 0.01,
+   "count": 6,
+   "detailsId": "arc-1-23c",
+   "listingCount": 27
   },
   {
    "id": 3857,
@@ -197,26 +169,54 @@
    "variant": "20/20c",
    "itemClass": 4,
    "sparkLine": {
-    "totalChange": -46.97,
+    "totalChange": -43.16,
     "data": [
      0,
-     -62.12,
-     -36.36,
-     -31.82,
-     -31.82,
-     -36.36,
-     -46.97
+     -9.47,
+     -5.26,
+     -5.26,
+     -5.26,
+     -5.26,
+     -43.16
     ]
    },
    "corrupted": true,
    "gemLevel": 20,
    "gemQuality": 20,
-   "chaosValue": 7.0,
-   "exaltedValue": 8.17,
-   "divineValue": 0.03,
-   "count": 16,
+   "chaosValue": 5.4,
+   "exaltedValue": 3.91,
+   "divineValue": 0.02,
+   "count": 8,
    "detailsId": "arc-20-20c",
-   "listingCount": 16
+   "listingCount": 24
+  },
+  {
+   "id": 4454,
+   "name": "Arc",
+   "levelRequired": 70,
+   "variant": "20/23c",
+   "itemClass": 4,
+   "sparkLine": {
+    "totalChange": -46.24,
+    "data": [
+     null,
+     null,
+     0,
+     -3.23,
+     -19.35,
+     -20.43,
+     -46.24
+    ]
+   },
+   "corrupted": true,
+   "gemLevel": 20,
+   "gemQuality": 23,
+   "chaosValue": 5.0,
+   "exaltedValue": 3.62,
+   "divineValue": 0.02,
+   "count": 8,
+   "detailsId": "arc-20-23c",
+   "listingCount": 23
   },
   {
    "id": 3122,
@@ -225,24 +225,24 @@
    "variant": "20",
    "itemClass": 4,
    "sparkLine": {
-    "totalChange": 40,
+    "totalChange": -32,
     "data": [
      0,
-     -20,
-     -44,
-     -40,
-     -60,
-     -60,
-     40
+     -8,
+     -12,
+     -12,
+     -16,
+     -24,
+     -32
     ]
    },
    "gemLevel": 20,
-   "chaosValue": 7.0,
-   "exaltedValue": 8.17,
-   "divineValue": 0.03,
-   "count": 14,
+   "chaosValue": 3.4,
+   "exaltedValue": 2.46,
+   "divineValue": 0.01,
+   "count": 10,
    "detailsId": "arc-20",
-   "listingCount": 14
+   "listingCount": 22
   },
   {
    "id": 7152,
@@ -251,37 +251,26 @@
    "variant": "21/23c",
    "itemClass": 4,
    "sparkLine": {
-    "totalChange": 0,
-    "data": []
+    "totalChange": -12.07,
+    "data": [
+     null,
+     null,
+     0,
+     -1.87,
+     -12.07,
+     null,
+     null
+    ]
    },
    "corrupted": true,
    "gemLevel": 21,
    "gemQuality": 23,
-   "chaosValue": 404.3,
-   "exaltedValue": 472.1,
-   "divineValue": 1.92,
+   "chaosValue": 510.2,
+   "exaltedValue": 369.7,
+   "divineValue": 2.0,
    "count": 4,
    "detailsId": "arc-21-23c",
    "listingCount": 4
-  },
-  {
-   "id": 4038,
-   "name": "Arc",
-   "levelRequired": 70,
-   "variant": "20c",
-   "itemClass": 4,
-   "sparkLine": {
-    "totalChange": 0,
-    "data": []
-   },
-   "corrupted": true,
-   "gemLevel": 20,
-   "chaosValue": 4.0,
-   "exaltedValue": 4.67,
-   "divineValue": 0.02,
-   "count": 1,
-   "detailsId": "arc-20c",
-   "listingCount": 1
   }
  ]
 }

@@ -1,22 +1,22 @@
 {
  "economyLeagues": [
   {
-   "name": "Forbidden Rites"
+   "name": "Conquerors of Wraeclast"
   },
   {
-   "name": "Runes of Aldur"
-  },
-  {
-   "name": "HC Forbidden Rites"
-  },
-  {
-   "name": "HC Runes of Aldur"
+   "name": "HC Conquerors of Wraeclast"
   },
   {
    "name": "Standard"
   },
   {
    "name": "Hardcore"
+  },
+  {
+   "name": "Early Access"
+  },
+  {
+   "name": "HC Early Access"
   }
  ]
 }

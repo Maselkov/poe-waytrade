@@ -1,30 +1,75 @@
 {
  "lines": [
   {
+   "id": 135186,
+   "name": "Foulborn Soul Mantle",
+   "levelRequired": 49,
+   "baseType": "Spidersilk Robe",
+   "variant": "Flamewood",
+   "itemClass": 3,
+   "sparkLine": {
+    "totalChange": -43.5,
+    "data": [
+     0,
+     6.21,
+     12.99,
+     12.99,
+     12.99,
+     12.99,
+     -43.5
+    ]
+   },
+   "itemType": "Body Armour",
+   "chaosValue": 1.0,
+   "exaltedValue": 0.72,
+   "count": 399,
+   "detailsId": "foulborn-soul-mantle-flamewood-spidersilk-robe",
+   "listingCount": 1574,
+   "explicitModifiers": [
+    {
+     "text": "(20-25)% increased Spell Damage"
+    },
+    {
+     "text": "(100-120)% increased Energy Shield"
+    },
+    {
+     "text": "(20-30)% increased Totem Life"
+    },
+    {
+     "text": "Inflicts a random Hex on you when your Totems die"
+    }
+   ],
+   "mutatedModifiers": [
+    {
+     "text": "Socketed Gems are Supported by Level 20 Flamewood"
+    }
+   ]
+  },
+  {
    "id": 1331,
    "name": "Soul Mantle",
    "levelRequired": 49,
    "baseType": "Spidersilk Robe",
    "itemClass": 3,
    "sparkLine": {
-    "totalChange": 16.67,
+    "totalChange": 50,
     "data": [
      0,
-     83.33,
-     66.67,
-     33.33,
+     0,
+     0,
      50,
-     50,
-     16.67
+     7.5,
+     0,
+     50
     ]
    },
    "itemType": "Body Armour",
-   "chaosValue": 7.0,
-   "exaltedValue": 8.17,
-   "divineValue": 0.03,
+   "chaosValue": 3.0,
+   "exaltedValue": 2.17,
+   "divineValue": 0.01,
    "count": 399,
    "detailsId": "soul-mantle-spidersilk-robe",
-   "listingCount": 2258,
+   "listingCount": 1533,
    "explicitModifiers": [
     {
      "text": "Socketed Gems are Supported by Level 20 Spell Totem Support"
@@ -44,52 +89,6 @@
    ]
   },
   {
-   "id": 1463,
-   "name": "The Covenant",
-   "levelRequired": 49,
-   "baseType": "Spidersilk Robe",
-   "itemClass": 3,
-   "sparkLine": {
-    "totalChange": -66.83,
-    "data": [
-     0,
-     -33,
-     -51.67,
-     -63.33,
-     -66.67,
-     -70,
-     -66.83
-    ]
-   },
-   "statIds": [
-    "additional_intelligence"
-   ],
-   "itemType": "Body Armour",
-   "chaosValue": 199.0,
-   "exaltedValue": 232.4,
-   "divineValue": 0.94,
-   "count": 399,
-   "detailsId": "the-covenant-spidersilk-robe",
-   "listingCount": 850,
-   "explicitModifiers": [
-    {
-     "text": "Socketed Gems are Supported by Level 29 Added Chaos Damage Support"
-    },
-    {
-     "text": "+(20-30) to Intelligence"
-    },
-    {
-     "text": "(210-250)% increased Energy Shield"
-    },
-    {
-     "text": "10% increased maximum Life"
-    },
-    {
-     "text": "Skills gain a Base Life Cost equal to 100% of Base Mana Cost"
-    }
-   ]
-  },
-  {
    "id": 168286,
    "name": "Ralakesh's Impatience",
    "levelRequired": 36,
@@ -97,24 +96,24 @@
    "variant": "Frenzy",
    "itemClass": 3,
    "sparkLine": {
-    "totalChange": -92.77,
+    "totalChange": 10,
     "data": [
      0,
-     -19.05,
-     -12.28,
-     -63.51,
-     -67.51,
-     -85.38,
-     -92.77
+     -20,
+     -11.6,
+     -20,
+     -10,
+     -1.9,
+     10
     ]
    },
    "itemType": "Boots",
-   "chaosValue": 89.0,
-   "exaltedValue": 103.9,
-   "divineValue": 0.42,
-   "count": 399,
+   "chaosValue": 55.0,
+   "exaltedValue": 39.86,
+   "divineValue": 0.22,
+   "count": 332,
    "detailsId": "ralakeshs-impatience-frenzy-riveted-boots",
-   "listingCount": 800,
+   "listingCount": 1121,
    "explicitModifiers": [
     {
      "text": "+(15-25)% to Cold Resistance"
@@ -137,48 +136,49 @@
    ]
   },
   {
-   "id": 135186,
-   "name": "Foulborn Soul Mantle",
-   "levelRequired": 49,
-   "baseType": "Spidersilk Robe",
-   "variant": "Flamewood",
+   "id": 168288,
+   "name": "Ralakesh's Impatience",
+   "levelRequired": 36,
+   "baseType": "Riveted Boots",
+   "variant": "Endurance",
    "itemClass": 3,
    "sparkLine": {
-    "totalChange": 400,
+    "totalChange": 7.57,
     "data": [
      0,
-     0,
-     0,
-     0,
-     0,
-     400,
-     400
+     -5.81,
+     -5.49,
+     -5.08,
+     -5.99,
+     12.75,
+     7.57
     ]
    },
-   "itemType": "Body Armour",
-   "chaosValue": 5.0,
-   "exaltedValue": 5.84,
-   "divineValue": 0.02,
+   "itemType": "Boots",
+   "chaosValue": 238.0,
+   "exaltedValue": 172.5,
+   "divineValue": 0.93,
    "count": 399,
-   "detailsId": "foulborn-soul-mantle-flamewood-spidersilk-robe",
-   "listingCount": 767,
+   "detailsId": "ralakeshs-impatience-endurance-riveted-boots",
+   "listingCount": 1094,
    "explicitModifiers": [
     {
-     "text": "(20-25)% increased Spell Damage"
+     "text": "+(15-25)% to Cold Resistance"
     },
     {
-     "text": "(100-120)% increased Energy Shield"
+     "text": "+(15-25)% to Chaos Resistance"
     },
     {
-     "text": "(20-30)% increased Totem Life"
+     "text": "(15-25)% increased Movement Speed"
     },
     {
-     "text": "Inflicts a random Hex on you when your Totems die"
-    }
-   ],
-   "mutatedModifiers": [
+     "text": "-1 to Maximum Endurance Charges"
+    },
     {
-     "text": "Socketed Gems are Supported by Level 20 Flamewood"
+     "text": "Corrupted Blood cannot be inflicted on you"
+    },
+    {
+     "text": "Count as having maximum number of Endurance Charges"
     }
    ]
   },
@@ -190,24 +190,24 @@
    "variant": "Power",
    "itemClass": 3,
    "sparkLine": {
-    "totalChange": -73.68,
+    "totalChange": -30,
     "data": [
      0,
-     -21.05,
-     -24.21,
-     -47.74,
-     -57.89,
-     -65.79,
-     -73.68
+     -20,
+     -20,
+     -20,
+     -20,
+     -22,
+     -30
     ]
    },
    "itemType": "Boots",
-   "chaosValue": 50.0,
-   "exaltedValue": 58.38,
-   "divineValue": 0.24,
-   "count": 399,
+   "chaosValue": 35.0,
+   "exaltedValue": 25.36,
+   "divineValue": 0.14,
+   "count": 349,
    "detailsId": "ralakeshs-impatience-power-riveted-boots",
-   "listingCount": 723,
+   "listingCount": 1018,
    "explicitModifiers": [
     {
      "text": "+(15-25)% to Cold Resistance"
@@ -239,11 +239,11 @@
     "totalChange": 0,
     "data": [
      0,
-     200,
-     100,
-     100,
-     100,
-     100,
+     0,
+     0,
+     0,
+     0,
+     0,
      0
     ]
    },
@@ -251,11 +251,12 @@
     "movement_velocity_+1%_per_X_evasion_rating"
    ],
    "itemType": "Body Armour",
-   "chaosValue": 1.0,
-   "exaltedValue": 1.17,
-   "count": 399,
+   "chaosValue": 2.0,
+   "exaltedValue": 1.45,
+   "divineValue": 0.01,
+   "count": 301,
    "detailsId": "queen-of-the-forest-destiny-leather",
-   "listingCount": 722,
+   "listingCount": 824,
    "explicitModifiers": [
     {
      "text": "(200-240)% increased Evasion Rating"
@@ -284,53 +285,6 @@
    ]
   },
   {
-   "id": 168288,
-   "name": "Ralakesh's Impatience",
-   "levelRequired": 36,
-   "baseType": "Riveted Boots",
-   "variant": "Endurance",
-   "itemClass": 3,
-   "sparkLine": {
-    "totalChange": -68.83,
-    "data": [
-     0,
-     1.11,
-     8.34,
-     -12.32,
-     -27.63,
-     -44.9,
-     -68.83
-    ]
-   },
-   "itemType": "Boots",
-   "chaosValue": 842.8,
-   "exaltedValue": 984.1,
-   "divineValue": 4.0,
-   "count": 399,
-   "detailsId": "ralakeshs-impatience-endurance-riveted-boots",
-   "listingCount": 636,
-   "explicitModifiers": [
-    {
-     "text": "+(15-25)% to Cold Resistance"
-    },
-    {
-     "text": "+(15-25)% to Chaos Resistance"
-    },
-    {
-     "text": "(15-25)% increased Movement Speed"
-    },
-    {
-     "text": "-1 to Maximum Endurance Charges"
-    },
-    {
-     "text": "Corrupted Blood cannot be inflicted on you"
-    },
-    {
-     "text": "Count as having maximum number of Endurance Charges"
-    }
-   ]
-  },
-  {
    "id": 1333,
    "name": "Soul Mantle",
    "levelRequired": 49,
@@ -338,24 +292,24 @@
    "links": 6,
    "itemClass": 3,
    "sparkLine": {
-    "totalChange": -43.33,
+    "totalChange": -23.08,
     "data": [
      0,
-     -16.17,
-     -16.8,
-     -10.85,
-     -30,
-     -36.67,
-     -43.33
+     -7.69,
+     -7.69,
+     -9.23,
+     -15.38,
+     -23.08,
+     -23.08
     ]
    },
    "itemType": "Body Armour",
-   "chaosValue": 170.0,
-   "exaltedValue": 198.5,
-   "divineValue": 0.81,
-   "count": 331,
+   "chaosValue": 50.0,
+   "exaltedValue": 36.23,
+   "divineValue": 0.2,
+   "count": 166,
    "detailsId": "soul-mantle-spidersilk-robe-6l",
-   "listingCount": 331,
+   "listingCount": 582,
    "explicitModifiers": [
     {
      "text": "Socketed Gems are Supported by Level 20 Spell Totem Support"
@@ -375,46 +329,48 @@
    ]
   },
   {
-   "id": 1332,
-   "name": "Soul Mantle",
+   "id": 1463,
+   "name": "The Covenant",
    "levelRequired": 49,
    "baseType": "Spidersilk Robe",
-   "links": 5,
    "itemClass": 3,
    "sparkLine": {
-    "totalChange": -50,
+    "totalChange": 0,
     "data": [
      0,
-     -20,
-     -25,
-     -25,
-     -37.5,
-     -55,
-     -50
+     0,
+     0,
+     0,
+     0,
+     10,
+     0
     ]
    },
+   "statIds": [
+    "additional_intelligence"
+   ],
    "itemType": "Body Armour",
-   "chaosValue": 20.0,
-   "exaltedValue": 23.35,
-   "divineValue": 0.09,
-   "count": 231,
-   "detailsId": "soul-mantle-spidersilk-robe-5l",
-   "listingCount": 231,
+   "chaosValue": 200.0,
+   "exaltedValue": 144.9,
+   "divineValue": 0.78,
+   "count": 399,
+   "detailsId": "the-covenant-spidersilk-robe",
+   "listingCount": 576,
    "explicitModifiers": [
     {
-     "text": "Socketed Gems are Supported by Level 20 Spell Totem Support"
+     "text": "Socketed Gems are Supported by Level 29 Added Chaos Damage Support"
     },
     {
-     "text": "(20-25)% increased Spell Damage"
+     "text": "+(20-30) to Intelligence"
     },
     {
-     "text": "(100-120)% increased Energy Shield"
+     "text": "(210-250)% increased Energy Shield"
     },
     {
-     "text": "(20-30)% increased Totem Life"
+     "text": "10% increased maximum Life"
     },
     {
-     "text": "Inflicts a random Hex on you when your Totems die"
+     "text": "Skills gain a Base Life Cost equal to 100% of Base Mana Cost"
     }
    ]
   },
@@ -426,27 +382,27 @@
    "variant": "Damage Taken",
    "itemClass": 3,
    "sparkLine": {
-    "totalChange": -10.23,
+    "totalChange": 15.83,
     "data": [
      0,
-     369.0,
-     174.8,
-     83.21,
-     480.2,
-     72.21,
-     -10.23
+     -3.47,
+     -22.78,
+     -22.78,
+     -22.78,
+     -22.78,
+     15.83
     ]
    },
    "statIds": [
     "movement_velocity_+1%_per_X_evasion_rating"
    ],
    "itemType": "Body Armour",
-   "chaosValue": 29.4,
-   "exaltedValue": 34.33,
-   "divineValue": 0.14,
-   "count": 205,
+   "chaosValue": 30.0,
+   "exaltedValue": 21.74,
+   "divineValue": 0.12,
+   "count": 76,
    "detailsId": "foulborn-queen-of-the-forest-damage-taken-destiny-leather",
-   "listingCount": 205,
+   "listingCount": 258,
    "explicitModifiers": [
     {
      "text": "(200-240)% increased Evasion Rating"
@@ -484,27 +440,27 @@
    "links": 6,
    "itemClass": 3,
    "sparkLine": {
-    "totalChange": -56.72,
+    "totalChange": 3.43,
     "data": [
      0,
-     -28.28,
-     -36.32,
-     -48.18,
-     -52.55,
-     -53.97,
-     -56.72
+     1.97,
+     7.07,
+     11.23,
+     -0.33,
+     2.67,
+     3.43
     ]
    },
    "statIds": [
     "additional_intelligence"
    ],
    "itemType": "Body Armour",
-   "chaosValue": 421.4,
-   "exaltedValue": 492.1,
-   "divineValue": 2.0,
-   "count": 203,
+   "chaosValue": 503.1,
+   "exaltedValue": 364.5,
+   "divineValue": 1.97,
+   "count": 169,
    "detailsId": "the-covenant-spidersilk-robe-6l",
-   "listingCount": 203,
+   "listingCount": 256,
    "explicitModifiers": [
     {
      "text": "Socketed Gems are Supported by Level 29 Added Chaos Damage Support"
@@ -524,6 +480,50 @@
    ]
   },
   {
+   "id": 1332,
+   "name": "Soul Mantle",
+   "levelRequired": 49,
+   "baseType": "Spidersilk Robe",
+   "links": 5,
+   "itemClass": 3,
+   "sparkLine": {
+    "totalChange": -11.11,
+    "data": [
+     0,
+     0,
+     0,
+     0,
+     1.11,
+     -11.11,
+     -11.11
+    ]
+   },
+   "itemType": "Body Armour",
+   "chaosValue": 8.0,
+   "exaltedValue": 5.8,
+   "divineValue": 0.03,
+   "count": 76,
+   "detailsId": "soul-mantle-spidersilk-robe-5l",
+   "listingCount": 250,
+   "explicitModifiers": [
+    {
+     "text": "Socketed Gems are Supported by Level 20 Spell Totem Support"
+    },
+    {
+     "text": "(20-25)% increased Spell Damage"
+    },
+    {
+     "text": "(100-120)% increased Energy Shield"
+    },
+    {
+     "text": "(20-30)% increased Totem Life"
+    },
+    {
+     "text": "Inflicts a random Hex on you when your Totems die"
+    }
+   ]
+  },
+  {
    "id": 994,
    "name": "Queen of the Forest",
    "levelRequired": 59,
@@ -531,83 +531,27 @@
    "links": 6,
    "itemClass": 3,
    "sparkLine": {
-    "totalChange": -90.08,
+    "totalChange": 0,
     "data": [
      0,
-     -10.39,
-     -28.07,
-     -20.89,
-     -60.32,
-     -79.98,
-     -90.08
+     7,
+     0,
+     0,
+     0,
+     0,
+     0
     ]
    },
    "statIds": [
     "movement_velocity_+1%_per_X_evasion_rating"
    ],
    "itemType": "Body Armour",
-   "chaosValue": 27.5,
-   "exaltedValue": 32.11,
-   "divineValue": 0.13,
-   "count": 140,
-   "detailsId": "queen-of-the-forest-destiny-leather-6l",
-   "listingCount": 140,
-   "explicitModifiers": [
-    {
-     "text": "(200-240)% increased Evasion Rating"
-    },
-    {
-     "text": "+(60-70) to maximum Life"
-    },
-    {
-     "text": "+(6-10)% to Fire Resistance"
-    },
-    {
-     "text": "+(26-40)% to Cold Resistance"
-    },
-    {
-     "text": "+(11-25)% to Lightning Resistance"
-    },
-    {
-     "text": "25% reduced Movement Speed"
-    },
-    {
-     "text": "1% increased Movement Speed per 600 Evasion Rating, up to 75%"
-    },
-    {
-     "text": "-(50-40) Physical Damage taken from Hits by Animals"
-    }
-   ]
-  },
-  {
-   "id": 993,
-   "name": "Queen of the Forest",
-   "levelRequired": 59,
-   "baseType": "Destiny Leather",
-   "links": 5,
-   "itemClass": 3,
-   "sparkLine": {
-    "totalChange": -73.33,
-    "data": [
-     0,
-     -36.67,
-     -66.67,
-     -66.67,
-     -66.67,
-     -66.67,
-     -73.33
-    ]
-   },
-   "statIds": [
-    "movement_velocity_+1%_per_X_evasion_rating"
-   ],
-   "itemType": "Body Armour",
-   "chaosValue": 8.0,
-   "exaltedValue": 9.34,
+   "chaosValue": 10.0,
+   "exaltedValue": 7.25,
    "divineValue": 0.04,
-   "count": 130,
-   "detailsId": "queen-of-the-forest-destiny-leather-5l",
-   "listingCount": 130,
+   "count": 95,
+   "detailsId": "queen-of-the-forest-destiny-leather-6l",
+   "listingCount": 215,
    "explicitModifiers": [
     {
      "text": "(200-240)% increased Evasion Rating"
@@ -643,15 +587,15 @@
    "variant": "Projectile Speed",
    "itemClass": 3,
    "sparkLine": {
-    "totalChange": 100,
+    "totalChange": -33.33,
     "data": [
      0,
-     100,
-     100,
-     100,
-     100,
-     100,
-     100
+     0,
+     26.67,
+     3.33,
+     -33.33,
+     -33.33,
+     -33.33
     ]
    },
    "statIds": [
@@ -659,11 +603,11 @@
    ],
    "itemType": "Body Armour",
    "chaosValue": 2.0,
-   "exaltedValue": 2.34,
+   "exaltedValue": 1.45,
    "divineValue": 0.01,
-   "count": 122,
+   "count": 43,
    "detailsId": "foulborn-queen-of-the-forest-projectile-speed-destiny-leather",
-   "listingCount": 122,
+   "listingCount": 181,
    "explicitModifiers": [
     {
      "text": "(200-240)% increased Evasion Rating"
@@ -694,49 +638,58 @@
    ]
   },
   {
-   "id": 1464,
-   "name": "The Covenant",
-   "levelRequired": 49,
-   "baseType": "Spidersilk Robe",
+   "id": 993,
+   "name": "Queen of the Forest",
+   "levelRequired": 59,
+   "baseType": "Destiny Leather",
    "links": 5,
    "itemClass": 3,
    "sparkLine": {
-    "totalChange": -69.9,
+    "totalChange": 0,
     "data": [
      0,
-     -28.57,
-     -48.29,
-     -63,
-     -68.57,
-     -71.43,
-     -69.9
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ]
    },
    "statIds": [
-    "additional_intelligence"
+    "movement_velocity_+1%_per_X_evasion_rating"
    ],
    "itemType": "Body Armour",
-   "chaosValue": 210.7,
-   "exaltedValue": 246.0,
-   "divineValue": 1.0,
-   "count": 82,
-   "detailsId": "the-covenant-spidersilk-robe-5l",
-   "listingCount": 82,
+   "chaosValue": 5.0,
+   "exaltedValue": 3.62,
+   "divineValue": 0.02,
+   "count": 57,
+   "detailsId": "queen-of-the-forest-destiny-leather-5l",
+   "listingCount": 170,
    "explicitModifiers": [
     {
-     "text": "Socketed Gems are Supported by Level 29 Added Chaos Damage Support"
+     "text": "(200-240)% increased Evasion Rating"
     },
     {
-     "text": "+(20-30) to Intelligence"
+     "text": "+(60-70) to maximum Life"
     },
     {
-     "text": "(210-250)% increased Energy Shield"
+     "text": "+(6-10)% to Fire Resistance"
     },
     {
-     "text": "10% increased maximum Life"
+     "text": "+(26-40)% to Cold Resistance"
     },
     {
-     "text": "Skills gain a Base Life Cost equal to 100% of Base Mana Cost"
+     "text": "+(11-25)% to Lightning Resistance"
+    },
+    {
+     "text": "25% reduced Movement Speed"
+    },
+    {
+     "text": "1% increased Movement Speed per 600 Evasion Rating, up to 75%"
+    },
+    {
+     "text": "-(50-40) Physical Damage taken from Hits by Animals"
     }
    ]
   },
@@ -749,24 +702,24 @@
    "links": 5,
    "itemClass": 3,
    "sparkLine": {
-    "totalChange": -42.86,
+    "totalChange": -16,
     "data": [
      0,
-     -31.43,
-     -42.86,
-     -34.86,
-     -42.86,
-     -42.86,
-     -42.86
+     0,
+     0,
+     0,
+     0,
+     -2,
+     -16
     ]
    },
    "itemType": "Body Armour",
-   "chaosValue": 10.0,
-   "exaltedValue": 11.68,
-   "divineValue": 0.05,
-   "count": 79,
+   "chaosValue": 4.2,
+   "exaltedValue": 3.04,
+   "divineValue": 0.02,
+   "count": 44,
    "detailsId": "foulborn-soul-mantle-flamewood-spidersilk-robe-5l",
-   "listingCount": 79,
+   "listingCount": 146,
    "explicitModifiers": [
     {
      "text": "(20-25)% increased Spell Damage"
@@ -794,27 +747,27 @@
    "baseType": "Spidersilk Robe",
    "itemClass": 3,
    "sparkLine": {
-    "totalChange": -38.74,
+    "totalChange": 47.29,
     "data": [
      0,
-     -69.37,
-     -38.74,
-     -38.74,
-     -8.12,
-     -23.43,
-     -38.74
+     0,
+     27.08,
+     23.96,
+     20.83,
+     49.17,
+     47.29
     ]
    },
    "statIds": [
     "additional_intelligence"
    ],
    "itemType": "Body Armour",
-   "chaosValue": 20.0,
-   "exaltedValue": 23.35,
-   "divineValue": 0.09,
-   "count": 78,
+   "chaosValue": 70.7,
+   "exaltedValue": 51.23,
+   "divineValue": 0.28,
+   "count": 50,
    "detailsId": "replica-covenant-spidersilk-robe",
-   "listingCount": 78,
+   "listingCount": 93,
    "explicitModifiers": [
     {
      "text": "Socketed Gems are Supported by Level 29 Added Cold Damage Support"
@@ -834,6 +787,53 @@
    ]
   },
   {
+   "id": 1464,
+   "name": "The Covenant",
+   "levelRequired": 49,
+   "baseType": "Spidersilk Robe",
+   "links": 5,
+   "itemClass": 3,
+   "sparkLine": {
+    "totalChange": 31.02,
+    "data": [
+     0,
+     -5.7,
+     -7.55,
+     2.72,
+     23.64,
+     27.99,
+     31.02
+    ]
+   },
+   "statIds": [
+    "additional_intelligence"
+   ],
+   "itemType": "Body Armour",
+   "chaosValue": 255.1,
+   "exaltedValue": 184.9,
+   "divineValue": 1.0,
+   "count": 36,
+   "detailsId": "the-covenant-spidersilk-robe-5l",
+   "listingCount": 73,
+   "explicitModifiers": [
+    {
+     "text": "Socketed Gems are Supported by Level 29 Added Chaos Damage Support"
+    },
+    {
+     "text": "+(20-30) to Intelligence"
+    },
+    {
+     "text": "(210-250)% increased Energy Shield"
+    },
+    {
+     "text": "10% increased maximum Life"
+    },
+    {
+     "text": "Skills gain a Base Life Cost equal to 100% of Base Mana Cost"
+    }
+   ]
+  },
+  {
    "id": 136065,
    "name": "Foulborn Queen of the Forest",
    "levelRequired": 59,
@@ -841,30 +841,30 @@
    "variant": "Damage Taken, Projectile Speed",
    "itemClass": 3,
    "sparkLine": {
-    "totalChange": -78.07,
+    "totalChange": -3.85,
     "data": [
-     null,
-     null,
-     null,
-     null,
      0,
-     -45.18,
-     -78.07
+     0,
+     2.88,
+     0.48,
+     -3.85,
+     -3.85,
+     -3.85
     ]
    },
    "statIds": [
     "movement_velocity_+1%_per_X_evasion_rating"
    ],
    "itemType": "Body Armour",
-   "chaosValue": 48.0,
-   "exaltedValue": 56.05,
-   "divineValue": 0.23,
-   "count": 29,
+   "chaosValue": 20.0,
+   "exaltedValue": 14.49,
+   "divineValue": 0.08,
+   "count": 22,
    "detailsId": "foulborn-queen-of-the-forest-damage-taken-projectile-speed-destiny-leather",
-   "listingCount": 29,
+   "listingCount": 65,
    "explicitModifiers": [
     {
-     "text": "(204-240)% increased Evasion Rating"
+     "text": "(200-240)% increased Evasion Rating"
     },
     {
      "text": "+(60-70) to maximum Life"
@@ -873,7 +873,7 @@
      "text": "+(6-10)% to Fire Resistance"
     },
     {
-     "text": "+(27-39)% to Cold Resistance"
+     "text": "+(26-40)% to Cold Resistance"
     },
     {
      "text": "+(11-25)% to Lightning Resistance"
@@ -899,27 +899,27 @@
    "links": 6,
    "itemClass": 3,
    "sparkLine": {
-    "totalChange": -1.63,
+    "totalChange": -3.9,
     "data": [
      0,
-     -29.97,
-     -40.48,
-     -0.19,
-     -42.58,
-     -47.55,
-     -1.63
+     -31.46,
+     -30.7,
+     -26.72,
+     -34.26,
+     -33.44,
+     -3.9
     ]
    },
    "statIds": [
     "additional_intelligence"
    ],
    "itemType": "Body Armour",
-   "chaosValue": 421.4,
-   "exaltedValue": 492.1,
-   "divineValue": 2.0,
-   "count": 20,
+   "chaosValue": 688.8,
+   "exaltedValue": 499.1,
+   "divineValue": 2.7,
+   "count": 23,
    "detailsId": "replica-covenant-spidersilk-robe-6l",
-   "listingCount": 20,
+   "listingCount": 56,
    "explicitModifiers": [
     {
      "text": "Socketed Gems are Supported by Level 29 Added Cold Damage Support"
@@ -939,6 +939,65 @@
    ]
   },
   {
+   "id": 136299,
+   "name": "Foulborn Queen of the Forest",
+   "levelRequired": 59,
+   "baseType": "Destiny Leather",
+   "variant": "Damage Taken",
+   "links": 5,
+   "itemClass": 3,
+   "sparkLine": {
+    "totalChange": 153.1,
+    "data": [
+     0,
+     0,
+     66.18,
+     34.91,
+     170.9,
+     153.1,
+     153.1
+    ]
+   },
+   "statIds": [
+    "movement_velocity_+1%_per_X_evasion_rating"
+   ],
+   "itemType": "Body Armour",
+   "chaosValue": 69.6,
+   "exaltedValue": 50.43,
+   "divineValue": 0.27,
+   "count": 5,
+   "detailsId": "foulborn-queen-of-the-forest-damage-taken-destiny-leather-5l",
+   "listingCount": 17,
+   "explicitModifiers": [
+    {
+     "text": "(200-240)% increased Evasion Rating"
+    },
+    {
+     "text": "+(60-70) to maximum Life"
+    },
+    {
+     "text": "+(6-10)% to Fire Resistance"
+    },
+    {
+     "text": "+(26-40)% to Cold Resistance"
+    },
+    {
+     "text": "+(11-25)% to Lightning Resistance"
+    },
+    {
+     "text": "1% increased Movement Speed per 600 Evasion Rating, up to 75%"
+    },
+    {
+     "text": "-(50-40) Physical Damage taken from Hits by Animals"
+    }
+   ],
+   "mutatedModifiers": [
+    {
+     "text": "25% increased Damage taken"
+    }
+   ]
+  },
+  {
    "id": 135903,
    "name": "Foulborn The Covenant",
    "levelRequired": 49,
@@ -946,27 +1005,183 @@
    "variant": "Blood Magic",
    "itemClass": 3,
    "sparkLine": {
-    "totalChange": 146.8,
+    "totalChange": -0.99,
     "data": [
      0,
-     16.13,
-     83.71,
-     100.1,
-     99.78,
-     155.6,
-     146.8
+     3.18,
+     11.71,
+     22.48,
+     8.04,
+     -2.02,
+     -0.99
     ]
    },
    "statIds": [
     "additional_intelligence"
    ],
    "itemType": "Body Armour",
-   "chaosValue": 12431,
-   "exaltedValue": 14516,
-   "divineValue": 59.0,
-   "count": 14,
+   "chaosValue": 15306,
+   "exaltedValue": 11091,
+   "divineValue": 60.0,
+   "count": 11,
    "detailsId": "foulborn-the-covenant-blood-magic-spidersilk-robe",
    "listingCount": 14,
+   "explicitModifiers": [
+    {
+     "text": "Socketed Gems are Supported by Level 29 Added Chaos Damage Support"
+    },
+    {
+     "text": "+(20-30) to Intelligence"
+    },
+    {
+     "text": "(210-250)% increased Energy Shield"
+    },
+    {
+     "text": "10% increased maximum Life"
+    }
+   ],
+   "mutatedModifiers": [
+    {
+     "text": "Blood Magic"
+    }
+   ]
+  },
+  {
+   "id": 137339,
+   "name": "Foulborn Queen of the Forest",
+   "levelRequired": 59,
+   "baseType": "Destiny Leather",
+   "variant": "Projectile Speed",
+   "links": 5,
+   "itemClass": 3,
+   "sparkLine": {
+    "totalChange": -9.52,
+    "data": [
+     0,
+     -9.52,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "statIds": [
+    "movement_velocity_+1%_per_X_evasion_rating"
+   ],
+   "itemType": "Body Armour",
+   "chaosValue": 49.0,
+   "exaltedValue": 35.51,
+   "divineValue": 0.19,
+   "count": 1,
+   "detailsId": "foulborn-queen-of-the-forest-projectile-speed-destiny-leather-5l",
+   "listingCount": 14,
+   "explicitModifiers": [
+    {
+     "text": "(203-237)% increased Evasion Rating"
+    },
+    {
+     "text": "+(60-70) to maximum Life"
+    },
+    {
+     "text": "+(6-10)% to Fire Resistance"
+    },
+    {
+     "text": "+(27-40)% to Cold Resistance"
+    },
+    {
+     "text": "+(12-24)% to Lightning Resistance"
+    },
+    {
+     "text": "25% reduced Movement Speed"
+    },
+    {
+     "text": "-(50-41) Physical Damage taken from Hits by Animals"
+    }
+   ],
+   "mutatedModifiers": [
+    {
+     "text": "1% increased Projectile Speed per 600 Evasion Rating, up to 75%"
+    }
+   ]
+  },
+  {
+   "id": 135713,
+   "name": "Foulborn Soul Mantle",
+   "levelRequired": 49,
+   "baseType": "Spidersilk Robe",
+   "variant": "Flamewood",
+   "links": 6,
+   "itemClass": 3,
+   "sparkLine": {
+    "totalChange": 18,
+    "data": [
+     0,
+     24,
+     24,
+     24,
+     21,
+     18,
+     18
+    ]
+   },
+   "itemType": "Body Armour",
+   "chaosValue": 59.0,
+   "exaltedValue": 42.75,
+   "divineValue": 0.23,
+   "count": 7,
+   "detailsId": "foulborn-soul-mantle-flamewood-spidersilk-robe-6l",
+   "listingCount": 13,
+   "explicitModifiers": [
+    {
+     "text": "(20-25)% increased Spell Damage"
+    },
+    {
+     "text": "(100-120)% increased Energy Shield"
+    },
+    {
+     "text": "(20-30)% increased Totem Life"
+    },
+    {
+     "text": "Inflicts a random Hex on you when your Totems die"
+    }
+   ],
+   "mutatedModifiers": [
+    {
+     "text": "Socketed Gems are Supported by Level 20 Flamewood"
+    }
+   ]
+  },
+  {
+   "id": 136340,
+   "name": "Foulborn The Covenant",
+   "levelRequired": 49,
+   "baseType": "Spidersilk Robe",
+   "variant": "Blood Magic",
+   "links": 6,
+   "itemClass": 3,
+   "sparkLine": {
+    "totalChange": 12.33,
+    "data": [
+     0,
+     6.5,
+     14.97,
+     16.0,
+     6.51,
+     -3.11,
+     12.33
+    ]
+   },
+   "statIds": [
+    "additional_intelligence"
+   ],
+   "itemType": "Body Armour",
+   "chaosValue": 18826,
+   "exaltedValue": 13642,
+   "divineValue": 73.8,
+   "count": 9,
+   "detailsId": "foulborn-the-covenant-blood-magic-spidersilk-robe-6l",
+   "listingCount": 12,
    "explicitModifiers": [
     {
      "text": "Socketed Gems are Supported by Level 29 Added Chaos Damage Support"
@@ -995,27 +1210,27 @@
    "links": 5,
    "itemClass": 3,
    "sparkLine": {
-    "totalChange": -44.57,
+    "totalChange": 0,
     "data": [
-     null,
      0,
-     -11.86,
-     -33.48,
-     -40.13,
-     -44.57,
-     -44.57
+     0,
+     0,
+     0,
+     null,
+     null,
+     null
     ]
    },
    "statIds": [
     "additional_intelligence"
    ],
    "itemType": "Body Armour",
-   "chaosValue": 50.0,
-   "exaltedValue": 58.38,
-   "divineValue": 0.24,
-   "count": 14,
+   "chaosValue": 180.0,
+   "exaltedValue": 130.4,
+   "divineValue": 0.71,
+   "count": 3,
    "detailsId": "replica-covenant-spidersilk-robe-5l",
-   "listingCount": 14,
+   "listingCount": 10,
    "explicitModifiers": [
     {
      "text": "Socketed Gems are Supported by Level 29 Added Cold Damage Support"
@@ -1035,88 +1250,38 @@
    ]
   },
   {
-   "id": 136340,
-   "name": "Foulborn The Covenant",
-   "levelRequired": 49,
-   "baseType": "Spidersilk Robe",
-   "variant": "Blood Magic",
-   "links": 6,
-   "itemClass": 3,
-   "sparkLine": {
-    "totalChange": 0,
-    "data": [
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     0
-    ]
-   },
-   "statIds": [
-    "additional_intelligence"
-   ],
-   "itemType": "Body Armour",
-   "chaosValue": 14728,
-   "exaltedValue": 17197,
-   "divineValue": 69.9,
-   "count": 10,
-   "detailsId": "foulborn-the-covenant-blood-magic-spidersilk-robe-6l",
-   "listingCount": 10,
-   "explicitModifiers": [
-    {
-     "text": "Socketed Gems are Supported by Level 29 Added Chaos Damage Support"
-    },
-    {
-     "text": "+(20-30) to Intelligence"
-    },
-    {
-     "text": "(210-250)% increased Energy Shield"
-    },
-    {
-     "text": "10% increased maximum Life"
-    }
-   ],
-   "mutatedModifiers": [
-    {
-     "text": "Blood Magic"
-    }
-   ]
-  },
-  {
-   "id": 136299,
+   "id": 136114,
    "name": "Foulborn Queen of the Forest",
    "levelRequired": 59,
    "baseType": "Destiny Leather",
    "variant": "Damage Taken",
-   "links": 5,
+   "links": 6,
    "itemClass": 3,
    "sparkLine": {
-    "totalChange": 58.54,
+    "totalChange": 46.01,
     "data": [
-     null,
-     null,
-     null,
      0,
-     null,
-     46.34,
-     58.54
+     46.47,
+     53.3,
+     59.07,
+     38.74,
+     42.92,
+     46.01
     ]
    },
    "statIds": [
     "movement_velocity_+1%_per_X_evasion_rating"
    ],
    "itemType": "Body Armour",
-   "chaosValue": 130.0,
-   "exaltedValue": 151.8,
-   "divineValue": 0.62,
-   "count": 7,
-   "detailsId": "foulborn-queen-of-the-forest-damage-taken-destiny-leather-5l",
-   "listingCount": 7,
+   "chaosValue": 892.8,
+   "exaltedValue": 647.0,
+   "divineValue": 3.5,
+   "count": 6,
+   "detailsId": "foulborn-queen-of-the-forest-damage-taken-destiny-leather-6l",
+   "listingCount": 9,
    "explicitModifiers": [
     {
-     "text": "(201-236)% increased Evasion Rating"
+     "text": "(200-240)% increased Evasion Rating"
     },
     {
      "text": "+(60-70) to maximum Life"
@@ -1125,7 +1290,7 @@
      "text": "+(6-10)% to Fire Resistance"
     },
     {
-     "text": "+(26-40)% to Cold Resistance"
+     "text": "+(28-40)% to Cold Resistance"
     },
     {
      "text": "+(11-25)% to Lightning Resistance"
@@ -1144,65 +1309,6 @@
    ]
   },
   {
-   "id": 137339,
-   "name": "Foulborn Queen of the Forest",
-   "levelRequired": 59,
-   "baseType": "Destiny Leather",
-   "variant": "Projectile Speed",
-   "links": 5,
-   "itemClass": 3,
-   "sparkLine": {
-    "totalChange": 0,
-    "data": [
-     null,
-     null,
-     null,
-     null,
-     0,
-     120,
-     0
-    ]
-   },
-   "statIds": [
-    "movement_velocity_+1%_per_X_evasion_rating"
-   ],
-   "itemType": "Body Armour",
-   "chaosValue": 10.0,
-   "exaltedValue": 11.68,
-   "divineValue": 0.05,
-   "count": 6,
-   "detailsId": "foulborn-queen-of-the-forest-projectile-speed-destiny-leather-5l",
-   "listingCount": 6,
-   "explicitModifiers": [
-    {
-     "text": "(203-235)% increased Evasion Rating"
-    },
-    {
-     "text": "+(60-70) to maximum Life"
-    },
-    {
-     "text": "+(6-10)% to Fire Resistance"
-    },
-    {
-     "text": "+(27-39)% to Cold Resistance"
-    },
-    {
-     "text": "+(12-24)% to Lightning Resistance"
-    },
-    {
-     "text": "25% reduced Movement Speed"
-    },
-    {
-     "text": "-(49-41) Physical Damage taken from Hits by Animals"
-    }
-   ],
-   "mutatedModifiers": [
-    {
-     "text": "1% increased Projectile Speed per 600 Evasion Rating, up to 75%"
-    }
-   ]
-  },
-  {
    "id": 135904,
    "name": "Foulborn Queen of the Forest",
    "levelRequired": 59,
@@ -1212,134 +1318,33 @@
    "itemClass": 3,
    "sparkLine": {
     "totalChange": 0,
-    "data": [
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     0
-    ]
+    "data": []
    },
    "statIds": [
     "movement_velocity_+1%_per_X_evasion_rating"
    ],
    "itemType": "Body Armour",
-   "chaosValue": 108.3,
-   "exaltedValue": 126.4,
-   "divineValue": 0.51,
-   "count": 5,
+   "chaosValue": 80.0,
+   "exaltedValue": 57.97,
+   "divineValue": 0.31,
+   "count": 1,
    "detailsId": "foulborn-queen-of-the-forest-damage-taken-projectile-speed-destiny-leather-5l",
-   "listingCount": 5,
+   "listingCount": 6,
    "explicitModifiers": [
     {
-     "text": "(215-239)% increased Evasion Rating"
+     "text": "(204-239)% increased Evasion Rating"
     },
     {
      "text": "+(61-70) to maximum Life"
     },
     {
-     "text": "+(7-8)% to Fire Resistance"
+     "text": "+(7-10)% to Fire Resistance"
     },
     {
      "text": "+(28-36)% to Cold Resistance"
     },
     {
-     "text": "+(11-21)% to Lightning Resistance"
-    },
-    {
-     "text": "-(50-42) Physical Damage taken from Hits by Animals"
-    }
-   ],
-   "mutatedModifiers": [
-    {
-     "text": "25% increased Damage taken"
-    },
-    {
-     "text": "1% increased Projectile Speed per 600 Evasion Rating, up to 75%"
-    }
-   ]
-  },
-  {
-   "id": 135713,
-   "name": "Foulborn Soul Mantle",
-   "levelRequired": 49,
-   "baseType": "Spidersilk Robe",
-   "variant": "Flamewood",
-   "links": 6,
-   "itemClass": 3,
-   "sparkLine": {
-    "totalChange": 0,
-    "data": []
-   },
-   "itemType": "Body Armour",
-   "chaosValue": 160.5,
-   "exaltedValue": 187.4,
-   "divineValue": 0.76,
-   "count": 4,
-   "detailsId": "foulborn-soul-mantle-flamewood-spidersilk-robe-6l",
-   "listingCount": 4,
-   "explicitModifiers": [
-    {
-     "text": "(20-25)% increased Spell Damage"
-    },
-    {
-     "text": "(100-119)% increased Energy Shield"
-    },
-    {
-     "text": "(21-30)% increased Totem Life"
-    },
-    {
-     "text": "Inflicts a random Hex on you when your Totems die"
-    }
-   ],
-   "mutatedModifiers": [
-    {
-     "text": "Socketed Gems are Supported by Level 20 Flamewood"
-    }
-   ]
-  },
-  {
-   "id": 136114,
-   "name": "Foulborn Queen of the Forest",
-   "levelRequired": 59,
-   "baseType": "Destiny Leather",
-   "variant": "Damage Taken",
-   "links": 6,
-   "itemClass": 3,
-   "sparkLine": {
-    "totalChange": 0,
-    "data": []
-   },
-   "statIds": [
-    "movement_velocity_+1%_per_X_evasion_rating"
-   ],
-   "itemType": "Body Armour",
-   "chaosValue": 1075,
-   "exaltedValue": 1255,
-   "divineValue": 5.1,
-   "count": 2,
-   "detailsId": "foulborn-queen-of-the-forest-damage-taken-destiny-leather-6l",
-   "listingCount": 2,
-   "explicitModifiers": [
-    {
-     "text": "(200-240)% increased Evasion Rating"
-    },
-    {
-     "text": "+(60-70) to maximum Life"
-    },
-    {
-     "text": "+(6-10)% to Fire Resistance"
-    },
-    {
-     "text": "+(31-39)% to Cold Resistance"
-    },
-    {
-     "text": "+(11-23)% to Lightning Resistance"
-    },
-    {
-     "text": "1% increased Movement Speed per 600 Evasion Rating, up to 75%"
+     "text": "+(11-22)% to Lightning Resistance"
     },
     {
      "text": "-(50-40) Physical Damage taken from Hits by Animals"
@@ -1348,55 +1353,7 @@
    "mutatedModifiers": [
     {
      "text": "25% increased Damage taken"
-    }
-   ]
-  },
-  {
-   "id": 136507,
-   "name": "Foulborn Queen of the Forest",
-   "levelRequired": 59,
-   "baseType": "Destiny Leather",
-   "variant": "Projectile Speed",
-   "links": 6,
-   "itemClass": 3,
-   "sparkLine": {
-    "totalChange": 0,
-    "data": []
-   },
-   "statIds": [
-    "movement_velocity_+1%_per_X_evasion_rating"
-   ],
-   "itemType": "Body Armour",
-   "chaosValue": 653.2,
-   "exaltedValue": 762.7,
-   "divineValue": 3.1,
-   "count": 2,
-   "detailsId": "foulborn-queen-of-the-forest-projectile-speed-destiny-leather-6l",
-   "listingCount": 2,
-   "explicitModifiers": [
-    {
-     "text": "(238-240)% increased Evasion Rating"
     },
-    {
-     "text": "+(65-70) to maximum Life"
-    },
-    {
-     "text": "+(6-7)% to Fire Resistance"
-    },
-    {
-     "text": "+(27-40)% to Cold Resistance"
-    },
-    {
-     "text": "+(15-24)% to Lightning Resistance"
-    },
-    {
-     "text": "25% reduced Movement Speed"
-    },
-    {
-     "text": "-(45-40) Physical Damage taken from Hits by Animals"
-    }
-   ],
-   "mutatedModifiers": [
     {
      "text": "1% increased Projectile Speed per 600 Evasion Rating, up to 75%"
     }
@@ -1418,36 +1375,129 @@
     "movement_velocity_+1%_per_X_evasion_rating"
    ],
    "itemType": "Body Armour",
-   "chaosValue": 632.1,
-   "exaltedValue": 738.1,
-   "divineValue": 3.0,
-   "count": 1,
+   "chaosValue": 1020,
+   "exaltedValue": 739.4,
+   "divineValue": 4.0,
+   "count": 2,
    "detailsId": "foulborn-queen-of-the-forest-damage-taken-projectile-speed-destiny-leather-6l",
-   "listingCount": 1,
+   "listingCount": 2,
    "explicitModifiers": [
     {
-     "text": "231% increased Evasion Rating"
+     "text": "(204-238)% increased Evasion Rating"
     },
     {
-     "text": "+70 to maximum Life"
+     "text": "+(61-70) to maximum Life"
     },
     {
-     "text": "+10% to Fire Resistance"
+     "text": "+(7-10)% to Fire Resistance"
     },
     {
-     "text": "+39% to Cold Resistance"
+     "text": "+(26-39)% to Cold Resistance"
     },
     {
-     "text": "+18% to Lightning Resistance"
+     "text": "+(11-18)% to Lightning Resistance"
     },
     {
-     "text": "-44 Physical Damage taken from Hits by Animals"
+     "text": "-(47-42) Physical Damage taken from Hits by Animals"
     }
    ],
    "mutatedModifiers": [
     {
      "text": "25% increased Damage taken"
     },
+    {
+     "text": "1% increased Projectile Speed per 600 Evasion Rating, up to 75%"
+    }
+   ]
+  },
+  {
+   "id": 136485,
+   "name": "Foulborn The Covenant",
+   "levelRequired": 49,
+   "baseType": "Spidersilk Robe",
+   "variant": "Blood Magic",
+   "links": 5,
+   "itemClass": 3,
+   "sparkLine": {
+    "totalChange": 0,
+    "data": []
+   },
+   "statIds": [
+    "additional_intelligence"
+   ],
+   "itemType": "Body Armour",
+   "chaosValue": 25510,
+   "exaltedValue": 18486,
+   "divineValue": 100.0,
+   "count": 1,
+   "detailsId": "foulborn-the-covenant-blood-magic-spidersilk-robe-5l",
+   "listingCount": 1,
+   "explicitModifiers": [
+    {
+     "text": "Socketed Gems are Supported by Level 29 Added Chaos Damage Support"
+    },
+    {
+     "text": "+(20-30) to Intelligence"
+    },
+    {
+     "text": "(212-250)% increased Energy Shield"
+    },
+    {
+     "text": "10% increased maximum Life"
+    }
+   ],
+   "mutatedModifiers": [
+    {
+     "text": "Blood Magic"
+    }
+   ]
+  },
+  {
+   "id": 136507,
+   "name": "Foulborn Queen of the Forest",
+   "levelRequired": 59,
+   "baseType": "Destiny Leather",
+   "variant": "Projectile Speed",
+   "links": 6,
+   "itemClass": 3,
+   "sparkLine": {
+    "totalChange": 0,
+    "data": []
+   },
+   "statIds": [
+    "movement_velocity_+1%_per_X_evasion_rating"
+   ],
+   "itemType": "Body Armour",
+   "chaosValue": 1276,
+   "exaltedValue": 924.3,
+   "divineValue": 5.0,
+   "count": 1,
+   "detailsId": "foulborn-queen-of-the-forest-projectile-speed-destiny-leather-6l",
+   "listingCount": 1,
+   "explicitModifiers": [
+    {
+     "text": "(211-240)% increased Evasion Rating"
+    },
+    {
+     "text": "+(60-70) to maximum Life"
+    },
+    {
+     "text": "+(6-8)% to Fire Resistance"
+    },
+    {
+     "text": "+(27-40)% to Cold Resistance"
+    },
+    {
+     "text": "+(15-25)% to Lightning Resistance"
+    },
+    {
+     "text": "25% reduced Movement Speed"
+    },
+    {
+     "text": "-(50-40) Physical Damage taken from Hits by Animals"
+    }
+   ],
+   "mutatedModifiers": [
     {
      "text": "1% increased Projectile Speed per 600 Evasion Rating, up to 75%"
     }

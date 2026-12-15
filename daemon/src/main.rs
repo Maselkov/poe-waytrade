@@ -417,7 +417,8 @@ fn exit_when_idle(state: &State, idle: Duration) {
 fn refresh_loop(state: &State) {
     loop {
         let wanted = state.settings.lock().unwrap().league.clone();
-        let result = choose_league(state, &wanted).and_then(|league| ninja::fetch(&league));
+        let prev = state.db.read().unwrap().clone();
+        let result = choose_league(state, &wanted).and_then(|league| ninja::fetch(&league, prev.as_deref()));
 
         let wait = match result {
             Ok(db) => {

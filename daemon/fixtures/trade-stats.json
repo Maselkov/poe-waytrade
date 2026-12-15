@@ -111,69 +111,273 @@
      }
     },
     {
-     "id": "pseudo.pseudo_temple_boss_fire_2",
-     "text": "Has Room: Royal Forge (Tier 2)",
+     "id": "pseudo.pseudo_temple_apex",
+     "text": "Has Room: Apex of Atzoatl",
      "type": "pseudo",
      "option": {
       "options": [
        {
         "id": 1,
-        "text": "Open"
+        "text": "Open Room"
        },
        {
         "id": 2,
-        "text": "Obstructed"
+        "text": "Closed Room"
        }
       ]
      }
     },
     {
-     "id": "pseudo.pseudo_temple_poison_room_3",
-     "text": "Has Room: Toxic Grove (Tier 3)",
+     "id": "pseudo.pseudo_temple_poison_room_1",
+     "text": "Has Room: Poison Garden (Tier 1)",
      "type": "pseudo",
      "option": {
       "options": [
        {
         "id": 1,
-        "text": "Open"
+        "text": "Open Room"
        },
        {
         "id": 2,
-        "text": "Obstructed"
+        "text": "Closed Room"
        }
       ]
      }
     },
     {
-     "id": "pseudo.pseudo_temple_weapon_room_3",
-     "text": "Has Room: Hall of Champions (Tier 3)",
+     "id": "pseudo.pseudo_temple_sacrifice_room_1",
+     "text": "Has Room: Sacrificial Chamber (Tier 1)",
      "type": "pseudo",
      "option": {
       "options": [
        {
         "id": 1,
-        "text": "Open"
+        "text": "Open Room"
        },
        {
         "id": 2,
-        "text": "Obstructed"
+        "text": "Closed Room"
        }
       ]
      }
     },
     {
-     "id": "pseudo.pseudo_temple_currency_vault_2",
-     "text": "Has Room: Treasury (Tier 2)",
+     "id": "pseudo.pseudo_temple_storm_room_1",
+     "text": "Has Room: Tempest Generator (Tier 1)",
      "type": "pseudo",
      "option": {
       "options": [
        {
         "id": 1,
-        "text": "Open"
+        "text": "Open Room"
        },
        {
         "id": 2,
-        "text": "Obstructed"
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_trap_room_1",
+     "text": "Has Room: Trap Workshop (Tier 1)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_cartography_room_1",
+     "text": "Has Room: Surveyor's Study (Tier 1)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_queens_chambers_1",
+     "text": "Has Room: Cradle of Creation (Tier 1)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_chests_1",
+     "text": "Has Room: Storage Room (Tier 1)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_corruption_room_1",
+     "text": "Has Room: Corruption Chamber (Tier 1)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_explosives_room_1",
+     "text": "Has Room: Explosives Room (Tier 1)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_armour_room_1",
+     "text": "Has Room: Armourer's Workshop (Tier 1)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_weapon_room_1",
+     "text": "Has Room: Sparring Room (Tier 1)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_breeding_room_1",
+     "text": "Has Room: Guardhouse (Tier 1)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_breach_room_1",
+     "text": "Has Room: Splinter Research Lab (Tier 1)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_gem_room_1",
+     "text": "Has Room: Gemcutter's Workshop (Tier 1)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_currency_vault_1",
+     "text": "Has Room: Vault (Tier 1)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
        }
       ]
      }
@@ -186,45 +390,130 @@
       "options": [
        {
         "id": 1,
-        "text": "Open"
+        "text": "Open Room"
        },
        {
         "id": 2,
-        "text": "Obstructed"
+        "text": "Closed Room"
        }
       ]
      }
     },
     {
-     "id": "pseudo.pseudo_temple_boss_minions_2",
-     "text": "Has Room: Automaton Lab (Tier 2)",
+     "id": "pseudo.pseudo_temple_workshop_1",
+     "text": "Has Room: Workshop (Tier 1)",
      "type": "pseudo",
      "option": {
       "options": [
        {
         "id": 1,
-        "text": "Open"
+        "text": "Open Room"
        },
        {
         "id": 2,
-        "text": "Obstructed"
+        "text": "Closed Room"
        }
       ]
      }
     },
     {
-     "id": "pseudo.pseudo_temple_chests_3",
-     "text": "Has Room: Museum of Artefacts (Tier 3)",
+     "id": "pseudo.pseudo_temple_empowering_room_1",
+     "text": "Has Room: Shrine of Empowerment (Tier 1)",
      "type": "pseudo",
      "option": {
       "options": [
        {
         "id": 1,
-        "text": "Open"
+        "text": "Open Room"
        },
        {
         "id": 2,
-        "text": "Obstructed"
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_healing_room_1",
+     "text": "Has Room: Pools of Restoration (Tier 1)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_boss_minions_1",
+     "text": "Has Room: Hatchery (Tier 1)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_boss_fire_1",
+     "text": "Has Room: Flame Workshop (Tier 1)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_boss_lightning_1",
+     "text": "Has Room: Lightning Workshop (Tier 1)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_poison_room_2",
+     "text": "Has Room: Cultivar Chamber (Tier 2)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
        }
       ]
      }
@@ -237,45 +526,181 @@
       "options": [
        {
         "id": 1,
-        "text": "Open"
+        "text": "Open Room"
        },
        {
         "id": 2,
-        "text": "Obstructed"
+        "text": "Closed Room"
        }
       ]
      }
     },
     {
-     "id": "pseudo.pseudo_temple_workshop_2",
-     "text": "Has Room: Engineering Department (Tier 2)",
+     "id": "pseudo.pseudo_temple_storm_room_2",
+     "text": "Has Room: Hurricane Engine (Tier 2)",
      "type": "pseudo",
      "option": {
       "options": [
        {
         "id": 1,
-        "text": "Open"
+        "text": "Open Room"
        },
        {
         "id": 2,
-        "text": "Obstructed"
+        "text": "Closed Room"
        }
       ]
      }
     },
     {
-     "id": "pseudo.pseudo_temple_halls",
-     "text": "Has Room: Halls",
+     "id": "pseudo.pseudo_temple_trap_room_2",
+     "text": "Has Room: Temple Defense Workshop (Tier 2)",
      "type": "pseudo",
      "option": {
       "options": [
        {
         "id": 1,
-        "text": "Open"
+        "text": "Open Room"
        },
        {
         "id": 2,
-        "text": "Obstructed"
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_cartography_room_2",
+     "text": "Has Room: Office of Cartography (Tier 2)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_queens_chambers_2",
+     "text": "Has Room: Cradle of Creation (Tier 2)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_chests_2",
+     "text": "Has Room: Warehouses (Tier 2)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_corruption_room_2",
+     "text": "Has Room: Catalyst of Corruption (Tier 2)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_explosives_room_2",
+     "text": "Has Room: Demolition Lab (Tier 2)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_armour_room_2",
+     "text": "Has Room: Armoury (Tier 2)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_weapon_room_2",
+     "text": "Has Room: Arena of Valour (Tier 2)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_breeding_room_2",
+     "text": "Has Room: Barracks (Tier 2)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
        }
       ]
      }
@@ -288,28 +713,861 @@
       "options": [
        {
         "id": 1,
-        "text": "Open"
+        "text": "Open Room"
        },
        {
         "id": 2,
-        "text": "Obstructed"
+        "text": "Closed Room"
        }
       ]
      }
     },
     {
-     "id": "pseudo.pseudo_temple_apex",
-     "text": "Has Room: Apex of Atzoatl",
+     "id": "pseudo.pseudo_temple_gem_room_2",
+     "text": "Has Room: Department of Thaumaturgy (Tier 2)",
      "type": "pseudo",
      "option": {
       "options": [
        {
         "id": 1,
-        "text": "Open"
+        "text": "Open Room"
        },
        {
         "id": 2,
-        "text": "Obstructed"
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_currency_vault_2",
+     "text": "Has Room: Treasury (Tier 2)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_trinket_room_2",
+     "text": "Has Room: Jewellery Forge (Tier 2)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_workshop_2",
+     "text": "Has Room: Engineering Department (Tier 2)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_empowering_room_2",
+     "text": "Has Room: Sanctum of Unity (Tier 2)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_healing_room_2",
+     "text": "Has Room: Sanctum of Vitality (Tier 2)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_boss_minions_2",
+     "text": "Has Room: Automaton Lab (Tier 2)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_boss_fire_2",
+     "text": "Has Room: Royal Forge (Tier 2)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_boss_lightning_2",
+     "text": "Has Room: Grand Reactor (Tier 2)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_poison_room_3",
+     "text": "Has Room: Toxic Grove (Tier 3)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_sacrifice_room_3",
+     "text": "Has Room: Apex of Ascension (Tier 3)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_storm_room_3",
+     "text": "Has Room: Storm of Corruption (Tier 3)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_trap_room_3",
+     "text": "Has Room: Defense Research Lab (Tier 3)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_cartography_room_3",
+     "text": "Has Room: Atlas of Worlds (Tier 3)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_queens_chambers_3",
+     "text": "Has Room: Cradle of Creation (Tier 3)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_chests_3",
+     "text": "Has Room: Museum of Artefacts (Tier 3)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_corruption_room_3",
+     "text": "Has Room: Locus of Corruption (Tier 3)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_explosives_room_3",
+     "text": "Has Room: Shrine of Unmaking (Tier 3)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_armour_room_3",
+     "text": "Has Room: Chamber of Iron (Tier 3)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_weapon_room_3",
+     "text": "Has Room: Hall of Champions (Tier 3)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_breeding_room_3",
+     "text": "Has Room: Hall of War (Tier 3)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_breach_room_3",
+     "text": "Has Room: House of the Others (Tier 3)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_gem_room_3",
+     "text": "Has Room: Doryani's Institute (Tier 3)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_currency_vault_3",
+     "text": "Has Room: Wealth of the Vaal (Tier 3)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_trinket_room_3",
+     "text": "Has Room: Glittering Halls (Tier 3)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_workshop_3",
+     "text": "Has Room: Factory (Tier 3)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_empowering_room_3",
+     "text": "Has Room: Temple Nexus (Tier 3)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_healing_room_3",
+     "text": "Has Room: Sanctum of Immortality (Tier 3)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_boss_minions_3",
+     "text": "Has Room: Hybridisation Chamber (Tier 3)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_boss_fire_3",
+     "text": "Has Room: Crucible of Flame (Tier 3)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_boss_lightning_3",
+     "text": "Has Room: Conduit of Lightning (Tier 3)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_chasm_room",
+     "text": "Has Room: Chasm",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_passageways",
+     "text": "Has Room: Passageways",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_halls",
+     "text": "Has Room: Halls",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_tunnels",
+     "text": "Has Room: Tunnels",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_the_pits",
+     "text": "Has Room: Pits",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_banquet_hall",
+     "text": "Has Room: Banquet Hall",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_tombs",
+     "text": "Has Room: Tombs",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_antechamber",
+     "text": "Has Room: Antechamber",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_cellar",
+     "text": "Has Room: Cellar",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_cloister",
+     "text": "Has Room: Cloister",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_torment_1",
+     "text": "Has Room: Torment Cells (Tier 1)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_torment_2",
+     "text": "Has Room: Torture Cages (Tier 2)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_torment_3",
+     "text": "Has Room: Sadist's Den (Tier 3)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_strongbox_1",
+     "text": "Has Room: Strongbox Chamber (Tier 1)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_strongbox_2",
+     "text": "Has Room: Hall of Locks (Tier 2)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_strongbox_3",
+     "text": "Has Room: Court of Sealed Death (Tier 3)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_legion_1",
+     "text": "Has Room: Hall of Mettle (Tier 1)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_legion_2",
+     "text": "Has Room: Hall of Heroes (Tier 2)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pseudo.pseudo_temple_legion_3",
+     "text": "Has Room: Hall of Legends (Tier 3)",
+     "type": "pseudo",
+     "option": {
+      "options": [
+       {
+        "id": 1,
+        "text": "Open Room"
+       },
+       {
+        "id": 2,
+        "text": "Closed Room"
        }
       ]
      }
@@ -326,8 +1584,8 @@
      "type": "explicit"
     },
     {
-     "id": "explicit.stat_1050105434",
-     "text": "+# to maximum Mana",
+     "id": "explicit.stat_4220027924",
+     "text": "+#% to Cold Resistance",
      "type": "explicit"
     },
     {
@@ -336,8 +1594,8 @@
      "type": "explicit"
     },
     {
-     "id": "explicit.stat_4220027924",
-     "text": "+#% to Cold Resistance",
+     "id": "explicit.stat_1050105434",
+     "text": "+# to maximum Mana",
      "type": "explicit"
     },
     {
@@ -432,8 +1690,8 @@
      "type": "implicit"
     },
     {
-     "id": "implicit.stat_4220027924",
-     "text": "+#% to Cold Resistance",
+     "id": "implicit.stat_2300185227",
+     "text": "+# to Dexterity and Intelligence",
      "type": "implicit"
     },
     {
@@ -442,28 +1700,18 @@
      "type": "implicit"
     },
     {
+     "id": "implicit.stat_4220027924",
+     "text": "+#% to Cold Resistance",
+     "type": "implicit"
+    },
+    {
      "id": "implicit.stat_328541901",
      "text": "+# to Intelligence",
      "type": "implicit"
     },
     {
-     "id": "implicit.stat_2300185227",
-     "text": "+# to Dexterity and Intelligence",
-     "type": "implicit"
-    },
-    {
      "id": "implicit.stat_1050105434",
      "text": "+# to maximum Mana",
-     "type": "implicit"
-    },
-    {
-     "id": "implicit.stat_3023957681",
-     "text": "#% chance to gain Onslaught for 4 seconds on Kill",
-     "type": "implicit"
-    },
-    {
-     "id": "implicit.stat_1004011302",
-     "text": "#% increased Cooldown Recovery Rate",
      "type": "implicit"
     },
     {
@@ -474,6 +1722,16 @@
     {
      "id": "implicit.stat_2563183002|4",
      "text": "Map contains Drox's Citadel",
+     "type": "implicit"
+    },
+    {
+     "id": "implicit.stat_3023957681",
+     "text": "#% chance to gain Onslaught for 4 seconds on Kill",
+     "type": "implicit"
+    },
+    {
+     "id": "implicit.stat_1004011302",
+     "text": "#% increased Cooldown Recovery Rate",
      "type": "implicit"
     }
    ]
@@ -504,6 +1762,11 @@
      "type": "fractured"
     },
     {
+     "id": "fractured.stat_328541901",
+     "text": "+# to Intelligence",
+     "type": "fractured"
+    },
+    {
      "id": "fractured.stat_3372524247",
      "text": "+#% to Fire Resistance",
      "type": "fractured"
@@ -511,11 +1774,6 @@
     {
      "id": "fractured.stat_1050105434",
      "text": "+# to maximum Mana",
-     "type": "fractured"
-    },
-    {
-     "id": "fractured.stat_328541901",
-     "text": "+# to Intelligence",
      "type": "fractured"
     },
     {

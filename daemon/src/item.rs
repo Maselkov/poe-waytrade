@@ -51,6 +51,8 @@ pub struct Item {
     pub map_props: Vec<(String, String)>,
     /// "Reward: Foil Mageblood" on a Valdo map.
     pub reward: Option<String>,
+    /// "Map Area: Desert Spring" on a Scrying Orb.
+    pub map_area: Option<String>,
     /// A Chronicle of Atzoatl's "Open Rooms:", as listed ("Toxic Grove
     /// (Tier 3)", "Halls"). Its obstructed rooms aren't in the temple.
     pub open_rooms: Vec<String>,
@@ -650,6 +652,8 @@ pub fn parse(text: &str) -> Option<Item> {
             item.spirit = property_number(v);
         } else if let Some(v) = line.strip_prefix("Reward: ") {
             item.reward = Some(v.to_string());
+        } else if let Some(v) = line.strip_prefix("Map Area: ") {
+            item.map_area = Some(v.to_string());
         }
         if let Some((label, value)) = line.split_once(": ")
             && MAP_PROPS.contains(&label)
