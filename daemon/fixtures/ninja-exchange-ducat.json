@@ -1,0 +1,52 @@
+{
+ "core": {
+  "items": [
+   {
+    "id": "chaos",
+    "name": "Chaos Orb",
+    "category": "Currency",
+    "detailsId": "chaos-orb"
+   },
+   {
+    "id": "divine",
+    "name": "Divine Orb",
+    "category": "Currency",
+    "detailsId": "divine-orb"
+   }
+  ],
+  "rates": {
+   "divine": 0.003919
+  },
+  "primary": "chaos",
+  "secondary": "divine"
+ },
+ "lines": [
+  {
+   "id": "merricks-ducat",
+   "primaryValue": 415.8,
+   "volumePrimaryValue": 762.3,
+   "maxVolumeCurrency": "chaos",
+   "maxVolumeRate": 0.002405,
+   "sparkline": {
+    "totalChange": 17.08,
+    "data": [
+     7.13,
+     12.82,
+     14.07,
+     22.47,
+     25.45,
+     19.59,
+     17.08
+    ]
+   }
+  }
+ ],
+ "items": [
+  {
+   "id": "merricks-ducat",
+   "name": "Merrick's Ducat",
+   "category": "Ducats",
+   "detailsId": "merricks-ducat"
+  }
+ ]
+}

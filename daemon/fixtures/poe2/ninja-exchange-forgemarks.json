@@ -1,0 +1,59 @@
+{
+ "core": {
+  "items": [
+   {
+    "id": "divine",
+    "name": "Divine Orb",
+    "category": "Currency",
+    "detailsId": "divine-orb"
+   },
+   {
+    "id": "exalted",
+    "name": "Exalted Orb",
+    "category": "Currency",
+    "detailsId": "exalted-orb"
+   },
+   {
+    "id": "chaos",
+    "name": "Chaos Orb",
+    "category": "Currency",
+    "detailsId": "chaos-orb"
+   }
+  ],
+  "rates": {
+   "exalted": 146.1,
+   "chaos": 26.25
+  },
+  "primary": "divine",
+  "secondary": "chaos"
+ },
+ "lines": [
+  {
+   "id": "bloodvial-of-eldra",
+   "primaryValue": 0.2874,
+   "volumePrimaryValue": 121.0,
+   "maxVolumeCurrency": "chaos",
+   "maxVolumeRate": 0.1325,
+   "sparkline": {
+    "totalChange": 88.62,
+    "data": [
+     null,
+     null,
+     null,
+     0,
+     4.45,
+     27.28,
+     88.62
+    ]
+   }
+  }
+ ],
+ "items": [
+  {
+   "id": "bloodvial-of-eldra",
+   "name": "Bloodvial of Eldra",
+   "category": "Forgemarks",
+   "detailsId": "bloodvial-of-eldra"
+  }
+ ]
+}

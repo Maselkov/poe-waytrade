@@ -128,6 +128,9 @@ pub fn lookup(db: &PriceDb, item: &Item) -> Outcome {
         };
     }
 
+    if let Some(outcome) = forbidden_price(db, item) {
+        return outcome;
+    }
     if item.rarity == "Unique" {
         let lines = match &item.name {
             Some(name) => db.items.get(name),
@@ -172,6 +175,15 @@ pub fn lookup(db: &PriceDb, item: &Item) -> Outcome {
             Outcome::NotFound("No poe.ninja price for this temple".into())
         } else {
             found(title, prices)
+        };
+    }
+
+    // Scrying Orbs: a line per map area.
+    if let Some(area) = item.map_area.as_ref().filter(|_| item.base == "Scrying Orb") {
+        let title = format!("{} ({area})", item.base);
+        return match db.scrying.get(area) {
+            Some(line) => found(title, vec![line_price(db, line)]),
+            None => Outcome::NotFound(format!("No poe.ninja price for {title}")),
         };
     }
 
@@ -235,6 +247,13 @@ pub fn lookup(db: &PriceDb, item: &Item) -> Outcome {
         return found(title, prices);
     }
 
+    // A white Precursor Tablet has no mods to search by.
+    if item.rarity == "Normal"
+        && let Some(price) = tablet_price(db, item)
+    {
+        return found(title, vec![price]);
+    }
+
     if matches!(item.rarity.as_str(), "Rare" | "Magic" | "Normal") {
         return Outcome::Unsupported("No trade search for this kind of item".into());
     }
@@ -253,6 +272,9 @@ pub fn base_prices(db: &PriceDb, item: &Item) -> Vec<Price> {
     }
     if item.base.contains("Cluster Jewel") && matches!(item.rarity.as_str(), "Normal" | "Magic") {
         return cluster_price(db, item).into_iter().collect();
+    }
+    if let Some(price) = tablet_price(db, item) {
+        return vec![price];
     }
     let plain = item.rarity == "Normal" && !item.corrupted && !item.fractured_item && !item.synthesised;
     let Some(ilvl) = item.item_level.filter(|&l| plain && l >= 82) else { return Vec::new() };
@@ -277,6 +299,39 @@ pub fn base_prices(db: &PriceDb, item: &Item) -> Vec<Price> {
     })
     .into_iter()
     .collect()
+}
+
+/// A Forbidden Flame's or Flesh's price, by the passive it allocates
+/// ("Allocates Essence Glutton if you have the matching modifier on
+/// Forbidden Flesh"). None for anything else, or one without that line
+/// (unidentified), which is priced as any other unique.
+fn forbidden_price(db: &PriceDb, item: &Item) -> Option<Outcome> {
+    let name = item.name.as_deref().filter(|n| *n == "Forbidden Flame" || *n == "Forbidden Flesh")?;
+    if item.rarity != "Unique" {
+        return None;
+    }
+    let passive = item.mods.iter().find_map(|m| {
+        let rest = m.text.strip_prefix("Allocates ")?;
+        rest.split_once(" if you have the matching modifier on Forbidden ").map(|(passive, _)| passive)
+    })?;
+    let title = name.to_string();
+    Some(match db.forbidden.get(&(name.to_string(), passive.to_string())) {
+        Some(line) => {
+            let mut price = line_price(db, line);
+            price.label = passive.to_string();
+            found(title, vec![price])
+        }
+        None => Outcome::NotFound(format!("No poe.ninja price for a {name} with {passive}")),
+    })
+}
+
+/// A PoE2 Precursor Tablet's price by its base and rarity: poe.ninja's
+/// line for any tablet of those, whatever its mods.
+fn tablet_price(db: &PriceDb, item: &Item) -> Option<Price> {
+    let line = db.tablets.get(&item.base)?.iter().find(|l| l.variant.as_deref() == Some(item.rarity.as_str()))?;
+    let mut price = line_price(db, line);
+    price.label = format!("any {}", item.rarity.to_lowercase());
+    Some(price)
 }
 
 /// A map base poe.ninja prices on its own, whatever its tier and mods.
@@ -1511,6 +1566,133 @@ pub(crate) mod tests {
             "Item Class: Body Armours\nRarity: {rarity}\nVaal Regalia\n--------\nItem Level: {ilvl}\n--------\n{extra}"
         );
         base_prices(&fixture_db(), &parse(&text).unwrap()).into_iter().map(|p| (p.label, p.chaos)).collect()
+    }
+
+    const FORBIDDEN_FLAME: &str = "Item Class: Jewels\nRarity: Unique\nForbidden Flame\nCrimson Jewel\n--------\n\
+        Limited to: 1\n--------\nRequirements:\nClass:: Witch\n--------\nItem Level: 85\n--------\n\
+        Allocates Essence Glutton if you have the matching modifier on Forbidden Flesh\n--------\n\
+        The minds of those studied utterly by the Cleansing Fire\ncontinue to think and dream and beg for silence...\n\
+        --------\nPlace into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.\n\
+        --------\nCorrupted\n";
+
+    /// Forbidden Flame and Flesh: by the passive they allocate, each its own.
+    #[test]
+    fn forbidden_jewel_by_passive() {
+        let flame = chaos(&line("ForbiddenJewel", "Essence Glutton", |l| l["variant"] == "Forbidden Flame"));
+        assert_eq!(look(FORBIDDEN_FLAME), vec![("Essence Glutton".to_string(), flame)]);
+        let flesh_text = FORBIDDEN_FLAME
+            .replace("\nForbidden Flame\n", "\nForbidden Flesh\n")
+            .replace("on Forbidden Flesh", "on Forbidden Flame");
+        let flesh = chaos(&line("ForbiddenJewel", "Essence Glutton", |l| l["variant"] == "Forbidden Flesh"));
+        assert_eq!(look(&flesh_text), vec![("Essence Glutton".to_string(), flesh)]);
+        // A passive poe.ninja has no line for: no price, not the jewel's
+        // line for every passive.
+        let other = FORBIDDEN_FLAME.replace("Essence Glutton", "Nine Lives");
+        assert!(matches!(lookup(&fixture_db(), &parse(&other).unwrap()), Outcome::NotFound(_)));
+    }
+
+    const SCREAMS: &str = "Item Class: Belts\nRarity: Unique\nScreams of the Desiccated\nLeather Belt\n--------\n\
+        Requirements:\nLevel: 56\n--------\nItem Level: 86\n--------\n+38 to maximum Life (implicit)\n--------\n\
+        Players have Acceleration Shrine Buff while affected by no Flasks\n+25 to Intelligence\n\
+        +33% to Chaos Resistance\n";
+
+    /// Screams of the Desiccated: by its shrine buffs.
+    #[test]
+    fn shrine_belt_by_its_buffs() {
+        let pick = |variant: &str| chaos(&line("ShrineBelt", "Screams of the Desiccated", |l| l["variant"] == variant));
+        assert_eq!(look(SCREAMS), vec![("Acceleration".to_string(), pick("Acceleration"))]);
+        let two =
+            SCREAMS.replace("Flasks\n+25", "Flasks\nPlayers have Massive Shrine Buff while affected by no Flasks\n+25");
+        assert_eq!(look(&two), vec![("Acceleration, Massive".to_string(), pick("Acceleration, Massive"))]);
+    }
+
+    /// Scrying Orbs: by their map area.
+    #[test]
+    fn scrying_orb_by_map_area() {
+        let orb = |area: &str| {
+            format!(
+                "Item Class: Stackable Currency\nRarity: Currency\nScrying Orb\n--------\nMap Area: {area}\n--------\n\
+                 Scries a Map on your Atlas\n--------\nRight click on this item then left click a Map on your Atlas.\n"
+            )
+        };
+        let item = parse(&orb("Desert Spring")).unwrap();
+        assert_eq!(item.map_area.as_deref(), Some("Desert Spring"));
+        let Outcome::Found { title, prices } = lookup(&fixture_db(), &item) else { panic!("no price") };
+        assert_eq!(title, "Scrying Orb (Desert Spring)");
+        assert_eq!(prices[0].chaos, chaos(&line("ScryingOrb", "Desert Spring", |_| true)));
+        assert!(matches!(lookup(&fixture_db(), &parse(&orb("Nowhere")).unwrap()), Outcome::NotFound(_)));
+    }
+
+    /// Ducats and Enshrouding Crystals: priced like currency.
+    #[test]
+    fn ducats_and_crystals() {
+        let db = fixture_db();
+        for (json, class) in [
+            (include_str!("../fixtures/ninja-exchange-ducat.json"), "Stackable Currency"),
+            (include_str!("../fixtures/ninja-exchange-crystal.json"), "Stackable Currency"),
+        ] {
+            let raw: Value = serde_json::from_str(json).unwrap();
+            let name = raw["items"][0]["name"].as_str().unwrap();
+            let text = format!("Item Class: {class}\nRarity: Currency\n{name}\n--------\nStack Size: 1/10\n");
+            let Outcome::Found { prices, .. } = lookup(&db, &parse(&text).unwrap()) else { panic!("{name}: no price") };
+            assert!((prices[0].chaos - raw["lines"][0]["primaryValue"].as_f64().unwrap()).abs() < 1e-9, "{prices:?}");
+        }
+    }
+
+    /// PoE2's unique relics, as uniques.
+    #[test]
+    fn poe2_unique_relic() {
+        let db = crate::ninja::tests::poe2_fixture_db();
+        let raw: Value = serde_json::from_str(include_str!("../fixtures/poe2/ninja-unique-relics.json")).unwrap();
+        // Built from a trade listing's mods.
+        let text = "Item Class: Relics\nRarity: Unique\nThe Last Flame\nIncense Relic\n--------\nItem Level: 82\n\
+            --------\nZarokh, the Temporal drops Temporalis\nDamage taken cannot be Absorbed\nMaximum Honour is 1\n\
+            Cannot be used with Trials below level 80\nThis item is destroyed when applied to a Trial\n--------\n\
+            Place this item on the Relic Altar at the start of the Trial of the Sekhemas\n";
+        let Outcome::Found { prices, .. } = lookup(&db, &parse(text).unwrap()) else { panic!("no price") };
+        let divines = raw["lines"][0]["primaryValue"].as_f64().unwrap();
+        assert_eq!(prices.len(), 1, "{prices:?}");
+        assert!((prices[0].divine - divines).abs() < 1e-9, "{prices:?}");
+    }
+
+    /// PoE2's Precursor Tablets: by base and rarity. A white one on its
+    /// own, the others next to their trade filters.
+    #[test]
+    fn poe2_tablet_by_rarity() {
+        let db = crate::ninja::tests::poe2_fixture_db();
+        let raw: Value = serde_json::from_str(include_str!("../fixtures/poe2/ninja-precursor-tablets.json")).unwrap();
+        let want = |rarity: &str| {
+            raw["lines"].as_array().unwrap().iter().find(|l| l["variant"] == rarity).unwrap()["primaryValue"]
+                .as_f64()
+                .unwrap()
+        };
+        let tablet = |rarity: &str| {
+            parse(&format!(
+                "Item Class: Tablet\nRarity: {rarity}\nDelirium Tablet\n--------\nItem Level: 79\n--------\n\
+                 Adds a Mirror of Delirium to a Map\n10 uses remaining (implicit)\n"
+            ))
+            .unwrap()
+        };
+        let Outcome::Found { prices, .. } = lookup(&db, &tablet("Normal")) else { panic!("no price") };
+        assert_eq!(prices[0].label, "any normal");
+        assert!((prices[0].divine - want("Normal")).abs() < 1e-9, "{prices:?}");
+        let rare = base_prices(&db, &tablet("Rare"));
+        assert_eq!(rare.len(), 1);
+        assert!((rare[0].divine - want("Rare")).abs() < 1e-9, "{rare:?}");
+    }
+
+    /// PoE2's Forgemarks and Bloodmarks: priced like currency.
+    #[test]
+    fn poe2_forgemark() {
+        let db = crate::ninja::tests::poe2_fixture_db();
+        let raw: Value = serde_json::from_str(include_str!("../fixtures/poe2/ninja-exchange-forgemarks.json")).unwrap();
+        let name = raw["items"][0]["name"].as_str().unwrap();
+        let text = format!("Item Class: Stackable Currency\nRarity: Currency\n{name}\n--------\nStack Size: 1/10\n");
+        let Outcome::Found { prices, .. } = lookup(&db, &parse(&text).unwrap()) else { panic!("{name}: no price") };
+        // In exalted, by its own reply's rate.
+        let exalted =
+            raw["lines"][0]["primaryValue"].as_f64().unwrap() * raw["core"]["rates"]["exalted"].as_f64().unwrap();
+        assert!((prices[0].chaos - exalted).abs() < 1e-6, "{prices:?}");
     }
 
     /// A lineage support gem is priced by the currency exchange.

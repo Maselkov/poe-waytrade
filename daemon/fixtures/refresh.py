@@ -174,6 +174,16 @@ def main():
         "items": [slim(i) for i in ex["items"] if i["id"] in ids],
     })
 
+    # Exchange categories priced like currency, by name: one of each.
+    for kind, name in [("Ducat", "ninja-exchange-ducat.json"), ("EnshroudingCrystal", "ninja-exchange-crystal.json")]:
+        ex = get(f"{NINJA}/economy/exchange/current/overview?league={q}&type={kind}")
+        ids = {line["id"] for line in ex["lines"][:1]}
+        save(name, {
+            "core": slim(ex["core"]) | {"items": [slim(i) for i in ex["core"].get("items", [])]},
+            "lines": [slim(line) for line in ex["lines"] if line["id"] in ids],
+            "items": [slim(i) for i in ex["items"] if i["id"] in ids],
+        })
+
     for kind, name, keep in [
         ("UniqueArmour", "ninja-unique-armour.json",
          lambda line: line["name"] in ("Queen of the Forest", "Foulborn Queen of the Forest", "Ralakesh's Impatience")
@@ -201,9 +211,18 @@ def main():
          lambda line: line["name"] == "Blight-ravaged Map (Tier 16)"),
         # Temples: a line per room, every one.
         ("IncursionTemple", "ninja-incursion-temple.json", lambda line: True),
+        # Forbidden Flame and Flesh: a line per passive they allocate.
+        ("ForbiddenJewel", "ninja-forbidden-jewel.json",
+         lambda line: line["name"] in ("Essence Glutton", "Liege of the Primordial")),
+        # Screams of the Desiccated: a line per shrine buff or two.
+        ("ShrineBelt", "ninja-shrine-belt.json",
+         lambda line: line["variant"] in ("Acceleration", "Diamond", "Acceleration, Massive")),
+        # Scrying Orbs: a line per map area.
+        ("ScryingOrb", "ninja-scrying-orb.json", lambda line: line["name"] in ("Desert Spring", "Strand")),
     ]:
         ov = get(f"{NINJA}/economy/stash/current/item/overview?league={q}&type={kind}")
-        lines = [slim(line, mods=kind.startswith("Unique")) for line in ov["lines"] if keep(line)]
+        mods = kind.startswith("Unique") or kind == "ShrineBelt"
+        lines = [slim(line, mods=mods) for line in ov["lines"] if keep(line)]
         # Viscera have a line per implicit: the most listed are enough.
         lines.sort(key=lambda line: -(line.get("listingCount") or 0))
         save(name, {"lines": lines[:12]} if kind == "Viscera" else {"lines": lines})
@@ -297,6 +316,23 @@ def main_poe2():
     save("poe2/ninja-unique-armours.json", {
         "core": slim(ov["core"]) | {"items": [slim(i) for i in ov["core"].get("items", [])]},
         "lines": [slim(line, mods=True) for line in keep],
+    })
+    # Relics' uniques, and Precursor Tablets: a line per base and rarity.
+    for kind, name, wanted in [
+        ("UniqueSanctumRelics", "poe2/ninja-unique-relics.json", lambda line: line["name"] == "The Last Flame"),
+        ("PrecursorTablets", "poe2/ninja-precursor-tablets.json", lambda line: line["name"] == "Delirium Tablet"),
+    ]:
+        ov = get(f"{NINJA2}/economy/stash/current/item/overview?league={q}&type={kind}")
+        save(name, {
+            "core": slim(ov["core"]) | {"items": [slim(i) for i in ov["core"].get("items", [])]},
+            "lines": [slim(line, mods=True) for line in ov["lines"] if wanted(line)],
+        })
+    ex = get(f"{NINJA2}/economy/exchange/current/overview?league={q}&type=Forgemarks")
+    ids = {line["id"] for line in ex["lines"][:1]}
+    save("poe2/ninja-exchange-forgemarks.json", {
+        "core": slim(ex["core"]) | {"items": [slim(i) for i in ex["core"].get("items", [])]},
+        "lines": [slim(line) for line in ex["lines"] if line["id"] in ids],
+        "items": [slim(i) for i in ex["items"] if i["id"] in ids],
     })
     # Histories (history.rs): Atziri's Step's has days missing.
     step = next(line for line in keep if line["name"] == "Atziri's Step")

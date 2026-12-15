@@ -39,6 +39,8 @@ const EXCHANGE_TYPES: &[&str] = &[
     "AllflameEmber",
     "Astrolabe",
     "Thread",
+    "Ducat",
+    "EnshroudingCrystal",
 ];
 
 /// PoE2's exchange categories.
@@ -58,6 +60,7 @@ const POE2_EXCHANGE_TYPES: &[&str] = &[
     "Verisium",
     "Ultimatum",
     "SoulCores",
+    "Forgemarks",
 ];
 
 fn exchange_types() -> &'static [&'static str] {
@@ -76,6 +79,8 @@ const POE2_ITEM_TYPES: &[&str] = &[
     "UniqueCharms",
     "UniqueJewels",
     "UniqueTablets",
+    "UniqueSanctumRelics",
+    "PrecursorTablets",
 ];
 
 fn item_types() -> &'static [&'static str] {
@@ -108,6 +113,10 @@ const ITEM_TYPES: &[&str] = &[
     "ValdoMap",
     "Corpse",
     "IncursionTemple",
+    // After UniqueAccessory: its lines replace Screams of the Desiccated's.
+    "ShrineBelt",
+    "ForbiddenJewel",
+    "ScryingOrb",
 ];
 
 #[derive(Deserialize)]
@@ -274,6 +283,13 @@ pub struct PriceDb {
     /// Chronicles of Atzoatl by room ("Doryani's Institute (Tier 3)",
     /// "Halls"): a line per room, the price of a temple with it open.
     pub temple_rooms: HashMap<String, ItemLine>,
+    /// Forbidden Flame and Flesh by (name, passive they allocate):
+    /// ("Forbidden Flame", "Liege of the Primordial").
+    pub forbidden: HashMap<(String, String), ItemLine>,
+    /// Scrying Orbs by their map area ("Desert Spring").
+    pub scrying: HashMap<String, ItemLine>,
+    /// PoE2's Precursor Tablets by base, a line per rarity (the variant).
+    pub tablets: HashMap<String, Vec<ItemLine>>,
 }
 
 impl PriceDb {
@@ -291,6 +307,9 @@ impl PriceDb {
             clusters: HashMap::new(),
             valdo: HashMap::new(),
             temple_rooms: HashMap::new(),
+            forbidden: HashMap::new(),
+            scrying: HashMap::new(),
+            tablets: HashMap::new(),
         }
     }
 
@@ -375,6 +394,40 @@ impl PriceDb {
             for line in ov.lines {
                 self.temple_rooms.insert(line.name.clone(), line);
             }
+            return;
+        }
+        // Named by the passive they allocate, the jewel's name the variant.
+        if kind == "ForbiddenJewel" {
+            for line in ov.lines {
+                if let Some(jewel) = line.variant.clone() {
+                    self.forbidden.insert((jewel, line.name.clone()), line);
+                }
+            }
+            return;
+        }
+        // Named by their map area.
+        if kind == "ScryingOrb" {
+            for line in ov.lines {
+                self.scrying.insert(line.name.clone(), line);
+            }
+            return;
+        }
+        if kind == "PrecursorTablets" {
+            for line in ov.lines {
+                let base = line.base_type.clone().unwrap_or_else(|| line.name.clone());
+                self.tablets.entry(base).or_default().push(line);
+            }
+            return;
+        }
+        // Screams of the Desiccated by its shrine buffs: these lines take
+        // the place of UniqueAccessory's one, which lists every buff. Not
+        // an unidentified one's: it could have any.
+        if kind == "ShrineBelt" {
+            let mut by_name: HashMap<String, Vec<ItemLine>> = HashMap::new();
+            for line in ov.lines {
+                by_name.entry(line.name.clone()).or_default().push(line);
+            }
+            self.items.extend(by_name);
             return;
         }
         if kind == "ValdoMap" {
@@ -546,6 +599,9 @@ pub(crate) mod tests {
         ("Corpse", include_str!("../fixtures/ninja-corpse.json")),
         ("BlightRavagedMap", include_str!("../fixtures/ninja-blight-ravaged-map.json")),
         ("IncursionTemple", include_str!("../fixtures/ninja-incursion-temple.json")),
+        ("ShrineBelt", include_str!("../fixtures/ninja-shrine-belt.json")),
+        ("ForbiddenJewel", include_str!("../fixtures/ninja-forbidden-jewel.json")),
+        ("ScryingOrb", include_str!("../fixtures/ninja-scrying-orb.json")),
     ];
 
     /// A price list built from the fixtures the way `fetch` builds it.
@@ -553,6 +609,10 @@ pub(crate) mod tests {
         let mut db = PriceDb::new("Fixture");
         // Currency last: its divine rate is the one the tests check.
         db.add_exchange("Fragment", serde_json::from_str(FRAGMENTS).expect("fragment overview"), "chaos");
+        let ducat = include_str!("../fixtures/ninja-exchange-ducat.json");
+        db.add_exchange("Ducat", serde_json::from_str(ducat).expect("ducat overview"), "chaos");
+        let crystal = include_str!("../fixtures/ninja-exchange-crystal.json");
+        db.add_exchange("EnshroudingCrystal", serde_json::from_str(crystal).expect("crystal overview"), "chaos");
         db.add_exchange("Currency", serde_json::from_str(EXCHANGE).expect("exchange overview"), "chaos");
         for (kind, json) in ITEMS {
             let ov: ItemOverview = serde_json::from_str(json).unwrap_or_else(|e| panic!("{kind} overview: {e}"));
@@ -564,10 +624,17 @@ pub(crate) mod tests {
     /// PoE2's price list from its fixtures, read as `fetch` reads them.
     pub(crate) fn poe2_fixture_db() -> PriceDb {
         let mut db = PriceDb::new("Fixture");
+        // Captured apart from Currency: its divine rate mustn't be the last.
+        let forgemarks = include_str!("../fixtures/poe2/ninja-exchange-forgemarks.json");
+        db.add_exchange("Forgemarks", serde_json::from_str(forgemarks).unwrap(), "exalted");
         let exchange = include_str!("../fixtures/poe2/ninja-exchange-currency.json");
         db.add_exchange("Currency", serde_json::from_str(exchange).unwrap(), "exalted");
         let lineage = include_str!("../fixtures/poe2/ninja-exchange-lineage.json");
         db.add_exchange("LineageSupportGems", serde_json::from_str(lineage).unwrap(), "exalted");
+        let relics = include_str!("../fixtures/poe2/ninja-unique-relics.json");
+        db.add_items("UniqueSanctumRelics", serde_json::from_str(relics).unwrap(), "exalted");
+        let tablets = include_str!("../fixtures/poe2/ninja-precursor-tablets.json");
+        db.add_items("PrecursorTablets", serde_json::from_str(tablets).unwrap(), "exalted");
         let armours = include_str!("../fixtures/poe2/ninja-unique-armours.json");
         db.add_items("UniqueArmours", serde_json::from_str(armours).unwrap(), "exalted");
         db
@@ -633,6 +700,18 @@ pub(crate) mod tests {
         let json = ITEMS.iter().find(|(k, _)| *k == kind).unwrap().1;
         let v: serde_json::Value = serde_json::from_str(json).unwrap();
         v["lines"].as_array().unwrap().iter().filter(|l| l["name"] == name).cloned().collect()
+    }
+
+    /// ShrineBelt's lines take the place of UniqueAccessory's one line.
+    #[test]
+    fn shrine_belt_lines_replace_the_unique() {
+        let mut db = fixture_db();
+        let generic = ItemLine { kind: "UniqueAccessory".into(), ..db.items["Screams of the Desiccated"][0].clone() };
+        db.items.insert("Screams of the Desiccated".into(), vec![generic]);
+        let ov = serde_json::from_str(include_str!("../fixtures/ninja-shrine-belt.json")).unwrap();
+        db.add_items("ShrineBelt", ov, "chaos");
+        let lines = &db.items["Screams of the Desiccated"];
+        assert!(lines.iter().all(|l| l.kind == "ShrineBelt"), "{lines:?}");
     }
 
     #[test]
@@ -722,7 +801,9 @@ pub(crate) mod tests {
             .flat_map(|m| m.values())
             .map(Vec::len)
             .sum::<usize>()
-            + db.temple_rooms.len();
+            + db.temple_rooms.len()
+            + db.forbidden.len()
+            + db.scrying.len();
         assert_eq!(kept, sent);
         let gem = &db.items["Arc"];
         assert!(gem.iter().all(|l| l.gem_level.is_some()), "gem lines without a level");
