@@ -3,8 +3,8 @@
 //! detection and line recognition, ~12 MB together).
 //!
 //! The models are looked for in POE_WAYTRADE_OCR_MODELS, then where the
-//! package installs them, then in our cache, where they're downloaded on
-//! first use.
+//! package or install.sh put them, then in our cache, where they're
+//! downloaded on first use.
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -20,6 +20,9 @@ const MODELS: [(&str, &str); 2] = [
 ];
 /// Where the package puts the models.
 const SYSTEM_DIR: &str = "/usr/share/poe-waytrade/ocrs";
+/// Where install.sh puts them, from the daemon's own folder: its prefix can
+/// be /usr/local or ~/.local.
+const BESIDE_EXE: &str = "../share/poe-waytrade/ocrs";
 /// Bigger than either model: a bad reply can't fill the disk.
 const MAX_MODEL: u64 = 64 << 20;
 
@@ -91,14 +94,22 @@ fn cache_dir() -> PathBuf {
     crate::trade::cache_dir().join("ocrs")
 }
 
-fn model_path(name: &str, url: &str) -> Result<PathBuf, String> {
+/// Where to look for the models, in order.
+fn model_dirs() -> Vec<PathBuf> {
     let mut dirs: Vec<PathBuf> = Vec::new();
     if let Some(dir) = std::env::var_os("POE_WAYTRADE_OCR_MODELS") {
         dirs.push(dir.into());
     }
     dirs.push(SYSTEM_DIR.into());
+    if let Some(bin) = std::env::current_exe().ok().and_then(|exe| exe.parent().map(Path::to_path_buf)) {
+        dirs.push(bin.join(BESIDE_EXE));
+    }
     dirs.push(cache_dir());
-    if let Some(found) = dirs.iter().map(|d| d.join(name)).find(|p| p.is_file()) {
+    dirs
+}
+
+fn model_path(name: &str, url: &str) -> Result<PathBuf, String> {
+    if let Some(found) = model_dirs().iter().map(|d| d.join(name)).find(|p| p.is_file()) {
         return Ok(found);
     }
     let path = cache_dir().join(name);
@@ -229,11 +240,8 @@ pub(crate) mod tests {
     /// The models, if they can be had: tests that need them skip otherwise
     /// (offline package builds without them).
     pub(crate) fn models_available() -> bool {
-        let found = MODELS.iter().all(|(name, _)| {
-            std::env::var_os("POE_WAYTRADE_OCR_MODELS").is_some_and(|d| Path::new(&d).join(name).is_file())
-                || Path::new(SYSTEM_DIR).join(name).is_file()
-                || cache_dir().join(name).is_file()
-        });
+        let dirs = model_dirs();
+        let found = MODELS.iter().all(|(name, _)| dirs.iter().any(|d| d.join(name).is_file()));
         if !found {
             eprintln!("OCR models not found: skipping (set POE_WAYTRADE_OCR_MODELS)");
         }

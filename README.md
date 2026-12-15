@@ -112,12 +112,48 @@ AUR:
 paru -S poe-waytrade
 ```
 
-On other distros (with a recent glibc), download the `x86_64.tar.gz` from the
-latest [release](https://github.com/Maselkov/poe-waytrade/releases) and
-unpack it over `/`:
+On Ubuntu (22.04 or newer) and Debian (12 or newer), download the `.deb`
+from the latest [release](https://github.com/Maselkov/poe-waytrade/releases)
+and install it:
 
 ```bash
-sudo tar -C / -xzf poe-waytrade-*-x86_64.tar.gz
+sudo apt install ./poe-waytrade_*_amd64.deb
+```
+
+On Fedora, download the `.rpm` and install it:
+
+```bash
+sudo dnf install ./poe-waytrade-*.x86_64.rpm
+```
+
+On openSUSE, install the same `.rpm` with
+`sudo zypper install --allow-unsigned-rpm ./poe-waytrade-*.x86_64.rpm`. To
+update, install a newer release's package the same way.
+
+On other distros (glibc 2.35 or newer), download the `x86_64.tar.gz`, unpack
+it, and run its install script. It installs into `/usr/local`:
+
+```bash
+tar -xzf poe-waytrade-*-x86_64.tar.gz
+```
+
+```bash
+sudo poe-waytrade-*-x86_64/install.sh
+```
+
+On SteamOS and other distros where `/usr` is read-only, install into
+`~/.local` instead, without `sudo`. The launch option in step 2 is then the
+full path the script prints, such as `/home/you/.local/bin/waytrade %command%`:
+
+```bash
+poe-waytrade-*-x86_64/install.sh --user
+```
+
+To update, run a newer release's script the same way. To uninstall, run the
+copy it keeps, with `--uninstall` (and `--user` for a `~/.local` install):
+
+```bash
+sudo /usr/local/share/poe-waytrade/install.sh --uninstall
 ```
 
 **2. Set the game's Steam launch options** (Properties → General):

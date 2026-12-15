@@ -16,7 +16,8 @@
 # PoE2 the daemon always runs with the game.
 #
 # The daemon's log goes to $XDG_STATE_HOME/poe-waytrade/daemon.log
-# (daemon-poe2.log for PoE2). POE_WAYTRADE_DAEMON picks another daemon binary.
+# (daemon-poe2.log for PoE2). The daemon is the one installed beside this
+# script, else the one on PATH; POE_WAYTRADE_DAEMON picks another.
 
 if [ $# -eq 0 ]; then
     echo "usage: waytrade <command> [args...]   (in Steam: waytrade %command%)" >&2
@@ -35,6 +36,9 @@ log=daemon.log
 [ "$POE_WAYTRADE_GAME" = poe2 ] && log=daemon-poe2.log
 export PROTON_ENABLE_WAYLAND="${PROTON_ENABLE_WAYLAND:-1}"
 
+daemon_bin="${0%/*}/poe-waytrade-daemon"
+[ -x "$daemon_bin" ] || daemon_bin=poe-waytrade-daemon
+
 state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/poe-waytrade"
 mkdir -p "$state_dir"
 
@@ -42,7 +46,7 @@ mkdir -p "$state_dir"
 # starts for trade searches) are ordinary host programs. It exits right away
 # if a daemon is already serving, and with this script otherwise.
 env -u LD_PRELOAD -u LD_LIBRARY_PATH \
-    "${POE_WAYTRADE_DAEMON:-poe-waytrade-daemon}" --exit-with-parent \
+    "${POE_WAYTRADE_DAEMON:-$daemon_bin}" --exit-with-parent \
     >"$state_dir/$log" 2>&1 &
 daemon=$!
 
