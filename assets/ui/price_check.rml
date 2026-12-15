@@ -21,15 +21,16 @@
              data-event-click="pick_unique(r.pick)">
             <div class="pr-text">
                 <div class="pr-label">{{r.label}}</div>
-                <div class="pr-meta" data-if="r.meta != '' || r.tag != '' || r.week_mini">
+                <div class="pr-meta" data-if="r.meta != '' || r.week_mini">
                     <div class="pr-meta-text week-normal" data-if="!r.week_mini">{{r.meta}}</div>
                     <div class="pr-meta-text week-normal" data-if="r.week_mini"><span data-attr-class="r.week_up ? 'week-change up' : 'week-change down'">{{r.week_change}}</span>{{r.week_after}}</div>
                     <div class="pr-meta-text week-reading"></div>
-                    <div class="tag" data-if="r.tag != ''">{{r.tag}}</div>
                 </div>
             </div>
             <sparkline class="spark-mini" data-if="r.week_mini" data-attr-points="r.week" data-attr-labels="r.week_labels" data-attr-dashed="r.week_dashed ? '1' : ''"/>
             <div class="pr-value" data-if="r.main != ''">
+                <!-- poe.ninja's warning on a price from few listings, explained on hover. -->
+                <div data-if="r.conf != ''" data-attr-class="'conf ' + r.conf">!<div class="conf-tip"><span class="conf-head">{{r.conf_head}}</span> {{r.conf_tip}}</div></div>
                 <div class="pr-amount">{{r.main}}</div>
                 <div class="pr-icon-box" data-if="r.icon != ''"><img class="pr-icon" data-attr-src="'icon:' + r.icon"/></div>
                 <div class="pr-sub" data-if="r.sub != ''">· {{r.sub}}</div>
@@ -51,7 +52,6 @@
         </div>
         <div class="pr-meta pr-foot" data-if="price_foot != ''">
             <div class="pr-meta-text">{{price_foot}}</div>
-            <div class="tag" data-if="foot_tag != ''">{{foot_tag}}</div>
         </div>
     </div>
 

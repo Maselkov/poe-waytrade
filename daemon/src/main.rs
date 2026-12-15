@@ -1194,6 +1194,7 @@ fn write_prices(out: &mut String, prices: Vec<lookup::Price>) {
             p.unique.as_deref().map(clean).unwrap_or_default(),
             p.spark.as_ref().map(week_field).unwrap_or_default(),
             p.history.as_deref().map(clean).unwrap_or_default(),
+            p.confidence.map(|c| c.as_str().to_string()).unwrap_or_default(),
         ];
         while tail.last().is_some_and(String::is_empty) {
             tail.pop();
@@ -1687,6 +1688,7 @@ mod tests {
             chaos: 2.0,
             divine: 0.01,
             listings: Some(5),
+            confidence: None,
             unique: unique.map(String::from),
             spark,
             history: None,
@@ -1711,6 +1713,12 @@ mod tests {
         p.history = Some("item:UniqueArmour:1".into());
         write_prices(&mut out, vec![p]);
         assert_eq!(out, "price\teach\t2.00\t0.0100\t5\t\t\titem:UniqueArmour:1\n");
+        // Confidence last, the fields before it kept.
+        let mut out = String::new();
+        let mut p = price(None, None);
+        p.confidence = Some(lookup::Confidence::Medium);
+        write_prices(&mut out, vec![p]);
+        assert_eq!(out, "price\teach\t2.00\t0.0100\t5\t\t\t\tmedium\n");
         // No days at all: no week.
         assert_eq!(week_field(&ninja::Spark { total_change: 0.0, data: vec![None; 7] }), "");
     }

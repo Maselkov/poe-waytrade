@@ -77,6 +77,7 @@ PriceReply parse_reply(const std::string& body) {
                         f.size() >= 6 ? f[5] : ""};
             if (f.size() >= 7) parse_week(f[6], p);
             if (f.size() >= 8) p.history_ref = f[7];
+            if (f.size() >= 9) p.confidence = f[8];
             reply.prices.push_back(std::move(p));
         }
         else if (f[0] == "filter" && f.size() >= 4) {

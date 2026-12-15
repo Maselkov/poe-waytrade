@@ -31,6 +31,9 @@ struct PriceLine {
     // Where its whole history is, for HISTORY: "item:<type>:<id>" or
     // "exchange:<type>:<details>"; empty when poe.ninja has none.
     std::string history_ref;
+    // poe.ninja's warning on a price from few listings: "low" (under 5),
+    // "medium" (under 10), empty when there's none.
+    std::string confidence;
 };
 
 // A price's history over the whole league (HISTORY): a day each, oldest

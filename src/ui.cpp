@@ -169,7 +169,10 @@ struct UiPriceRow {
     Rml::String icon;  // currency id, once its icon has arrived
     Rml::String sub;   // a divine price in chaos
     Rml::String note;  // in place of a price: "Search to price this item"
-    Rml::String meta, tag;
+    Rml::String meta;
+    // poe.ninja's confidence in the price: "low", "medium" or empty, and
+    // what its mark's tooltip says.
+    Rml::String conf, conf_head, conf_tip;
     bool answer = false, rule = false, stale = false;
     int pick = -1;  // an unidentified unique's candidate: its index, to click
     // The price's last week (<sparkline>), when poe.ninja has 3 days of it:
@@ -305,7 +308,7 @@ struct Model {
     bool base_only = false, searched = false, stale = false;
     // The price card, and its source line when poe.ninja alone prices the item
     Rml::Vector<UiPriceRow> price_rows;
-    Rml::String price_foot, foot_tag;
+    Rml::String price_foot;
     Rml::Vector<UiGroup> filter_groups;
     Rml::Vector<UiListing> listings;
     // The listings' table: gem columns, the filters' columns, and how many
@@ -401,8 +404,6 @@ Rml::String joined(const std::vector<Rml::String>& parts) {
     return out;
 }
 
-bool thin(const std::string& listed);
-
 // A price's week for its row: the days, a readout for each ("3 days ago ·
 // 91.8 div", priced from today's price and the day's change against the
 // week's start), the change, and the low and high. Nothing with fewer than
@@ -435,7 +436,7 @@ void fill_week(UiPriceRow& r, const PriceLine& p) {
     r.week_up = p.week_change >= 0;
     r.week_change = (r.week_up ? "\u25b2 " : "\u25bc ") + format("%.0f", std::fabs(p.week_change)) + "%";
     r.week_days = known < 7 ? std::to_string(known) + " of 7 days" : "7 days";
-    r.week_dashed = known < 7 || thin(p.listings);
+    r.week_dashed = known < 7 || p.confidence == "low";
     r.week_foot = "low " + amount_text(lo) + " \u00b7 high " + amount_text(hi) + unit;
 }
 
@@ -471,6 +472,16 @@ UiPriceRow ninja_row(const PriceLine& p) {
         r.main = amount + (divine ? " div" : small_unit_suffix());
     }
     if (divine) r.sub = chaos_text(p.chaos);
+    // Graded as poe.ninja grades it, worded as its own warning is.
+    if (p.confidence == "low") {
+        r.conf = "low";
+        r.conf_head = "Low confidence.";
+        r.conf_tip = "poe.ninja's price is based on very few listings, so it may be far off.";
+    } else if (p.confidence == "medium") {
+        r.conf = "medium";
+        r.conf_head = "Medium confidence.";
+        r.conf_tip = "poe.ninja's price is based on a relatively low number of listings.";
+    }
     fill_week(r, p);
     r.history_ref = p.history_ref;
     return r;
@@ -515,7 +526,7 @@ void fill_history(UiPriceRow& r, const PriceLine& p, const PriceHistory& h, size
     r.week_up = change >= 0;
     r.week_change = (r.week_up ? "\u25b2 " : "\u25bc ") + format("%.0f", std::fabs(change)) + "%";
     r.week_foot = "low " + amount_text(*lo) + " \u00b7 high " + amount_text(*hi) + unit;
-    r.week_dashed = thin(p.listings);
+    r.week_dashed = p.confidence == "low";
     r.week_days = league ? "League \u00b7 " + std::to_string(n) + " days" : std::to_string(n) + " days";
 }
 
@@ -537,8 +548,6 @@ void range_weeks(Rml::Vector<UiPriceRow>& rows, const std::vector<PriceLine>& pr
         if (h && range == 2) fill_history(r, prices[i], *h, h->values.size(), true, quantity);
     }
 }
-
-bool thin(const std::string& listed) { return !listed.empty() && atoi(listed.c_str()) < 5; }
 
 int count_listings(const PriceReply& reply) {
     int n = 0;
@@ -734,7 +743,9 @@ void OverlayUi::Impl::bind_model() {
         h.RegisterMember("sub", &UiPriceRow::sub);
         h.RegisterMember("note", &UiPriceRow::note);
         h.RegisterMember("meta", &UiPriceRow::meta);
-        h.RegisterMember("tag", &UiPriceRow::tag);
+        h.RegisterMember("conf", &UiPriceRow::conf);
+        h.RegisterMember("conf_head", &UiPriceRow::conf_head);
+        h.RegisterMember("conf_tip", &UiPriceRow::conf_tip);
         h.RegisterMember("answer", &UiPriceRow::answer);
         h.RegisterMember("rule", &UiPriceRow::rule);
         h.RegisterMember("stale", &UiPriceRow::stale);
@@ -907,7 +918,6 @@ void OverlayUi::Impl::bind_model() {
     c.Bind("searching", &model.searching);
     c.Bind("price_rows", &model.price_rows);
     c.Bind("price_foot", &model.price_foot);
-    c.Bind("foot_tag", &model.foot_tag);
     c.Bind("filter_groups", &model.filter_groups);
     c.Bind("listings", &model.listings);
     c.Bind("gem_level_col", &model.gem_level_col);
@@ -1381,7 +1391,6 @@ void OverlayUi::Impl::sync(PriceCheck& pc) {
             last.meta = joined({listed.empty() ? "" : thousands(listed) + " listed",
                                 m.price_rows[0].label == "poe.ninja" ? "" : "poe.ninja",
                                 item && item->rarity == "Unique" ? "rolls not counted" : ""});
-            if (thin(listed)) last.tag = "thin";
             place_weeks(m.price_rows, m.price_rows.size(), sv.compact_graph);
             range_weeks(m.price_rows, reply->prices, pc);
         }
@@ -1570,7 +1579,6 @@ void OverlayUi::Impl::sync(PriceCheck& pc) {
                                  [](const UiPriceRow& r) { return r.label == "poe.ninja"; });
         m.price_foot = joined({listed.empty() ? "" : thousands(listed) + " listed", named ? "" : "poe.ninja", reply->league,
                                reply->age_minutes >= 0 ? std::to_string(reply->age_minutes) + " min ago" : ""});
-        if (thin(listed)) m.foot_tag = "thin";
     } else {
         m.state = "status";
         m.status = !reply->message.empty() ? reply->message : reply->status;
