@@ -15,7 +15,9 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(WAYLAND REQUIRED IMPORTED_TARGET wayland-client)
 find_path(VULKAN_INCLUDE_DIR vulkan/vk_layer.h REQUIRED)
 
-# Client code for Wayland protocols outside the core one.
+# Client code for Wayland protocols outside the core one. 1.47 for
+# color-management's version 2 events (see below).
+pkg_check_modules(WAYLAND_PROTOCOLS REQUIRED wayland-protocols>=1.47)
 pkg_get_variable(WAYLAND_PROTOCOLS_DIR wayland-protocols pkgdatadir)
 find_program(WAYLAND_SCANNER wayland-scanner REQUIRED)
 set(PROTOCOL_DIR ${CMAKE_BINARY_DIR}/protocols)
@@ -24,8 +26,8 @@ set(PROTOCOL_SOURCES)
 # the user's clipboard after our copy); wayland-protocols >= 1.39.
 # wlr-layer-shell (vendored in protocols/, wlroots' protocol): taking the
 # keyboard while typing into a panel (wl_grab.cpp); it refers to xdg-shell.
-# color-management: the HDR overlay's brightness (wl_color.cpp);
-# wayland-protocols >= 1.41.
+# color-management: the HDR overlay's brightness (wl_color.cpp); its
+# version 2 events (ready2, preferred_changed2) need wayland-protocols >= 1.47.
 foreach(xml ${WAYLAND_PROTOCOLS_DIR}/staging/fractional-scale/fractional-scale-v1.xml
             ${WAYLAND_PROTOCOLS_DIR}/staging/color-management/color-management-v1.xml
             ${WAYLAND_PROTOCOLS_DIR}/staging/ext-data-control/ext-data-control-v1.xml

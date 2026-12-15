@@ -11,7 +11,27 @@ permissions:
   contents: write
 
 jobs:
+  # The tarball, .deb and .rpm for other distros: built on AlmaLinux 9, so
+  # they need only glibc 2.35 (.github/scripts/el9-packages.sh).
+  packages:
+    runs-on: ubuntu-latest
+    container: almalinux:9
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tarball, .deb and .rpm
+        env:
+          WAYTRADE_VERSION: ${{ github.ref_name }}
+        run: |
+          export WAYTRADE_VERSION="${WAYTRADE_VERSION#v}"
+          .github/scripts/el9-packages.sh "$WAYTRADE_VERSION"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: dist/*
+          retention-days: 1
+
   release:
+    needs: packages
     runs-on: ubuntu-latest
     container: archlinux:latest
     steps:
@@ -48,13 +68,12 @@ jobs:
       - name: Layer exports only Vulkan entry points
         run: .github/scripts/check-exports.sh packaging/arch/pkg/poe-waytrade/usr/lib/libVkLayer_poe_waytrade.so
 
-      # The same files as the Arch package, as a tarball laid out from / for
-      # other distros (built on Arch: needs a recent glibc).
-      - name: Tarball
+      - uses: actions/download-artifact@v7
+        with:
+          name: packages
+          path: dist
+      - name: Release files
         run: |
-          name=poe-waytrade-$VERSION-x86_64
-          mkdir -p dist
-          tar -C packaging/arch/pkg/poe-waytrade --exclude='.*' -czf "dist/$name.tar.gz" usr
           cp packaging/arch/*.pkg.tar.zst dist/
           cd dist && sha256sum * > SHA256SUMS
 
@@ -67,9 +86,16 @@ jobs:
 
           **Arch Linux:** \`sudo pacman -U poe-waytrade-$VERSION-*.pkg.tar.zst\`
 
-          **Other distros (recent glibc):** \`sudo tar -C / -xzf poe-waytrade-$VERSION-x86_64.tar.gz\`
+          **Ubuntu (22.04 or newer) and Debian (12 or newer):** \`sudo apt install ./poe-waytrade_${VERSION}-1_amd64.deb\`
 
-          Set Path of Exile's Steam launch options to \`waytrade %command%\`. It turns the overlay on and runs the
+          **Fedora and openSUSE:** \`sudo dnf install ./poe-waytrade-${VERSION}-1.x86_64.rpm\` (openSUSE:
+          \`sudo zypper install --allow-unsigned-rpm ./poe-waytrade-${VERSION}-1.x86_64.rpm\`)
+
+          **SteamOS and other distros (glibc 2.35 or newer):** unpack \`poe-waytrade-$VERSION-x86_64.tar.gz\` and run its
+          \`install.sh\`: \`sudo ./install.sh\` installs into /usr/local, \`./install.sh --user\` into ~/.local
+          (SteamOS and other read-only-/usr distros). It prints the launch option to use.
+
+          Set Path of Exile's Steam launch options to \`waytrade %command%\` (or the path install.sh prints). It turns the overlay on and runs the
           price daemon while you play (or uses the systemd socket's, if you enable it:
           \`systemctl --user enable --now poe-waytrade-daemon.socket\`).
           Trade searches need Chromium (or Google Chrome).

@@ -5,3 +5,5 @@
 /daemon/target/
 # Sources makepkg downloads (the OCR models).
 /packaging/arch/*.onnx
+# The tarball, .deb and .rpm (.github/scripts/el9-packages.sh).
+/dist/

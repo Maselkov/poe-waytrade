@@ -11,7 +11,8 @@ concurrency:
   cancel-in-progress: true
 
 # Independent jobs, so each shows its own status and one failing doesn't
-# hide the others. All run in Arch, so clippy is the same version everywhere.
+# hide the others. All but packages run in Arch, so clippy is the same
+# version everywhere.
 # Pull requests wait for lint, test and layer (about a minute each); the full
 # Arch package is built only after the push to main.
 jobs:
@@ -96,6 +97,23 @@ jobs:
         with:
           path: /ccache
           key: ccache-layer-${{ github.sha }}
+
+  # The tarball, .deb and .rpm for other distros, after the push to main (and
+  # by hand), so a change that breaks their build shows up before a release
+  # does; release.yml builds them for tags.
+  packages:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    container: almalinux:9
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tarball, .deb and .rpm
+        run: .github/scripts/el9-packages.sh "0.0.0-${GITHUB_SHA::7}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: dist/*
+          retention-days: 14
 
   # The Arch package, after the push to main (and by hand); release.yml builds
   # it for tags. --nocheck because the test job has run the daemon's tests.

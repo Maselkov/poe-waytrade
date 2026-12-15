@@ -1,0 +1,72 @@
+# The .deb and .rpm packages, built by nfpm (nfpm.goreleaser.com) from the
+# files .github/scripts/el9-packages.sh stages (it puts that folder in for
+# ${STAGE}, and the version in $VERSION): the same files, in
+# the same places, as the Arch package. Built on AlmaLinux 9, so they need
+# glibc 2.35 at most.
+name: poe-waytrade
+arch: amd64
+version: ${VERSION}
+version_schema: semver
+release: 1
+maintainer: Maselkov <25772111+Maselkov@users.noreply.github.com>
+description: |-
+  In-game Vulkan price-check overlay for Path of Exile and Path of Exile 2 on Wayland.
+  A Vulkan layer draws price checks into the game's own frames, with a
+  daemon that looks prices up on poe.ninja and the trade site.
+homepage: https://github.com/Maselkov/poe-waytrade
+# The OCR models (item displays) are CC BY-SA 4.0: see ocrs-models-NOTICE.md.
+license: GPL-3.0-or-later AND CC-BY-SA-4.0
+
+contents:
+  - src: ${STAGE}/usr/bin/waytrade
+    dst: /usr/bin/waytrade
+    file_info: { mode: 0755 }
+  - src: ${STAGE}/usr/bin/poe-waytrade-daemon
+    dst: /usr/bin/poe-waytrade-daemon
+    file_info: { mode: 0755 }
+  - src: ${STAGE}/usr/lib/libVkLayer_poe_waytrade.so
+    dst: /usr/lib/libVkLayer_poe_waytrade.so
+    file_info: { mode: 0755 }
+  - src: ${STAGE}/usr/share/vulkan/implicit_layer.d/VkLayer_poe_waytrade.json
+    dst: /usr/share/vulkan/implicit_layer.d/VkLayer_poe_waytrade.json
+  - src: ${STAGE}/usr/lib/systemd/user/poe-waytrade-daemon.service
+    dst: /usr/lib/systemd/user/poe-waytrade-daemon.service
+  - src: ${STAGE}/usr/lib/systemd/user/poe-waytrade-daemon.socket
+    dst: /usr/lib/systemd/user/poe-waytrade-daemon.socket
+  - src: ${STAGE}/usr/share/poe-waytrade/ocrs/text-detection.onnx
+    dst: /usr/share/poe-waytrade/ocrs/text-detection.onnx
+  - src: ${STAGE}/usr/share/poe-waytrade/ocrs/text-recognition.onnx
+    dst: /usr/share/poe-waytrade/ocrs/text-recognition.onnx
+  - src: ${STAGE}/usr/share/licenses/poe-waytrade/ocrs-models-NOTICE.md
+    dst: /usr/share/doc/poe-waytrade/ocrs-models-NOTICE.md
+
+scripts:
+  postinstall: packaging/nfpm/postinstall.sh
+  preremove: packaging/nfpm/preremove.sh
+
+overrides:
+  deb:
+    # Package names are the same on Debian and Ubuntu.
+    depends:
+      - libc6 (>= 2.35)
+      - libgcc-s1
+      - libwayland-client0
+      - libwayland-cursor0
+      - libfreetype6
+      - libvulkan1
+    suggests:
+      - chromium | google-chrome-stable
+      - xdg-utils
+  rpm:
+    # By library, not package name: Fedora and openSUSE name the packages
+    # differently.
+    depends:
+      - libc.so.6(GLIBC_2.35)(64bit)
+      - libgcc_s.so.1()(64bit)
+      - libwayland-client.so.0()(64bit)
+      - libwayland-cursor.so.0()(64bit)
+      - libfreetype.so.6()(64bit)
+      - libvulkan.so.1()(64bit)
+    suggests:
+      - chromium
+      - xdg-utils

@@ -59,6 +59,22 @@ The `package` job (`cd packaging/arch && makepkg`) takes about 4 minutes in
 CI and doesn't run on pull requests, so a broken package shows up only after
 the merge. Run it locally when you change `packaging/`.
 
+The `packages` job builds the release's tarball, `.deb` and `.rpm` for other
+distros in an AlmaLinux 9 container (glibc 2.34, with GCC Toolset 15), and
+fails if a binary needs a glibc newer than 2.35. It also runs only after the
+merge. Run it when you change the build, `packaging/` or the layer's
+dependencies (it writes `dist/` as root):
+
+```bash
+docker run --rm -v "$PWD":/src -w /src almalinux:9 .github/scripts/el9-packages.sh 0.0.0
+```
+
+The `.deb` and `.rpm` come from `packaging/nfpm/`, which lists every file
+they install: a new installed file goes there too, as well as in both
+PKGBUILDs and `packaging/install.sh`. Install-test them where you changed
+their dependencies or scripts, e.g. `apt install ./dist/*.deb` in an
+`ubuntu:22.04` container and `dnf install ./dist/*.rpm` in `fedora:latest`.
+
 ## Versions and releases
 
 To release, tag a commit on `main` with its version and push the tag:
