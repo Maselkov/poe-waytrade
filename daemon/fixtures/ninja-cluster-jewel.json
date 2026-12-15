@@ -8,24 +8,24 @@
    "variant": "8 passives",
    "itemClass": 2,
    "sparkLine": {
-    "totalChange": -75,
+    "totalChange": 66.67,
     "data": [
      0,
-     -2.5,
-     -2.4,
-     5.1,
-     -31.38,
-     -63,
-     -75
+     33.33,
+     38.67,
+     33.33,
+     33.33,
+     33.33,
+     66.67
     ]
    },
    "itemType": "Cluster Jewel",
-   "chaosValue": 50.0,
-   "exaltedValue": 58.38,
-   "divineValue": 0.24,
+   "chaosValue": 25.0,
+   "exaltedValue": 18.12,
+   "divineValue": 0.1,
    "count": 399,
    "detailsId": "minions-deal-10-increased-damage-8-passives-75",
-   "listingCount": 5393
+   "listingCount": 7358
   },
   {
    "id": 63393,
@@ -35,24 +35,24 @@
    "variant": "12 passives",
    "itemClass": 2,
    "sparkLine": {
-    "totalChange": -50,
+    "totalChange": 0,
     "data": [
      0,
      0,
-     -25,
-     -25,
-     -14.25,
-     -25,
-     -50
+     10,
+     0,
+     10,
+     0,
+     0
     ]
    },
    "itemType": "Cluster Jewel",
    "chaosValue": 10.0,
-   "exaltedValue": 11.68,
-   "divineValue": 0.05,
+   "exaltedValue": 7.25,
+   "divineValue": 0.04,
    "count": 399,
    "detailsId": "minions-deal-10-increased-damage-12-passives-75",
-   "listingCount": 3482
+   "listingCount": 5378
   },
   {
    "id": 63184,
@@ -62,24 +62,24 @@
    "variant": "8 passives",
    "itemClass": 2,
    "sparkLine": {
-    "totalChange": -10,
+    "totalChange": 32.74,
     "data": [
      0,
-     0,
-     0,
-     20,
-     45,
-     50,
-     -10
+     -11.5,
+     -11.5,
+     -11.5,
+     -11.5,
+     15.04,
+     32.74
     ]
    },
    "itemType": "Cluster Jewel",
-   "chaosValue": 9.0,
-   "exaltedValue": 10.51,
-   "divineValue": 0.04,
+   "chaosValue": 15.0,
+   "exaltedValue": 10.87,
+   "divineValue": 0.06,
    "count": 399,
    "detailsId": "10-increased-spell-damage-8-passives-75",
-   "listingCount": 2763
+   "listingCount": 4291
   },
   {
    "id": 63374,
@@ -87,239 +87,26 @@
    "levelRequired": 75,
    "baseType": "Large Cluster Jewel",
    "variant": "9 passives",
-   "itemClass": 2,
-   "sparkLine": {
-    "totalChange": -53.39,
-    "data": [
-     0,
-     -15.25,
-     -15.25,
-     -15.25,
-     -15.25,
-     -15.25,
-     -53.39
-    ]
-   },
-   "itemType": "Cluster Jewel",
-   "chaosValue": 5.5,
-   "exaltedValue": 6.42,
-   "divineValue": 0.03,
-   "count": 399,
-   "detailsId": "minions-deal-10-increased-damage-9-passives-75",
-   "listingCount": 1900
-  },
-  {
-   "id": 63394,
-   "name": "Minions deal 10% increased Damage",
-   "levelRequired": 75,
-   "baseType": "Large Cluster Jewel",
-   "variant": "11 passives",
    "itemClass": 1,
    "sparkLine": {
-    "totalChange": -20,
+    "totalChange": -1,
     "data": [
      0,
      0,
-     0,
-     0,
-     0,
-     0,
-     -20
+     -10,
+     -16,
+     -10,
+     -10,
+     -1
     ]
    },
    "itemType": "Cluster Jewel",
-   "chaosValue": 8.0,
-   "exaltedValue": 9.34,
+   "chaosValue": 9.9,
+   "exaltedValue": 7.17,
    "divineValue": 0.04,
    "count": 399,
-   "detailsId": "minions-deal-10-increased-damage-11-passives-75",
-   "listingCount": 1224
-  },
-  {
-   "id": 63195,
-   "name": "Minions deal 10% increased Damage",
-   "levelRequired": 75,
-   "baseType": "Large Cluster Jewel",
-   "variant": "10 passives",
-   "itemClass": 2,
-   "sparkLine": {
-    "totalChange": -30,
-    "data": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     -30
-    ]
-   },
-   "itemType": "Cluster Jewel",
-   "chaosValue": 7.0,
-   "exaltedValue": 8.17,
-   "divineValue": 0.03,
-   "count": 399,
-   "detailsId": "minions-deal-10-increased-damage-10-passives-75",
-   "listingCount": 1148
-  },
-  {
-   "id": 63336,
-   "name": "10% increased Spell Damage",
-   "levelRequired": 75,
-   "baseType": "Large Cluster Jewel",
-   "variant": "9 passives",
-   "itemClass": 2,
-   "sparkLine": {
-    "totalChange": 0,
-    "data": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ]
-   },
-   "itemType": "Cluster Jewel",
-   "chaosValue": 1.0,
-   "exaltedValue": 1.17,
-   "count": 399,
-   "detailsId": "10-increased-spell-damage-9-passives-75",
-   "listingCount": 973
-  },
-  {
-   "id": 63544,
-   "name": "10% increased Spell Damage",
-   "levelRequired": 75,
-   "baseType": "Large Cluster Jewel",
-   "variant": "12 passives",
-   "itemClass": 1,
-   "sparkLine": {
-    "totalChange": 300,
-    "data": [
-     0,
-     0,
-     0,
-     100,
-     200,
-     400,
-     300
-    ]
-   },
-   "itemType": "Cluster Jewel",
-   "chaosValue": 4.0,
-   "exaltedValue": 4.67,
-   "divineValue": 0.02,
-   "count": 399,
-   "detailsId": "10-increased-spell-damage-12-passives-75",
-   "listingCount": 919
-  },
-  {
-   "id": 63205,
-   "name": "10% increased Spell Damage",
-   "levelRequired": 75,
-   "baseType": "Large Cluster Jewel",
-   "variant": "10 passives",
-   "itemClass": 2,
-   "sparkLine": {
-    "totalChange": 0,
-    "data": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ]
-   },
-   "itemType": "Cluster Jewel",
-   "chaosValue": 1.0,
-   "exaltedValue": 1.17,
-   "count": 399,
-   "detailsId": "10-increased-spell-damage-10-passives-75",
-   "listingCount": 854
-  },
-  {
-   "id": 63225,
-   "name": "10% increased Spell Damage",
-   "levelRequired": 75,
-   "baseType": "Large Cluster Jewel",
-   "variant": "11 passives",
-   "itemClass": 1,
-   "sparkLine": {
-    "totalChange": 0,
-    "data": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ]
-   },
-   "itemType": "Cluster Jewel",
-   "chaosValue": 1.0,
-   "exaltedValue": 1.17,
-   "count": 399,
-   "detailsId": "10-increased-spell-damage-11-passives-75",
-   "listingCount": 807
-  },
-  {
-   "id": 63852,
-   "name": "Minions deal 10% increased Damage",
-   "levelRequired": 84,
-   "baseType": "Large Cluster Jewel",
-   "variant": "9 passives",
-   "itemClass": 2,
-   "sparkLine": {
-    "totalChange": -51.32,
-    "data": [
-     0,
-     -18.71,
-     -10.11,
-     9.52,
-     7.23,
-     -29.42,
-     -51.32
-    ]
-   },
-   "itemType": "Cluster Jewel",
-   "chaosValue": 200.0,
-   "exaltedValue": 233.5,
-   "divineValue": 0.95,
-   "count": 399,
-   "detailsId": "minions-deal-10-increased-damage-9-passives-84",
-   "listingCount": 567
-  },
-  {
-   "id": 63805,
-   "name": "Minions deal 10% increased Damage",
-   "levelRequired": 84,
-   "baseType": "Large Cluster Jewel",
-   "variant": "10 passives",
-   "itemClass": 1,
-   "sparkLine": {
-    "totalChange": -28.94,
-    "data": [
-     0,
-     -12.33,
-     14.33,
-     45.83,
-     45.5,
-     -28.23,
-     -28.94
-    ]
-   },
-   "itemType": "Cluster Jewel",
-   "chaosValue": 421.4,
-   "exaltedValue": 492.1,
-   "divineValue": 2.0,
-   "count": 399,
-   "detailsId": "minions-deal-10-increased-damage-10-passives-84",
-   "listingCount": 540
+   "detailsId": "minions-deal-10-increased-damage-9-passives-75",
+   "listingCount": 2394
   },
   {
    "id": 63515,
@@ -329,59 +116,140 @@
    "variant": "12 passives",
    "itemClass": 2,
    "sparkLine": {
-    "totalChange": 201,
+    "totalChange": 7.9,
     "data": [
      0,
-     9.29,
-     178.9,
-     205.4,
-     277.7,
-     204,
-     201
+     -41.15,
+     140.7,
+     33.15,
+     20.75,
+     22.46,
+     7.9
     ]
    },
    "itemType": "Cluster Jewel",
-   "chaosValue": 1054,
-   "exaltedValue": 1230,
-   "divineValue": 5.0,
+   "chaosValue": 220.0,
+   "exaltedValue": 159.4,
+   "divineValue": 0.86,
    "count": 399,
    "detailsId": "10-increased-spell-damage-12-passives-84",
-   "listingCount": 512
+   "listingCount": 1837
   },
   {
-   "id": 64000,
+   "id": 63394,
+   "name": "Minions deal 10% increased Damage",
+   "levelRequired": 75,
+   "baseType": "Large Cluster Jewel",
+   "variant": "11 passives",
+   "itemClass": 2,
+   "sparkLine": {
+    "totalChange": 16.28,
+    "data": [
+     0,
+     16.28,
+     16.28,
+     16.28,
+     16.28,
+     16.28,
+     16.28
+    ]
+   },
+   "itemType": "Cluster Jewel",
+   "chaosValue": 10.0,
+   "exaltedValue": 7.25,
+   "divineValue": 0.04,
+   "count": 399,
+   "detailsId": "minions-deal-10-increased-damage-11-passives-75",
+   "listingCount": 1833
+  },
+  {
+   "id": 63544,
+   "name": "10% increased Spell Damage",
+   "levelRequired": 75,
+   "baseType": "Large Cluster Jewel",
+   "variant": "12 passives",
+   "itemClass": 2,
+   "sparkLine": {
+    "totalChange": 0,
+    "data": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "itemType": "Cluster Jewel",
+   "chaosValue": 5.0,
+   "exaltedValue": 3.62,
+   "divineValue": 0.02,
+   "count": 399,
+   "detailsId": "10-increased-spell-damage-12-passives-75",
+   "listingCount": 1788
+  },
+  {
+   "id": 63195,
+   "name": "Minions deal 10% increased Damage",
+   "levelRequired": 75,
+   "baseType": "Large Cluster Jewel",
+   "variant": "10 passives",
+   "itemClass": 2,
+   "sparkLine": {
+    "totalChange": 0,
+    "data": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "itemType": "Cluster Jewel",
+   "chaosValue": 10.0,
+   "exaltedValue": 7.25,
+   "divineValue": 0.04,
+   "count": 399,
+   "detailsId": "minions-deal-10-increased-damage-10-passives-75",
+   "listingCount": 1753
+  },
+  {
+   "id": 63844,
    "name": "Minions deal 10% increased Damage",
    "levelRequired": 84,
    "baseType": "Large Cluster Jewel",
-   "variant": "8 passives",
+   "variant": "11 passives",
    "itemClass": 2,
    "sparkLine": {
-    "totalChange": -17.94,
+    "totalChange": 96,
     "data": [
      0,
-     -25.84,
-     -16.26,
-     30.4,
-     26.72,
-     24.32,
-     -17.94
+     0,
+     215,
+     117.6,
+     384.6,
+     200,
+     96
     ]
    },
    "itemType": "Cluster Jewel",
-   "chaosValue": 421.4,
-   "exaltedValue": 492.1,
-   "divineValue": 2.0,
+   "chaosValue": 98.0,
+   "exaltedValue": 71.01,
+   "divineValue": 0.38,
    "count": 399,
-   "detailsId": "minions-deal-10-increased-damage-8-passives-84",
-   "listingCount": 493
+   "detailsId": "minions-deal-10-increased-damage-11-passives-84",
+   "listingCount": 1728
   },
   {
-   "id": 63422,
+   "id": 63336,
    "name": "10% increased Spell Damage",
-   "levelRequired": 68,
+   "levelRequired": 75,
    "baseType": "Large Cluster Jewel",
    "variant": "9 passives",
-   "itemClass": 1,
+   "itemClass": 0,
    "sparkLine": {
     "totalChange": 0,
     "data": [
@@ -396,37 +264,224 @@
    },
    "itemType": "Cluster Jewel",
    "chaosValue": 1.0,
-   "exaltedValue": 1.17,
+   "exaltedValue": 0.72,
    "count": 399,
-   "detailsId": "10-increased-spell-damage-9-passives-68",
-   "listingCount": 406
+   "detailsId": "10-increased-spell-damage-9-passives-75",
+   "listingCount": 1453
   },
   {
-   "id": 63212,
+   "id": 63805,
    "name": "Minions deal 10% increased Damage",
-   "levelRequired": 68,
+   "levelRequired": 84,
+   "baseType": "Large Cluster Jewel",
+   "variant": "10 passives",
+   "itemClass": 2,
+   "sparkLine": {
+    "totalChange": 0,
+    "data": [
+     0,
+     0,
+     25,
+     70,
+     14.5,
+     0,
+     0
+    ]
+   },
+   "itemType": "Cluster Jewel",
+   "chaosValue": 20.0,
+   "exaltedValue": 14.49,
+   "divineValue": 0.08,
+   "count": 399,
+   "detailsId": "minions-deal-10-increased-damage-10-passives-84",
+   "listingCount": 1331
+  },
+  {
+   "id": 64000,
+   "name": "Minions deal 10% increased Damage",
+   "levelRequired": 84,
+   "baseType": "Large Cluster Jewel",
+   "variant": "8 passives",
+   "itemClass": 2,
+   "sparkLine": {
+    "totalChange": 100,
+    "data": [
+     0,
+     14.5,
+     396.4,
+     363.8,
+     277.6,
+     137.2,
+     100
+    ]
+   },
+   "itemType": "Cluster Jewel",
+   "chaosValue": 100.0,
+   "exaltedValue": 72.46,
+   "divineValue": 0.39,
+   "count": 399,
+   "detailsId": "minions-deal-10-increased-damage-8-passives-84",
+   "listingCount": 1308
+  },
+  {
+   "id": 63205,
+   "name": "10% increased Spell Damage",
+   "levelRequired": 75,
+   "baseType": "Large Cluster Jewel",
+   "variant": "10 passives",
+   "itemClass": 0,
+   "sparkLine": {
+    "totalChange": 0,
+    "data": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "itemType": "Cluster Jewel",
+   "chaosValue": 1.0,
+   "exaltedValue": 0.72,
+   "count": 369,
+   "detailsId": "10-increased-spell-damage-10-passives-75",
+   "listingCount": 1245
+  },
+  {
+   "id": 63225,
+   "name": "10% increased Spell Damage",
+   "levelRequired": 75,
+   "baseType": "Large Cluster Jewel",
+   "variant": "11 passives",
+   "itemClass": 2,
+   "sparkLine": {
+    "totalChange": 0,
+    "data": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "itemType": "Cluster Jewel",
+   "chaosValue": 1.0,
+   "exaltedValue": 0.72,
+   "count": 399,
+   "detailsId": "10-increased-spell-damage-11-passives-75",
+   "listingCount": 1243
+  },
+  {
+   "id": 63852,
+   "name": "Minions deal 10% increased Damage",
+   "levelRequired": 84,
    "baseType": "Large Cluster Jewel",
    "variant": "9 passives",
    "itemClass": 2,
    "sparkLine": {
-    "totalChange": -33.33,
+    "totalChange": 1,
     "data": [
      0,
+     20.62,
+     6,
+     10,
      0,
-     -0.67,
-     0,
-     -16.67,
-     -20,
-     -33.33
+     25,
+     1
     ]
    },
    "itemType": "Cluster Jewel",
-   "chaosValue": 10.0,
-   "exaltedValue": 11.68,
-   "divineValue": 0.05,
+   "chaosValue": 40.4,
+   "exaltedValue": 29.28,
+   "divineValue": 0.16,
    "count": 399,
-   "detailsId": "minions-deal-10-increased-damage-9-passives-68",
-   "listingCount": 401
+   "detailsId": "minions-deal-10-increased-damage-9-passives-84",
+   "listingCount": 999
+  },
+  {
+   "id": 63520,
+   "name": "10% increased Spell Damage",
+   "levelRequired": 84,
+   "baseType": "Large Cluster Jewel",
+   "variant": "8 passives",
+   "itemClass": 2,
+   "sparkLine": {
+    "totalChange": -41.2,
+    "data": [
+     0,
+     -20,
+     -20,
+     -40,
+     -40,
+     -40,
+     -41.2
+    ]
+   },
+   "itemType": "Cluster Jewel",
+   "chaosValue": 14.7,
+   "exaltedValue": 10.65,
+   "divineValue": 0.06,
+   "count": 399,
+   "detailsId": "10-increased-spell-damage-8-passives-84",
+   "listingCount": 892
+  },
+  {
+   "id": 63971,
+   "name": "Minions deal 10% increased Damage",
+   "levelRequired": 84,
+   "baseType": "Large Cluster Jewel",
+   "variant": "12 passives",
+   "itemClass": 0,
+   "sparkLine": {
+    "totalChange": 23.5,
+    "data": [
+     0,
+     4.18,
+     29.3,
+     46.69,
+     35.32,
+     29.25,
+     23.5
+    ]
+   },
+   "itemType": "Cluster Jewel",
+   "chaosValue": 4412,
+   "exaltedValue": 3197,
+   "divineValue": 17.29,
+   "count": 399,
+   "detailsId": "minions-deal-10-increased-damage-12-passives-84",
+   "listingCount": 665
+  },
+  {
+   "id": 63939,
+   "name": "10% increased Spell Damage",
+   "levelRequired": 84,
+   "baseType": "Large Cluster Jewel",
+   "variant": "11 passives",
+   "itemClass": 2,
+   "sparkLine": {
+    "totalChange": -22.08,
+    "data": [
+     0,
+     -6.49,
+     16.36,
+     68.31,
+     19.48,
+     3.9,
+     -22.08
+    ]
+   },
+   "itemType": "Cluster Jewel",
+   "chaosValue": 15.0,
+   "exaltedValue": 10.87,
+   "divineValue": 0.06,
+   "count": 196,
+   "detailsId": "10-increased-spell-damage-11-passives-84",
+   "listingCount": 510
   },
   {
    "id": 63346,
@@ -442,18 +497,71 @@
      0,
      0,
      0,
+     33.33,
+     0,
+     0
+    ]
+   },
+   "itemType": "Cluster Jewel",
+   "chaosValue": 15.0,
+   "exaltedValue": 10.87,
+   "divineValue": 0.06,
+   "count": 144,
+   "detailsId": "minions-deal-10-increased-damage-12-passives-68",
+   "listingCount": 491
+  },
+  {
+   "id": 63212,
+   "name": "Minions deal 10% increased Damage",
+   "levelRequired": 68,
+   "baseType": "Large Cluster Jewel",
+   "variant": "9 passives",
+   "itemClass": 0,
+   "sparkLine": {
+    "totalChange": 0,
+    "data": [
+     0,
+     0,
+     0,
+     0,
      0,
      0,
      0
     ]
    },
    "itemType": "Cluster Jewel",
-   "chaosValue": 20.0,
-   "exaltedValue": 23.35,
-   "divineValue": 0.09,
-   "count": 395,
-   "detailsId": "minions-deal-10-increased-damage-12-passives-68",
-   "listingCount": 395
+   "chaosValue": 10.0,
+   "exaltedValue": 7.25,
+   "divineValue": 0.04,
+   "count": 83,
+   "detailsId": "minions-deal-10-increased-damage-9-passives-68",
+   "listingCount": 426
+  },
+  {
+   "id": 63422,
+   "name": "10% increased Spell Damage",
+   "levelRequired": 68,
+   "baseType": "Large Cluster Jewel",
+   "variant": "9 passives",
+   "itemClass": 0,
+   "sparkLine": {
+    "totalChange": 0,
+    "data": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "itemType": "Cluster Jewel",
+   "chaosValue": 1.0,
+   "exaltedValue": 0.72,
+   "count": 78,
+   "detailsId": "10-increased-spell-damage-9-passives-68",
+   "listingCount": 391
   },
   {
    "id": 63547,
@@ -476,37 +584,37 @@
    },
    "itemType": "Cluster Jewel",
    "chaosValue": 1.0,
-   "exaltedValue": 1.17,
-   "count": 352,
+   "exaltedValue": 0.72,
+   "count": 64,
    "detailsId": "10-increased-spell-damage-10-passives-68",
-   "listingCount": 352
+   "listingCount": 344
   },
   {
-   "id": 63520,
+   "id": 63233,
    "name": "10% increased Spell Damage",
-   "levelRequired": 84,
+   "levelRequired": 68,
    "baseType": "Large Cluster Jewel",
-   "variant": "8 passives",
-   "itemClass": 2,
+   "variant": "12 passives",
+   "itemClass": 1,
    "sparkLine": {
     "totalChange": 0,
     "data": [
      0,
      0,
-     -6.67,
-     -6.67,
-     -6.67,
-     33.33,
+     0,
+     0,
+     0,
+     0,
      0
     ]
    },
    "itemType": "Cluster Jewel",
-   "chaosValue": 15.0,
-   "exaltedValue": 17.52,
-   "divineValue": 0.07,
-   "count": 344,
-   "detailsId": "10-increased-spell-damage-8-passives-84",
-   "listingCount": 344
+   "chaosValue": 5.0,
+   "exaltedValue": 3.62,
+   "divineValue": 0.02,
+   "count": 86,
+   "detailsId": "10-increased-spell-damage-12-passives-68",
+   "listingCount": 330
   },
   {
    "id": 63481,
@@ -514,7 +622,7 @@
    "levelRequired": 68,
    "baseType": "Large Cluster Jewel",
    "variant": "11 passives",
-   "itemClass": 1,
+   "itemClass": 2,
    "sparkLine": {
     "totalChange": 0,
     "data": [
@@ -529,118 +637,10 @@
    },
    "itemType": "Cluster Jewel",
    "chaosValue": 1.0,
-   "exaltedValue": 1.17,
-   "count": 333,
+   "exaltedValue": 0.72,
+   "count": 70,
    "detailsId": "10-increased-spell-damage-11-passives-68",
-   "listingCount": 333
-  },
-  {
-   "id": 63844,
-   "name": "Minions deal 10% increased Damage",
-   "levelRequired": 84,
-   "baseType": "Large Cluster Jewel",
-   "variant": "11 passives",
-   "itemClass": 2,
-   "sparkLine": {
-    "totalChange": 29.11,
-    "data": [
-     0,
-     -18.86,
-     1.73,
-     29.53,
-     36.58,
-     33.09,
-     29.11
-    ]
-   },
-   "itemType": "Cluster Jewel",
-   "chaosValue": 1475,
-   "exaltedValue": 1722,
-   "divineValue": 7.0,
-   "count": 332,
-   "detailsId": "minions-deal-10-increased-damage-11-passives-84",
-   "listingCount": 332
-  },
-  {
-   "id": 63233,
-   "name": "10% increased Spell Damage",
-   "levelRequired": 68,
-   "baseType": "Large Cluster Jewel",
-   "variant": "12 passives",
-   "itemClass": 2,
-   "sparkLine": {
-    "totalChange": 100,
-    "data": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     100
-    ]
-   },
-   "itemType": "Cluster Jewel",
-   "chaosValue": 2.0,
-   "exaltedValue": 2.34,
-   "divineValue": 0.01,
-   "count": 320,
-   "detailsId": "10-increased-spell-damage-12-passives-68",
-   "listingCount": 320
-  },
-  {
-   "id": 63539,
-   "name": "Minions deal 10% increased Damage",
-   "levelRequired": 68,
-   "baseType": "Large Cluster Jewel",
-   "variant": "8 passives",
-   "itemClass": 2,
-   "sparkLine": {
-    "totalChange": -42.4,
-    "data": [
-     0,
-     1.38,
-     -3.27,
-     -0.37,
-     0.18,
-     -7.83,
-     -42.4
-    ]
-   },
-   "itemType": "Cluster Jewel",
-   "chaosValue": 125.0,
-   "exaltedValue": 146.0,
-   "divineValue": 0.59,
-   "count": 307,
-   "detailsId": "minions-deal-10-increased-damage-8-passives-68",
-   "listingCount": 307
-  },
-  {
-   "id": 63939,
-   "name": "10% increased Spell Damage",
-   "levelRequired": 84,
-   "baseType": "Large Cluster Jewel",
-   "variant": "11 passives",
-   "itemClass": 2,
-   "sparkLine": {
-    "totalChange": 63.64,
-    "data": [
-     0,
-     -15.45,
-     81.82,
-     45.45,
-     18.18,
-     63.64,
-     63.64
-    ]
-   },
-   "itemType": "Cluster Jewel",
-   "chaosValue": 18.0,
-   "exaltedValue": 21.02,
-   "divineValue": 0.09,
-   "count": 265,
-   "detailsId": "10-increased-spell-damage-11-passives-84",
-   "listingCount": 265
+   "listingCount": 328
   },
   {
    "id": 63375,
@@ -650,24 +650,24 @@
    "variant": "11 passives",
    "itemClass": 2,
    "sparkLine": {
-    "totalChange": 0,
+    "totalChange": 78.57,
     "data": [
      0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
+     5.36,
+     42.86,
+     41.07,
+     60.71,
+     78.57,
+     78.57
     ]
    },
    "itemType": "Cluster Jewel",
    "chaosValue": 10.0,
-   "exaltedValue": 11.68,
-   "divineValue": 0.05,
-   "count": 246,
+   "exaltedValue": 7.25,
+   "divineValue": 0.04,
+   "count": 82,
    "detailsId": "minions-deal-10-increased-damage-11-passives-68",
-   "listingCount": 246
+   "listingCount": 303
   },
   {
    "id": 63189,
@@ -677,24 +677,78 @@
    "variant": "10 passives",
    "itemClass": 2,
    "sparkLine": {
-    "totalChange": 0,
+    "totalChange": 72.22,
+    "data": [
+     0,
+     11.11,
+     16.67,
+     51.85,
+     74.07,
+     66.67,
+     72.22
+    ]
+   },
+   "itemType": "Cluster Jewel",
+   "chaosValue": 9.3,
+   "exaltedValue": 6.74,
+   "divineValue": 0.04,
+   "count": 76,
+   "detailsId": "minions-deal-10-increased-damage-10-passives-68",
+   "listingCount": 292
+  },
+  {
+   "id": 63539,
+   "name": "Minions deal 10% increased Damage",
+   "levelRequired": 68,
+   "baseType": "Large Cluster Jewel",
+   "variant": "8 passives",
+   "itemClass": 2,
+   "sparkLine": {
+    "totalChange": -50,
     "data": [
      0,
      0,
      0,
      0,
-     0,
-     0,
-     0
+     -3.2,
+     -10,
+     -50
     ]
    },
    "itemType": "Cluster Jewel",
-   "chaosValue": 10.0,
-   "exaltedValue": 11.68,
-   "divineValue": 0.05,
-   "count": 237,
-   "detailsId": "minions-deal-10-increased-damage-10-passives-68",
-   "listingCount": 237
+   "chaosValue": 50.0,
+   "exaltedValue": 36.23,
+   "divineValue": 0.2,
+   "count": 103,
+   "detailsId": "minions-deal-10-increased-damage-8-passives-68",
+   "listingCount": 259
+  },
+  {
+   "id": 63759,
+   "name": "10% increased Spell Damage",
+   "levelRequired": 84,
+   "baseType": "Large Cluster Jewel",
+   "variant": "10 passives",
+   "itemClass": 2,
+   "sparkLine": {
+    "totalChange": 200,
+    "data": [
+     0,
+     0,
+     11.43,
+     42.86,
+     42.86,
+     62.86,
+     200
+    ]
+   },
+   "itemType": "Cluster Jewel",
+   "chaosValue": 21.0,
+   "exaltedValue": 15.22,
+   "divineValue": 0.08,
+   "count": 78,
+   "detailsId": "10-increased-spell-damage-10-passives-84",
+   "listingCount": 208
   },
   {
    "id": 63400,
@@ -704,78 +758,24 @@
    "variant": "8 passives",
    "itemClass": 2,
    "sparkLine": {
-    "totalChange": 224,
+    "totalChange": -1,
     "data": [
      0,
-     50,
-     90.83,
-     133.3,
-     96.5,
-     200,
-     224
+     0,
+     0,
+     -0.55,
+     -50,
+     0,
+     -1
     ]
    },
    "itemType": "Cluster Jewel",
-   "chaosValue": 97.2,
-   "exaltedValue": 113.5,
-   "divineValue": 0.46,
-   "count": 190,
+   "chaosValue": 99.0,
+   "exaltedValue": 71.74,
+   "divineValue": 0.39,
+   "count": 94,
    "detailsId": "10-increased-spell-damage-8-passives-68",
-   "listingCount": 190
-  },
-  {
-   "id": 63971,
-   "name": "Minions deal 10% increased Damage",
-   "levelRequired": 84,
-   "baseType": "Large Cluster Jewel",
-   "variant": "12 passives",
-   "itemClass": 2,
-   "sparkLine": {
-    "totalChange": 145.8,
-    "data": [
-     0,
-     16.42,
-     40.48,
-     119.4,
-     120.3,
-     116.6,
-     145.8
-    ]
-   },
-   "itemType": "Cluster Jewel",
-   "chaosValue": 6742,
-   "exaltedValue": 7873,
-   "divineValue": 32.0,
-   "count": 175,
-   "detailsId": "minions-deal-10-increased-damage-12-passives-84",
-   "listingCount": 175
-  },
-  {
-   "id": 63759,
-   "name": "10% increased Spell Damage",
-   "levelRequired": 84,
-   "baseType": "Large Cluster Jewel",
-   "variant": "10 passives",
-   "itemClass": 1,
-   "sparkLine": {
-    "totalChange": 59.57,
-    "data": [
-     0,
-     -14.89,
-     -14.89,
-     -14.89,
-     6.38,
-     45.74,
-     59.57
-    ]
-   },
-   "itemType": "Cluster Jewel",
-   "chaosValue": 15.0,
-   "exaltedValue": 17.52,
-   "divineValue": 0.07,
-   "count": 92,
-   "detailsId": "10-increased-spell-damage-10-passives-84",
-   "listingCount": 92
+   "listingCount": 192
   },
   {
    "id": 63666,
@@ -783,164 +783,26 @@
    "levelRequired": 84,
    "baseType": "Large Cluster Jewel",
    "variant": "9 passives",
-   "itemClass": 1,
+   "itemClass": 2,
    "sparkLine": {
-    "totalChange": 14.94,
+    "totalChange": 30,
     "data": [
      0,
-     -12.64,
-     -8.05,
-     -8.05,
-     14.94,
-     14.94,
-     14.94
+     0,
+     0,
+     0,
+     0,
+     0,
+     30
     ]
    },
    "itemType": "Cluster Jewel",
-   "chaosValue": 10.0,
-   "exaltedValue": 11.68,
-   "divineValue": 0.05,
-   "count": 56,
+   "chaosValue": 6.5,
+   "exaltedValue": 4.71,
+   "divineValue": 0.03,
+   "count": 44,
    "detailsId": "10-increased-spell-damage-9-passives-84",
-   "listingCount": 56
-  },
-  {
-   "id": 63531,
-   "name": "10% increased Spell Damage",
-   "levelRequired": 50,
-   "baseType": "Large Cluster Jewel",
-   "variant": "8 passives",
-   "itemClass": 1,
-   "sparkLine": {
-    "totalChange": 39.57,
-    "data": [
-     null,
-     null,
-     null,
-     null,
-     0,
-     0,
-     39.57
-    ]
-   },
-   "itemType": "Cluster Jewel",
-   "chaosValue": 188.4,
-   "exaltedValue": 220.0,
-   "divineValue": 0.89,
-   "count": 8,
-   "detailsId": "10-increased-spell-damage-8-passives-50",
-   "listingCount": 8
-  },
-  {
-   "id": 63704,
-   "name": "Minions deal 10% increased Damage",
-   "levelRequired": 50,
-   "baseType": "Large Cluster Jewel",
-   "variant": "12 passives",
-   "itemClass": 1,
-   "sparkLine": {
-    "totalChange": -0.85,
-    "data": [
-     null,
-     null,
-     null,
-     null,
-     null,
-     0,
-     -0.85
-    ]
-   },
-   "itemType": "Cluster Jewel",
-   "chaosValue": 674.2,
-   "exaltedValue": 787.3,
-   "divineValue": 3.2,
-   "count": 5,
-   "detailsId": "minions-deal-10-increased-damage-12-passives-50",
-   "listingCount": 5
-  },
-  {
-   "id": 63367,
-   "name": "Minions deal 10% increased Damage",
-   "levelRequired": 50,
-   "baseType": "Large Cluster Jewel",
-   "variant": "9 passives",
-   "itemClass": 2,
-   "sparkLine": {
-    "totalChange": 0,
-    "data": []
-   },
-   "itemType": "Cluster Jewel",
-   "chaosValue": 421.4,
-   "exaltedValue": 492.1,
-   "divineValue": 2.0,
-   "count": 4,
-   "detailsId": "minions-deal-10-increased-damage-9-passives-50",
-   "listingCount": 4
-  },
-  {
-   "id": 63582,
-   "name": "10% increased Spell Damage",
-   "levelRequired": 50,
-   "baseType": "Large Cluster Jewel",
-   "variant": "9 passives",
-   "itemClass": 2,
-   "sparkLine": {
-    "totalChange": 0,
-    "data": [
-     0,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null
-    ]
-   },
-   "itemType": "Cluster Jewel",
-   "chaosValue": 1054,
-   "exaltedValue": 1230,
-   "divineValue": 5.0,
-   "count": 1,
-   "detailsId": "10-increased-spell-damage-9-passives-50",
-   "listingCount": 1
-  },
-  {
-   "id": 63740,
-   "name": "10% increased Spell Damage",
-   "levelRequired": 50,
-   "baseType": "Large Cluster Jewel",
-   "variant": "11 passives",
-   "itemClass": 2,
-   "sparkLine": {
-    "totalChange": 0,
-    "data": []
-   },
-   "itemType": "Cluster Jewel",
-   "chaosValue": 842.8,
-   "exaltedValue": 984.1,
-   "divineValue": 4.0,
-   "count": 1,
-   "detailsId": "10-increased-spell-damage-11-passives-50",
-   "listingCount": 1
-  },
-  {
-   "id": 63497,
-   "name": "Minions deal 10% increased Damage",
-   "levelRequired": 50,
-   "baseType": "Large Cluster Jewel",
-   "variant": "11 passives",
-   "itemClass": 0,
-   "sparkLine": {
-    "totalChange": 0,
-    "data": []
-   },
-   "itemType": "Cluster Jewel",
-   "chaosValue": 632.1,
-   "exaltedValue": 738.1,
-   "divineValue": 3.0,
-   "count": 1,
-   "detailsId": "minions-deal-10-increased-damage-11-passives-50",
-   "listingCount": 1
+   "listingCount": 128
   },
   {
    "id": 63706,
@@ -954,30 +816,49 @@
     "data": []
    },
    "itemType": "Cluster Jewel",
-   "chaosValue": 632.1,
-   "exaltedValue": 738.1,
-   "divineValue": 3.0,
+   "chaosValue": 255.1,
+   "exaltedValue": 184.9,
+   "divineValue": 1.0,
    "count": 1,
    "detailsId": "10-increased-spell-damage-12-passives-50",
-   "listingCount": 1
+   "listingCount": 2
   },
   {
-   "id": 63215,
-   "name": "10% increased Spell Damage",
+   "id": 63370,
+   "name": "Minions deal 10% increased Damage",
    "levelRequired": 50,
    "baseType": "Large Cluster Jewel",
-   "variant": "10 passives",
+   "variant": "8 passives",
    "itemClass": 2,
    "sparkLine": {
     "totalChange": 0,
     "data": []
    },
    "itemType": "Cluster Jewel",
-   "chaosValue": 421.4,
-   "exaltedValue": 492.1,
+   "chaosValue": 510.2,
+   "exaltedValue": 369.7,
    "divineValue": 2.0,
    "count": 1,
-   "detailsId": "10-increased-spell-damage-10-passives-50",
+   "detailsId": "minions-deal-10-increased-damage-8-passives-50",
+   "listingCount": 1
+  },
+  {
+   "id": 63531,
+   "name": "10% increased Spell Damage",
+   "levelRequired": 50,
+   "baseType": "Large Cluster Jewel",
+   "variant": "8 passives",
+   "itemClass": 1,
+   "sparkLine": {
+    "totalChange": 0,
+    "data": []
+   },
+   "itemType": "Cluster Jewel",
+   "chaosValue": 510.2,
+   "exaltedValue": 369.7,
+   "divineValue": 2.0,
+   "count": 1,
+   "detailsId": "10-increased-spell-damage-8-passives-50",
    "listingCount": 1
   }
  ]

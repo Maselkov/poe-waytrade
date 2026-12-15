@@ -1227,7 +1227,10 @@ pub(crate) mod tests {
         let arts: Vec<(String, Vec<String>)> = unique_arts(&db, &item);
         let names = |art: &str| arts.iter().find(|(url, _)| url.ends_with(&format!("/{art}.png"))).unwrap().1.clone();
         assert_eq!(arts.len(), 3);
-        assert_eq!(names("SoulMantle"), ["Soul Mantle", "Foulborn Soul Mantle"]);
+        // In poe.ninja's order, which changes.
+        let mut mantles = names("SoulMantle");
+        mantles.sort();
+        assert_eq!(mantles, ["Foulborn Soul Mantle", "Soul Mantle"]);
         assert_eq!(names("ReplicaCovenant"), ["Replica Covenant"]);
 
         // One unique: priced like an identified one.
@@ -1242,20 +1245,24 @@ pub(crate) mod tests {
         let Outcome::Found { title, prices: got } = unique_prices_named(&db, &item, &names("SoulMantle")) else {
             panic!("not found")
         };
-        assert_eq!(title, "Soul Mantle / Foulborn Soul Mantle");
+        assert_eq!(title, names("SoulMantle").join(" / "));
+        // Most listed first, which changes: compared in name order.
+        let mut rows: Vec<_> = got.iter().map(|p| (p.label.as_str(), p.chaos)).collect();
+        rows.sort_by(|a, b| a.0.cmp(b.0));
         assert_eq!(
-            got.iter().map(|p| (p.label.as_str(), p.chaos)).collect::<Vec<_>>(),
+            rows,
             [
-                ("Soul Mantle", chaos(&line("UniqueArmour", "Soul Mantle", |l| l["links"].is_null()))),
                 (
                     "Foulborn Soul Mantle (Flamewood)",
                     chaos(&line("UniqueArmour", "Foulborn Soul Mantle", |l| l["links"].is_null()))
-                )
+                ),
+                ("Soul Mantle", chaos(&line("UniqueArmour", "Soul Mantle", |l| l["links"].is_null()))),
             ]
         );
         // Each row says which unique it is, to be picked from the panel.
-        let picks: Vec<_> = got.iter().map(|p| p.unique.as_deref()).collect();
-        assert_eq!(picks, [Some("Soul Mantle"), Some("Foulborn Soul Mantle")]);
+        let mut picks: Vec<_> = got.iter().map(|p| p.unique.as_deref()).collect();
+        picks.sort();
+        assert_eq!(picks, [Some("Foulborn Soul Mantle"), Some("Soul Mantle")]);
 
         // Identified uniques have nothing to tell apart.
         let named =
@@ -1519,7 +1526,10 @@ pub(crate) mod tests {
         let open = CHRONICLE.replace("Halls\nObstructed Rooms:", "Apex of Atzoatl\nObstructed Rooms:");
         assert_ne!(open, CHRONICLE);
         let apex = chaos(&line("IncursionTemple", "Apex of Atzoatl", |_| true));
-        assert_eq!(look(&open).iter().any(|(room, _)| room == "Apex of Atzoatl"), apex >= want[MAX_PRICES - 1].1);
+        // Tied with the last room shown, either may be.
+        if apex != want[MAX_PRICES - 1].1 {
+            assert_eq!(look(&open).iter().any(|(room, _)| room == "Apex of Atzoatl"), apex > want[MAX_PRICES - 1].1);
+        }
         assert_eq!(look(CHRONICLE), want);
         assert_eq!(best_temple_room(&fixture_db(), &item), Some(want[0].0.as_str()));
     }

@@ -21,8 +21,8 @@
    }
   ],
   "rates": {
-   "exalted": 351.2,
-   "chaos": 10.28
+   "exalted": 146.1,
+   "chaos": 26.25
   },
   "primary": "divine",
   "secondary": "chaos"
@@ -30,20 +30,20 @@
  "lines": [
   {
    "id": "arjuns-medal",
-   "primaryValue": 0.05808,
-   "volumePrimaryValue": 0.0484,
+   "primaryValue": 0.007451,
+   "volumePrimaryValue": 0.3353,
    "maxVolumeCurrency": "exalted",
-   "maxVolumeRate": 0.04902,
+   "maxVolumeRate": 0.9184,
    "sparkline": {
-    "totalChange": 104.0,
+    "totalChange": -25.03,
     "data": [
-     61.98,
-     189.2,
-     215.4,
-     -90,
-     143.3,
-     295.6,
-     104.0
+     null,
+     null,
+     null,
+     0,
+     -31.48,
+     -30.95,
+     -25.03
     ]
    }
   }

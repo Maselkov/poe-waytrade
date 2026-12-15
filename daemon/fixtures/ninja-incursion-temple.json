@@ -1,52 +1,28 @@
 {
  "lines": [
   {
-   "id": 170333,
-   "name": "Cradle of Creation (Tier 3)",
+   "id": 108501,
+   "name": "Apex of Atzoatl",
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": -38.58,
+    "totalChange": 0.53,
     "data": [
      0,
-     -49.78,
-     -9.61,
-     -21.34,
-     -44.47,
-     -32.06,
-     -38.58
+     2.46,
+     2.62,
+     8.22,
+     49.75,
+     -1.28,
+     0.53
     ]
    },
-   "chaosValue": 254.4,
-   "exaltedValue": 289.4,
-   "divineValue": 2.0,
+   "chaosValue": 255.1,
+   "exaltedValue": 184.9,
+   "divineValue": 1.0,
    "count": 399,
-   "detailsId": "cradle-of-creation-tier-3-temple",
-   "listingCount": 1676
-  },
-  {
-   "id": 108573,
-   "name": "Doryani's Institute (Tier 3)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 19.56,
-    "data": [
-     0,
-     20.76,
-     46.34,
-     43.47,
-     19.56,
-     40.79,
-     19.56
-    ]
-   },
-   "chaosValue": 250.0,
-   "exaltedValue": 284.4,
-   "divineValue": 1.97,
-   "count": 399,
-   "detailsId": "doryanis-institute-tier-3-temple",
-   "listingCount": 1687
+   "detailsId": "apex-of-atzoatl-temple",
+   "listingCount": 3976
   },
   {
    "id": 108490,
@@ -54,431 +30,71 @@
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 33.33,
+    "totalChange": 25.17,
     "data": [
      0,
-     33.8,
-     45.1,
-     46.67,
-     40,
-     46.67,
-     33.33
+     23.7,
+     26.15,
+     16.67,
+     -19.17,
+     -16.77,
+     25.17
     ]
    },
-   "chaosValue": 200.0,
-   "exaltedValue": 227.6,
-   "divineValue": 1.57,
+   "chaosValue": 751.0,
+   "exaltedValue": 544.2,
+   "divineValue": 2.94,
    "count": 399,
    "detailsId": "locus-of-corruption-tier-3-temple",
-   "listingCount": 2332
+   "listingCount": 1808
   },
   {
-   "id": 108494,
-   "name": "Shrine of Unmaking (Tier 3)",
+   "id": 170333,
+   "name": "Cradle of Creation (Tier 3)",
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 33.24,
+    "totalChange": 57.34,
     "data": [
      0,
-     29.45,
-     30.91,
-     39.81,
-     33.24,
-     39.91,
-     33.24
+     1.97,
+     7.07,
+     69.37,
+     49.75,
+     53.7,
+     57.34
     ]
    },
-   "chaosValue": 200.0,
-   "exaltedValue": 227.6,
-   "divineValue": 1.57,
+   "chaosValue": 765.3,
+   "exaltedValue": 554.6,
+   "divineValue": 3.0,
    "count": 399,
-   "detailsId": "shrine-of-unmaking-tier-3-temple",
-   "listingCount": 959
+   "detailsId": "cradle-of-creation-tier-3-temple",
+   "listingCount": 1766
   },
   {
-   "id": 108500,
-   "name": "Surveyor's Study (Tier 1)",
+   "id": 108573,
+   "name": "Doryani's Institute (Tier 3)",
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 33.33,
+    "totalChange": 4.89,
     "data": [
      0,
-     26.67,
-     -50.1,
-     14.9,
-     13.67,
-     33.33,
-     33.33
+     1.97,
+     5.51,
+     11.43,
+     -0.33,
+     2.67,
+     4.89
     ]
    },
-   "chaosValue": 200.0,
-   "exaltedValue": 227.6,
-   "divineValue": 1.57,
+   "chaosValue": 510.2,
+   "exaltedValue": 369.7,
+   "divineValue": 2.0,
    "count": 399,
-   "detailsId": "surveyors-study-tier-1-temple",
-   "listingCount": 621
-  },
-  {
-   "id": 108504,
-   "name": "Hybridisation Chamber (Tier 3)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 33.33,
-    "data": [
-     0,
-     26.77,
-     -44,
-     16.27,
-     13.6,
-     13.33,
-     33.33
-    ]
-   },
-   "chaosValue": 200.0,
-   "exaltedValue": 227.6,
-   "divineValue": 1.57,
-   "count": 399,
-   "detailsId": "hybridisation-chamber-tier-3-temple",
-   "listingCount": 891
-  },
-  {
-   "id": 108511,
-   "name": "Defense Research Lab (Tier 3)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 33.33,
-    "data": [
-     0,
-     19.4,
-     -40.17,
-     15.43,
-     14.07,
-     32.13,
-     33.33
-    ]
-   },
-   "chaosValue": 200.0,
-   "exaltedValue": 227.6,
-   "divineValue": 1.57,
-   "count": 399,
-   "detailsId": "defense-research-lab-tier-3-temple",
-   "listingCount": 723
-  },
-  {
-   "id": 108516,
-   "name": "Hall of Legends (Tier 3)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 33.33,
-    "data": [
-     0,
-     26.6,
-     0.95,
-     16.47,
-     13.8,
-     33.33,
-     33.33
-    ]
-   },
-   "chaosValue": 200.0,
-   "exaltedValue": 227.6,
-   "divineValue": 1.57,
-   "count": 399,
-   "detailsId": "hall-of-legends-tier-3-temple",
-   "listingCount": 1086
-  },
-  {
-   "id": 108518,
-   "name": "Toxic Grove (Tier 3)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 33.33,
-    "data": [
-     0,
-     26.87,
-     -9.83,
-     16.47,
-     15.04,
-     33.33,
-     33.33
-    ]
-   },
-   "chaosValue": 200.0,
-   "exaltedValue": 227.6,
-   "divineValue": 1.57,
-   "count": 399,
-   "detailsId": "toxic-grove-tier-3-temple",
-   "listingCount": 821
-  },
-  {
-   "id": 108537,
-   "name": "Hall of Champions (Tier 3)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 33.33,
-    "data": [
-     0,
-     29.13,
-     -21.57,
-     18.37,
-     13.8,
-     33.33,
-     33.33
-    ]
-   },
-   "chaosValue": 200.0,
-   "exaltedValue": 227.6,
-   "divineValue": 1.57,
-   "count": 399,
-   "detailsId": "hall-of-champions-tier-3-temple",
-   "listingCount": 822
-  },
-  {
-   "id": 108543,
-   "name": "Crucible of Flame (Tier 3)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 33.33,
-    "data": [
-     0,
-     26.6,
-     -33.33,
-     16.13,
-     14.07,
-     33.33,
-     33.33
-    ]
-   },
-   "chaosValue": 200.0,
-   "exaltedValue": 227.6,
-   "divineValue": 1.57,
-   "count": 399,
-   "detailsId": "crucible-of-flame-tier-3-temple",
-   "listingCount": 852
-  },
-  {
-   "id": 108544,
-   "name": "House of the Others (Tier 3)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 33.33,
-    "data": [
-     0,
-     26.27,
-     -33.5,
-     15.13,
-     12.8,
-     5.87,
-     33.33
-    ]
-   },
-   "chaosValue": 200.0,
-   "exaltedValue": 227.6,
-   "divineValue": 1.57,
-   "count": 399,
-   "detailsId": "house-of-the-others-tier-3-temple",
-   "listingCount": 1136
-  },
-  {
-   "id": 108549,
-   "name": "Glittering Halls (Tier 3)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 33.33,
-    "data": [
-     0,
-     26.6,
-     -33.33,
-     14.9,
-     13.33,
-     16.33,
-     33.33
-    ]
-   },
-   "chaosValue": 200.0,
-   "exaltedValue": 227.6,
-   "divineValue": 1.57,
-   "count": 399,
-   "detailsId": "glittering-halls-tier-3-temple",
-   "listingCount": 1136
-  },
-  {
-   "id": 108551,
-   "name": "Chamber of Iron (Tier 3)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 33.33,
-    "data": [
-     0,
-     29.13,
-     5.33,
-     16.23,
-     13.47,
-     20,
-     33.33
-    ]
-   },
-   "chaosValue": 200.0,
-   "exaltedValue": 227.6,
-   "divineValue": 1.57,
-   "count": 399,
-   "detailsId": "chamber-of-iron-tier-3-temple",
-   "listingCount": 797
-  },
-  {
-   "id": 108554,
-   "name": "Conduit of Lightning (Tier 3)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 33.33,
-    "data": [
-     0,
-     27.03,
-     -33.33,
-     -7.27,
-     13.6,
-     33.33,
-     33.33
-    ]
-   },
-   "chaosValue": 200.0,
-   "exaltedValue": 227.6,
-   "divineValue": 1.57,
-   "count": 399,
-   "detailsId": "conduit-of-lightning-tier-3-temple",
-   "listingCount": 865
-  },
-  {
-   "id": 108555,
-   "name": "Explosives Room (Tier 1)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 33.33,
-    "data": [
-     0,
-     29.13,
-     -12.27,
-     33.33,
-     26.67,
-     33.33,
-     33.33
-    ]
-   },
-   "chaosValue": 200.0,
-   "exaltedValue": 227.6,
-   "divineValue": 1.57,
-   "count": 399,
-   "detailsId": "explosives-room-tier-1-temple",
-   "listingCount": 541
-  },
-  {
-   "id": 108571,
-   "name": "Storm of Corruption (Tier 3)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 33.33,
-    "data": [
-     0,
-     27.73,
-     5.36,
-     19.35,
-     33.33,
-     33.33,
-     33.33
-    ]
-   },
-   "chaosValue": 200.0,
-   "exaltedValue": 227.6,
-   "divineValue": 1.57,
-   "count": 399,
-   "detailsId": "storm-of-corruption-tier-3-temple",
-   "listingCount": 1004
-  },
-  {
-   "id": 108507,
-   "name": "Museum of Artefacts (Tier 3)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 32.87,
-    "data": [
-     0,
-     26.67,
-     -33.33,
-     15.97,
-     13.63,
-     31.67,
-     32.87
-    ]
-   },
-   "chaosValue": 199.3,
-   "exaltedValue": 226.8,
-   "divineValue": 1.57,
-   "count": 399,
-   "detailsId": "museum-of-artefacts-tier-3-temple",
-   "listingCount": 1163
-  },
-  {
-   "id": 108508,
-   "name": "Hall of War (Tier 3)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 32.8,
-    "data": [
-     0,
-     26.6,
-     -33.33,
-     16.47,
-     13.47,
-     20,
-     32.8
-    ]
-   },
-   "chaosValue": 199.2,
-   "exaltedValue": 226.6,
-   "divineValue": 1.57,
-   "count": 399,
-   "detailsId": "hall-of-war-tier-3-temple",
-   "listingCount": 1140
-  },
-  {
-   "id": 108572,
-   "name": "Sanctum of Immortality (Tier 3)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 32.67,
-    "data": [
-     0,
-     26.53,
-     -39.67,
-     16.47,
-     14,
-     33.33,
-     32.67
-    ]
-   },
-   "chaosValue": 199.0,
-   "exaltedValue": 226.4,
-   "divineValue": 1.56,
-   "count": 399,
-   "detailsId": "sanctum-of-immortality-tier-3-temple",
-   "listingCount": 782
+   "detailsId": "doryanis-institute-tier-3-temple",
+   "listingCount": 1681
   },
   {
    "id": 108493,
@@ -486,95 +102,23 @@
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 26.67,
+    "totalChange": 60,
     "data": [
      0,
-     26.6,
-     -7.5,
-     17.2,
-     14.09,
-     32.67,
-     26.67
+     14.34,
+     4.2,
+     10.76,
+     27.2,
+     7.48,
+     60
     ]
    },
-   "chaosValue": 190.0,
-   "exaltedValue": 216.2,
-   "divineValue": 1.49,
+   "chaosValue": 400.0,
+   "exaltedValue": 289.9,
+   "divineValue": 1.57,
    "count": 399,
    "detailsId": "apex-of-ascension-tier-3-temple",
-   "listingCount": 1758
-  },
-  {
-   "id": 108501,
-   "name": "Apex of Atzoatl",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 26.67,
-    "data": [
-     0,
-     30.8,
-     33.33,
-     26.67,
-     32.97,
-     33.33,
-     26.67
-    ]
-   },
-   "chaosValue": 190.0,
-   "exaltedValue": 216.2,
-   "divineValue": 1.49,
-   "count": 399,
-   "detailsId": "apex-of-atzoatl-temple",
-   "listingCount": 4151
-  },
-  {
-   "id": 108525,
-   "name": "Atlas of Worlds (Tier 3)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 26.67,
-    "data": [
-     0,
-     26.43,
-     -42.33,
-     14.9,
-     26.67,
-     33.33,
-     26.67
-    ]
-   },
-   "chaosValue": 190.0,
-   "exaltedValue": 216.2,
-   "divineValue": 1.49,
-   "count": 399,
-   "detailsId": "atlas-of-worlds-tier-3-temple",
-   "listingCount": 1356
-  },
-  {
-   "id": 108536,
-   "name": "Factory (Tier 3)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 26.67,
-    "data": [
-     0,
-     26.93,
-     -44,
-     7.4,
-     13.13,
-     20,
-     26.67
-    ]
-   },
-   "chaosValue": 190.0,
-   "exaltedValue": 216.2,
-   "divineValue": 1.49,
-   "count": 399,
-   "detailsId": "factory-tier-3-temple",
-   "listingCount": 993
+   "listingCount": 1595
   },
   {
    "id": 108556,
@@ -582,143 +126,47 @@
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 26.67,
+    "totalChange": 9.55,
     "data": [
      0,
-     26.63,
-     -39.33,
-     14.51,
-     14.07,
-     32.7,
-     26.67
+     -0.77,
+     -2.87,
+     9.37,
+     35.11,
+     3.71,
+     9.55
     ]
    },
-   "chaosValue": 190.0,
-   "exaltedValue": 216.2,
-   "divineValue": 1.49,
+   "chaosValue": 300.0,
+   "exaltedValue": 217.4,
+   "divineValue": 1.18,
    "count": 399,
    "detailsId": "wealth-of-the-vaal-tier-3-temple",
-   "listingCount": 1508
+   "listingCount": 1420
   },
   {
-   "id": 108567,
-   "name": "Demolition Lab (Tier 2)",
+   "id": 108525,
+   "name": "Atlas of Worlds (Tier 3)",
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 48.24,
+    "totalChange": 18.39,
     "data": [
      0,
-     43.22,
-     -45.1,
-     36.71,
-     39.8,
-     56.86,
-     48.24
+     18.39,
+     3.91,
+     9.27,
+     18.39,
+     6.95,
+     18.39
     ]
    },
-   "chaosValue": 189.0,
-   "exaltedValue": 215.0,
-   "divineValue": 1.49,
-   "count": 328,
-   "detailsId": "demolition-lab-tier-2-temple",
-   "listingCount": 328
-  },
-  {
-   "id": 108502,
-   "name": "Torment Cells (Tier 1)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 35.5,
-    "data": [
-     0,
-     -5.95,
-     -58.92,
-     -45.59,
-     19.14,
-     10.34,
-     35.5
-    ]
-   },
-   "chaosValue": 188.0,
-   "exaltedValue": 213.9,
-   "divineValue": 1.48,
+   "chaosValue": 300.0,
+   "exaltedValue": 217.4,
+   "divineValue": 1.18,
    "count": 399,
-   "detailsId": "torment-cells-tier-1-temple",
-   "listingCount": 558
-  },
-  {
-   "id": 108492,
-   "name": "Sadist's Den (Tier 3)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 22.67,
-    "data": [
-     0,
-     -3.3,
-     -63,
-     -66.67,
-     -17.83,
-     -7.03,
-     22.67
-    ]
-   },
-   "chaosValue": 184.0,
-   "exaltedValue": 209.4,
-   "divineValue": 1.45,
-   "count": 399,
-   "detailsId": "sadists-den-tier-3-temple",
-   "listingCount": 640
-  },
-  {
-   "id": 108496,
-   "name": "Temple Nexus (Tier 3)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 20,
-    "data": [
-     0,
-     17.5,
-     -33.33,
-     10.27,
-     12.87,
-     6.87,
-     20
-    ]
-   },
-   "chaosValue": 180.0,
-   "exaltedValue": 204.8,
-   "divineValue": 1.42,
-   "count": 399,
-   "detailsId": "temple-nexus-tier-3-temple",
-   "listingCount": 1231
-  },
-  {
-   "id": 108503,
-   "name": "Poison Garden (Tier 1)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 20,
-    "data": [
-     0,
-     -15.5,
-     -60,
-     6.28,
-     13.13,
-     -1.87,
-     20
-    ]
-   },
-   "chaosValue": 180.0,
-   "exaltedValue": 204.8,
-   "divineValue": 1.42,
-   "count": 399,
-   "detailsId": "poison-garden-tier-1-temple",
-   "listingCount": 444
+   "detailsId": "atlas-of-worlds-tier-3-temple",
+   "listingCount": 1272
   },
   {
    "id": 108514,
@@ -726,671 +174,143 @@
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 20,
+    "totalChange": 2.04,
     "data": [
      0,
-     23.83,
-     -35.07,
-     15.87,
-     13.23,
-     9.83,
-     20
+     12,
+     3.46,
+     11.63,
+     43.2,
+     11.94,
+     2.04
     ]
    },
-   "chaosValue": 180.0,
-   "exaltedValue": 204.8,
-   "divineValue": 1.42,
+   "chaosValue": 255.1,
+   "exaltedValue": 184.9,
+   "divineValue": 1.0,
    "count": 399,
    "detailsId": "court-of-sealed-death-tier-3-temple",
-   "listingCount": 1215
+   "listingCount": 1200
   },
   {
-   "id": 108523,
-   "name": "Shrine of Empowerment (Tier 1)",
+   "id": 108508,
+   "name": "Hall of War (Tier 3)",
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 20,
+    "totalChange": 67.2,
     "data": [
-     0,
-     26.67,
-     -53.33,
-     -31.67,
-     7.93,
-     -1.43,
-     20
-    ]
-   },
-   "chaosValue": 180.0,
-   "exaltedValue": 204.8,
-   "divineValue": 1.42,
-   "count": 399,
-   "detailsId": "shrine-of-empowerment-tier-1-temple",
-   "listingCount": 1032
-  },
-  {
-   "id": 108524,
-   "name": "Jeweller's Workshop (Tier 1)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 20,
-    "data": [
-     0,
-     -33.33,
-     -66.67,
-     -48.5,
-     -1.73,
-     -4.2,
-     20
-    ]
-   },
-   "chaosValue": 180.0,
-   "exaltedValue": 204.8,
-   "divineValue": 1.42,
-   "count": 399,
-   "detailsId": "jewellers-workshop-tier-1-temple",
-   "listingCount": 688
-  },
-  {
-   "id": 108528,
-   "name": "Sacrificial Chamber (Tier 1)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 20,
-    "data": [
-     0,
-     -2.17,
-     -66.67,
-     -40.47,
-     -3.33,
-     -2.6,
-     20
-    ]
-   },
-   "chaosValue": 180.0,
-   "exaltedValue": 204.8,
-   "divineValue": 1.42,
-   "count": 399,
-   "detailsId": "sacrificial-chamber-tier-1-temple",
-   "listingCount": 826
-  },
-  {
-   "id": 108529,
-   "name": "Pools of Restoration (Tier 1)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 20,
-    "data": [
-     0,
-     25.21,
-     -55.57,
-     -1.47,
-     12.93,
-     -1.87,
-     20
-    ]
-   },
-   "chaosValue": 180.0,
-   "exaltedValue": 204.8,
-   "divineValue": 1.42,
-   "count": 399,
-   "detailsId": "pools-of-restoration-tier-1-temple",
-   "listingCount": 555
-  },
-  {
-   "id": 108531,
-   "name": "Lightning Workshop (Tier 1)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 20,
-    "data": [
-     0,
-     -33.33,
-     -49.83,
-     -33.33,
-     9.8,
-     -1.87,
-     20
-    ]
-   },
-   "chaosValue": 180.0,
-   "exaltedValue": 204.8,
-   "divineValue": 1.42,
-   "count": 399,
-   "detailsId": "lightning-workshop-tier-1-temple",
-   "listingCount": 560
-  },
-  {
-   "id": 108532,
-   "name": "Workshop (Tier 1)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 20,
-    "data": [
-     0,
-     -20.5,
-     -66.67,
-     -33.33,
-     9.4,
-     -2.6,
-     20
-    ]
-   },
-   "chaosValue": 180.0,
-   "exaltedValue": 204.8,
-   "divineValue": 1.42,
-   "count": 399,
-   "detailsId": "workshop-tier-1-temple",
-   "listingCount": 650
-  },
-  {
-   "id": 108541,
-   "name": "Storage Room (Tier 1)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 20,
-    "data": [
-     0,
-     -33.33,
-     -69,
-     -46.67,
-     -3.4,
-     -1.87,
-     20
-    ]
-   },
-   "chaosValue": 180.0,
-   "exaltedValue": 204.8,
-   "divineValue": 1.42,
-   "count": 399,
-   "detailsId": "storage-room-tier-1-temple",
-   "listingCount": 598
-  },
-  {
-   "id": 108557,
-   "name": "Hatchery (Tier 1)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 20,
-    "data": [
-     0,
-     -20,
-     -54.47,
-     -33.33,
-     12.27,
-     -1.87,
-     20
-    ]
-   },
-   "chaosValue": 180.0,
-   "exaltedValue": 204.8,
-   "divineValue": 1.42,
-   "count": 399,
-   "detailsId": "hatchery-tier-1-temple",
-   "listingCount": 581
-  },
-  {
-   "id": 108563,
-   "name": "Strongbox Chamber (Tier 1)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 57.89,
-    "data": [
-     0,
-     -12.28,
-     -50.7,
-     -30.7,
-     14.04,
-     29.47,
-     57.89
-    ]
-   },
-   "chaosValue": 180.0,
-   "exaltedValue": 204.8,
-   "divineValue": 1.42,
-   "count": 399,
-   "detailsId": "strongbox-chamber-tier-1-temple",
-   "listingCount": 599
-  },
-  {
-   "id": 108569,
-   "name": "Tempest Generator (Tier 1)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 20,
-    "data": [
-     0,
-     29.13,
-     -46.33,
-     15.13,
-     13.13,
-     0,
-     20
-    ]
-   },
-   "chaosValue": 180.0,
-   "exaltedValue": 204.8,
-   "divineValue": 1.42,
-   "count": 399,
-   "detailsId": "tempest-generator-tier-1-temple",
-   "listingCount": 597
-  },
-  {
-   "id": 134950,
-   "name": "Anomaly Research Lab (Tier 1)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 20,
-    "data": [
-     0,
-     -39.67,
-     -60,
-     -28.67,
-     -0.5,
-     -2.9,
-     20
-    ]
-   },
-   "chaosValue": 180.0,
-   "exaltedValue": 204.8,
-   "divineValue": 1.42,
-   "count": 399,
-   "detailsId": "anomaly-research-lab-tier-1-temple",
-   "listingCount": 573
-  },
-  {
-   "id": 108565,
-   "name": "Vault (Tier 1)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 22.07,
-    "data": [
-     0,
-     -31.58,
-     -63.39,
-     11.12,
-     16.46,
-     5.81,
-     22.07
-    ]
-   },
-   "chaosValue": 178.4,
-   "exaltedValue": 203.0,
-   "divineValue": 1.4,
-   "count": 399,
-   "detailsId": "vault-tier-1-temple",
-   "listingCount": 730
-  },
-  {
-   "id": 108550,
-   "name": "Cloister",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 37.21,
-    "data": [
-     0,
-     -37.98,
-     -63.41,
-     -34.73,
-     8.53,
-     5.58,
-     37.21
-    ]
-   },
-   "chaosValue": 177.0,
-   "exaltedValue": 201.4,
-   "divineValue": 1.39,
-   "count": 399,
-   "detailsId": "cloister-temple",
-   "listingCount": 611
-  },
-  {
-   "id": 108512,
-   "name": "Flame Workshop (Tier 1)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 17,
-    "data": [
-     0,
-     -33.33,
-     -66.67,
-     -47.07,
-     -20,
-     -5.13,
-     17
-    ]
-   },
-   "chaosValue": 175.5,
-   "exaltedValue": 199.7,
-   "divineValue": 1.38,
-   "count": 399,
-   "detailsId": "flame-workshop-tier-1-temple",
-   "listingCount": 540
-  },
-  {
-   "id": 108495,
-   "name": "Armourer's Workshop (Tier 1)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 13.41,
-    "data": [
-     0,
-     -33.29,
-     -66.64,
-     -33.96,
-     -19.95,
-     -2.57,
-     13.41
-    ]
-   },
-   "chaosValue": 170.0,
-   "exaltedValue": 193.4,
-   "divineValue": 1.34,
-   "count": 399,
-   "detailsId": "armourers-workshop-tier-1-temple",
-   "listingCount": 518
-  },
-  {
-   "id": 108498,
-   "name": "Guardhouse (Tier 1)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 13.33,
-    "data": [
-     0,
-     24.57,
-     -49.17,
-     -44,
-     -1.33,
-     -1.87,
-     13.33
-    ]
-   },
-   "chaosValue": 170.0,
-   "exaltedValue": 193.4,
-   "divineValue": 1.34,
-   "count": 399,
-   "detailsId": "guardhouse-tier-1-temple",
-   "listingCount": 644
-  },
-  {
-   "id": 108506,
-   "name": "Hall of Mettle (Tier 1)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 13.33,
-    "data": [
-     0,
-     0,
-     -65,
-     -19,
-     13,
-     -0.74,
-     13.33
-    ]
-   },
-   "chaosValue": 170.0,
-   "exaltedValue": 193.4,
-   "divineValue": 1.34,
-   "count": 399,
-   "detailsId": "hall-of-mettle-tier-1-temple",
-   "listingCount": 533
-  },
-  {
-   "id": 108575,
-   "name": "Cellar",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 70,
-    "data": [
-     0,
-     0,
-     -50,
-     -41,
-     0,
-     0,
-     70
-    ]
-   },
-   "chaosValue": 170.0,
-   "exaltedValue": 193.4,
-   "divineValue": 1.34,
-   "count": 399,
-   "detailsId": "cellar-temple",
-   "listingCount": 622
-  },
-  {
-   "id": 108552,
-   "name": "Banquet Hall",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 60,
-    "data": [
-     0,
-     -40,
-     -50,
-     -39.5,
-     0,
-     10,
-     60
-    ]
-   },
-   "chaosValue": 160.0,
-   "exaltedValue": 182.0,
-   "divineValue": 1.26,
-   "count": 399,
-   "detailsId": "banquet-hall-temple",
-   "listingCount": 601
-  },
-  {
-   "id": 108513,
-   "name": "Gemcutter's Workshop (Tier 1)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 48.88,
-    "data": [
-     0,
-     48.88,
-     -49.28,
-     -21.94,
-     26.55,
-     42.03,
-     48.88
-    ]
-   },
-   "chaosValue": 150.0,
-   "exaltedValue": 170.7,
-   "divineValue": 1.18,
-   "count": 399,
-   "detailsId": "gemcutters-workshop-tier-1-temple",
-   "listingCount": 1181
-  },
-  {
-   "id": 108491,
-   "name": "Warehouses (Tier 2)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 112,
-    "data": [
-     0,
-     -16.67,
-     -26.67,
-     -16.67,
-     66.08,
-     35.83,
-     112
-    ]
-   },
-   "chaosValue": 127.2,
-   "exaltedValue": 144.7,
-   "divineValue": 1.0,
-   "count": 345,
-   "detailsId": "warehouses-tier-2-temple",
-   "listingCount": 345
-  },
-  {
-   "id": 108497,
-   "name": "Department of Thaumaturgy (Tier 2)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 82.5,
-    "data": [
-     0,
-     -13.92,
-     -42.61,
-     -28.26,
-     42.25,
-     85.37,
-     82.5
-    ]
-   },
-   "chaosValue": 127.2,
-   "exaltedValue": 144.7,
-   "divineValue": 1.0,
-   "count": 399,
-   "detailsId": "department-of-thaumaturgy-tier-2-temple",
-   "listingCount": 609
-  },
-  {
-   "id": 108505,
-   "name": "Office of Cartography (Tier 2)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 25.14,
-    "data": [
-     0,
-     -1.62,
-     -50.81,
-     -50.81,
-     -20.56,
-     -4.92,
-     25.14
-    ]
-   },
-   "chaosValue": 127.2,
-   "exaltedValue": 144.7,
-   "divineValue": 1.0,
-   "count": 398,
-   "detailsId": "office-of-cartography-tier-2-temple",
-   "listingCount": 398
-  },
-  {
-   "id": 108515,
-   "name": "Catalyst of Corruption (Tier 2)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 154.4,
-    "data": [
-     0,
-     0,
-     -20,
      0,
      20,
-     50,
-     154.4
+     10.24,
+     20,
+     44,
+     31.1,
+     67.2
     ]
    },
-   "chaosValue": 127.2,
-   "exaltedValue": 144.7,
-   "divineValue": 1.0,
+   "chaosValue": 418.0,
+   "exaltedValue": 302.9,
+   "divineValue": 1.64,
    "count": 399,
-   "detailsId": "catalyst-of-corruption-tier-2-temple",
-   "listingCount": 545
+   "detailsId": "hall-of-war-tier-3-temple",
+   "listingCount": 1176
   },
   {
-   "id": 108517,
-   "name": "Tombs",
+   "id": 108549,
+   "name": "Glittering Halls (Tier 3)",
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 13.52,
+    "totalChange": 19.81,
     "data": [
      0,
-     -10.75,
-     -64.3,
-     -46.45,
-     -10.84,
-     -10.75,
-     13.52
+     19.81,
+     3.99,
+     19.81,
+     58.15,
+     17.41,
+     19.81
     ]
    },
-   "chaosValue": 127.2,
-   "exaltedValue": 144.7,
-   "divineValue": 1.0,
+   "chaosValue": 300.0,
+   "exaltedValue": 217.4,
+   "divineValue": 1.18,
    "count": 399,
-   "detailsId": "tombs-temple",
-   "listingCount": 633
+   "detailsId": "glittering-halls-tier-3-temple",
+   "listingCount": 1175
   },
   {
-   "id": 108520,
-   "name": "Halls",
+   "id": 108516,
+   "name": "Hall of Legends (Tier 3)",
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 27.2,
+    "totalChange": -1.88,
     "data": [
      0,
-     -20,
-     -55,
-     -39.65,
-     43.25,
-     2.5,
-     27.2
+     15.25,
+     1.62,
+     15.38,
+     28.08,
+     7.69,
+     -1.88
     ]
    },
-   "chaosValue": 127.2,
-   "exaltedValue": 144.7,
+   "chaosValue": 255.1,
+   "exaltedValue": 184.9,
    "divineValue": 1.0,
    "count": 399,
-   "detailsId": "halls-temple",
-   "listingCount": 555
+   "detailsId": "hall-of-legends-tier-3-temple",
+   "listingCount": 1154
   },
   {
-   "id": 108521,
-   "name": "Breach Containment Chamber (Tier 2)",
+   "id": 108507,
+   "name": "Museum of Artefacts (Tier 3)",
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 27.2,
+    "totalChange": 13.13,
     "data": [
      0,
-     -37.25,
-     -57.8,
-     -34.85,
-     -8.8,
-     0,
-     27.2
+     18.67,
+     8.07,
+     18.28,
+     58.23,
+     13.73,
+     13.13
     ]
    },
-   "chaosValue": 127.2,
-   "exaltedValue": 144.7,
+   "chaosValue": 286.0,
+   "exaltedValue": 207.2,
+   "divineValue": 1.12,
+   "count": 399,
+   "detailsId": "museum-of-artefacts-tier-3-temple",
+   "listingCount": 1147
+  },
+  {
+   "id": 108544,
+   "name": "House of the Others (Tier 3)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": -1.87,
+    "data": [
+     0,
+     15.02,
+     0.17,
+     8.29,
+     15.41,
+     0.02,
+     -1.87
+    ]
+   },
+   "chaosValue": 255.1,
+   "exaltedValue": 184.9,
    "divineValue": 1.0,
-   "count": 315,
-   "detailsId": "breach-containment-chamber-tier-2-temple",
-   "listingCount": 315
+   "count": 399,
+   "detailsId": "house-of-the-others-tier-3-temple",
+   "listingCount": 1143
   },
   {
    "id": 108530,
@@ -1398,167 +318,599 @@
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 28.61,
+    "totalChange": 10.91,
     "data": [
      0,
-     -19.11,
-     -54.5,
-     -40.85,
-     0.66,
-     29.17,
-     28.61
+     6.93,
+     10.26,
+     13.04,
+     5.09,
+     4.35,
+     10.91
     ]
    },
-   "chaosValue": 127.2,
-   "exaltedValue": 144.7,
+   "chaosValue": 255.1,
+   "exaltedValue": 184.9,
    "divineValue": 1.0,
    "count": 399,
    "detailsId": "corruption-chamber-tier-1-temple",
-   "listingCount": 968
+   "listingCount": 1036
   },
   {
-   "id": 108533,
-   "name": "Treasury (Tier 2)",
+   "id": 108513,
+   "name": "Gemcutter's Workshop (Tier 1)",
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 27.2,
+    "totalChange": 9.22,
     "data": [
      0,
-     -20,
-     -55,
-     -50,
-     -3.65,
-     0,
-     27.2
+     7.07,
+     9.89,
+     15.85,
+     4.22,
+     6.34,
+     9.22
     ]
    },
-   "chaosValue": 127.2,
-   "exaltedValue": 144.7,
+   "chaosValue": 255.0,
+   "exaltedValue": 184.8,
    "divineValue": 1.0,
    "count": 399,
-   "detailsId": "treasury-tier-2-temple",
-   "listingCount": 466
+   "detailsId": "gemcutters-workshop-tier-1-temple",
+   "listingCount": 1007
   },
   {
-   "id": 108535,
-   "name": "Antechamber",
+   "id": 108496,
+   "name": "Temple Nexus (Tier 3)",
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 27.2,
+    "totalChange": 16.67,
     "data": [
      0,
-     -22.1,
-     -55,
+     6.67,
      0,
+     51.5,
+     44,
+     40.5,
+     16.67
+    ]
+   },
+   "chaosValue": 350.0,
+   "exaltedValue": 253.6,
+   "divineValue": 1.37,
+   "count": 399,
+   "detailsId": "temple-nexus-tier-3-temple",
+   "listingCount": 1005
+  },
+  {
+   "id": 108523,
+   "name": "Shrine of Empowerment (Tier 1)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 2.36,
+    "data": [
+     0,
+     4.52,
+     2.96,
+     8.94,
+     20.37,
+     5.73,
+     2.36
+    ]
+   },
+   "chaosValue": 255.1,
+   "exaltedValue": 184.9,
+   "divineValue": 1.0,
+   "count": 399,
+   "detailsId": "shrine-of-empowerment-tier-1-temple",
+   "listingCount": 950
+  },
+  {
+   "id": 108494,
+   "name": "Shrine of Unmaking (Tier 3)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": -5.75,
+    "data": [
+     0,
+     4.25,
+     -25,
+     24.35,
      20,
-     26.5,
-     27.2
+     24.18,
+     -5.75
     ]
    },
-   "chaosValue": 127.2,
-   "exaltedValue": 144.7,
+   "chaosValue": 377.0,
+   "exaltedValue": 273.2,
+   "divineValue": 1.48,
+   "count": 399,
+   "detailsId": "shrine-of-unmaking-tier-3-temple",
+   "listingCount": 944
+  },
+  {
+   "id": 108571,
+   "name": "Storm of Corruption (Tier 3)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 28.47,
+    "data": [
+     0,
+     15.68,
+     -6,
+     66.67,
+     58.07,
+     33.3,
+     28.47
+    ]
+   },
+   "chaosValue": 385.4,
+   "exaltedValue": 279.3,
+   "divineValue": 1.51,
+   "count": 399,
+   "detailsId": "storm-of-corruption-tier-3-temple",
+   "listingCount": 942
+  },
+  {
+   "id": 108536,
+   "name": "Factory (Tier 3)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 32.95,
+    "data": [
+     0,
+     13.96,
+     -2.53,
+     50.05,
+     77.09,
+     88.26,
+     32.95
+    ]
+   },
+   "chaosValue": 350.0,
+   "exaltedValue": 253.6,
+   "divineValue": 1.37,
+   "count": 399,
+   "detailsId": "factory-tier-3-temple",
+   "listingCount": 923
+  },
+  {
+   "id": 108518,
+   "name": "Toxic Grove (Tier 3)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 47.38,
+    "data": [
+     0,
+     0.94,
+     -11.41,
+     0.94,
+     13.63,
+     34.59,
+     47.38
+    ]
+   },
+   "chaosValue": 438.0,
+   "exaltedValue": 317.4,
+   "divineValue": 1.72,
+   "count": 399,
+   "detailsId": "toxic-grove-tier-3-temple",
+   "listingCount": 832
+  },
+  {
+   "id": 108543,
+   "name": "Crucible of Flame (Tier 3)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 45.17,
+    "data": [
+     0,
+     18.34,
+     14.56,
+     52.86,
+     67.65,
+     47.73,
+     45.17
+    ]
+   },
+   "chaosValue": 368.0,
+   "exaltedValue": 266.7,
+   "divineValue": 1.44,
+   "count": 399,
+   "detailsId": "crucible-of-flame-tier-3-temple",
+   "listingCount": 815
+  },
+  {
+   "id": 108504,
+   "name": "Hybridisation Chamber (Tier 3)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 2.04,
+    "data": [
+     0,
+     16,
+     11.76,
+     12,
+     60,
+     21,
+     2.04
+    ]
+   },
+   "chaosValue": 255.1,
+   "exaltedValue": 184.9,
    "divineValue": 1.0,
    "count": 399,
-   "detailsId": "antechamber-temple",
-   "listingCount": 606
+   "detailsId": "hybridisation-chamber-tier-3-temple",
+   "listingCount": 793
   },
   {
-   "id": 108539,
-   "name": "Trap Workshop (Tier 1)",
+   "id": 108551,
+   "name": "Chamber of Iron (Tier 3)",
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": -15.2,
+    "totalChange": -8.89,
     "data": [
      0,
-     -9.33,
-     -66.67,
-     -33.33,
-     0,
-     -9.08,
-     -15.2
+     42.86,
+     4.07,
+     7.14,
+     52.86,
+     40.71,
+     -8.89
     ]
    },
-   "chaosValue": 127.2,
-   "exaltedValue": 144.7,
+   "chaosValue": 255.1,
+   "exaltedValue": 184.9,
    "divineValue": 1.0,
    "count": 399,
-   "detailsId": "trap-workshop-tier-1-temple",
-   "listingCount": 456
+   "detailsId": "chamber-of-iron-tier-3-temple",
+   "listingCount": 788
   },
   {
-   "id": 108540,
-   "name": "Jewellery Forge (Tier 2)",
+   "id": 108554,
+   "name": "Conduit of Lightning (Tier 3)",
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 28.48,
+    "totalChange": 19.1,
     "data": [
      0,
-     -19.6,
-     -55.56,
-     -49.49,
-     1.01,
-     1.01,
-     28.48
+     3.83,
+     -0.77,
+     14.39,
+     54.68,
+     13.07,
+     19.1
     ]
    },
-   "chaosValue": 127.2,
-   "exaltedValue": 144.7,
-   "divineValue": 1.0,
-   "count": 366,
-   "detailsId": "jewellery-forge-tier-2-temple",
-   "listingCount": 366
+   "chaosValue": 308.0,
+   "exaltedValue": 223.2,
+   "divineValue": 1.21,
+   "count": 399,
+   "detailsId": "conduit-of-lightning-tier-3-temple",
+   "listingCount": 780
   },
   {
-   "id": 108546,
-   "name": "Cultivar Chamber (Tier 2)",
+   "id": 108528,
+   "name": "Sacrificial Chamber (Tier 1)",
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 112,
+    "totalChange": 3.07,
     "data": [
      0,
+     6.46,
+     3.68,
+     13.29,
+     21.21,
+     1.01,
+     3.07
+    ]
+   },
+   "chaosValue": 255.1,
+   "exaltedValue": 184.9,
+   "divineValue": 1.0,
+   "count": 399,
+   "detailsId": "sacrificial-chamber-tier-1-temple",
+   "listingCount": 744
+  },
+  {
+   "id": 108537,
+   "name": "Hall of Champions (Tier 3)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": -7.85,
+    "data": [
+     0,
+     7.36,
+     -7.74,
+     75.19,
+     40.15,
+     2.31,
+     -7.85
+    ]
+   },
+   "chaosValue": 263.0,
+   "exaltedValue": 190.6,
+   "divineValue": 1.03,
+   "count": 399,
+   "detailsId": "hall-of-champions-tier-3-temple",
+   "listingCount": 712
+  },
+  {
+   "id": 108572,
+   "name": "Sanctum of Immortality (Tier 3)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": -1.16,
+    "data": [
+     0,
+     16.23,
+     -0.58,
+     16.23,
+     34.83,
+     5.39,
+     -1.16
+    ]
+   },
+   "chaosValue": 255.1,
+   "exaltedValue": 184.9,
+   "divineValue": 1.0,
+   "count": 399,
+   "detailsId": "sanctum-of-immortality-tier-3-temple",
+   "listingCount": 676
+  },
+  {
+   "id": 108524,
+   "name": "Jeweller's Workshop (Tier 1)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 3.66,
+    "data": [
+     0,
+     1.58,
+     4.27,
+     10.32,
+     -0.04,
+     1.58,
+     3.66
+    ]
+   },
+   "chaosValue": 255.1,
+   "exaltedValue": 184.9,
+   "divineValue": 1.0,
+   "count": 399,
+   "detailsId": "jewellers-workshop-tier-1-temple",
+   "listingCount": 646
+  },
+  {
+   "id": 108492,
+   "name": "Sadist's Den (Tier 3)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": -40.04,
+    "data": [
+     0,
+     48.15,
+     11.11,
+     85.19,
+     8.07,
+     -9.52,
+     -40.04
+    ]
+   },
+   "chaosValue": 161.9,
+   "exaltedValue": 117.3,
+   "divineValue": 0.63,
+   "count": 399,
+   "detailsId": "sadists-den-tier-3-temple",
+   "listingCount": 642
+  },
+  {
+   "id": 108511,
+   "name": "Defense Research Lab (Tier 3)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 10.91,
+    "data": [
+     0,
+     10.91,
+     10.54,
+     84.7,
+     68.27,
+     10.91,
+     10.91
+    ]
+   },
+   "chaosValue": 300.0,
+   "exaltedValue": 217.4,
+   "divineValue": 1.18,
+   "count": 399,
+   "detailsId": "defense-research-lab-tier-3-temple",
+   "listingCount": 640
+  },
+  {
+   "id": 108532,
+   "name": "Workshop (Tier 1)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 6.29,
+    "data": [
+     0,
+     9.79,
+     11.17,
      12.92,
-     -33.33,
-     -16.67,
-     -16.67,
-     16.67,
-     112
+     23.75,
+     9.58,
+     6.29
     ]
    },
-   "chaosValue": 127.2,
-   "exaltedValue": 144.7,
+   "chaosValue": 255.1,
+   "exaltedValue": 184.9,
    "divineValue": 1.0,
-   "count": 267,
-   "detailsId": "cultivar-chamber-tier-2-temple",
-   "listingCount": 267
+   "count": 399,
+   "detailsId": "workshop-tier-1-temple",
+   "listingCount": 631
   },
   {
-   "id": 108547,
-   "name": "Sparring Room (Tier 1)",
+   "id": 108565,
+   "name": "Vault (Tier 1)",
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": -15.2,
+    "totalChange": 5.69,
     "data": [
      0,
-     -36.33,
-     -60,
-     -33.33,
-     -24.33,
-     -6.37,
-     -15.2
+     3.58,
+     6.31,
+     12.08,
+     3.23,
+     2.71,
+     5.69
     ]
    },
-   "chaosValue": 127.2,
-   "exaltedValue": 144.7,
+   "chaosValue": 255.1,
+   "exaltedValue": 184.9,
    "divineValue": 1.0,
    "count": 399,
-   "detailsId": "sparring-room-tier-1-temple",
-   "listingCount": 473
+   "detailsId": "vault-tier-1-temple",
+   "listingCount": 628
+  },
+  {
+   "id": 108500,
+   "name": "Surveyor's Study (Tier 1)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 2.04,
+    "data": [
+     0,
+     10.08,
+     3.8,
+     20,
+     80,
+     3.8,
+     2.04
+    ]
+   },
+   "chaosValue": 255.1,
+   "exaltedValue": 184.9,
+   "divineValue": 1.0,
+   "count": 399,
+   "detailsId": "surveyors-study-tier-1-temple",
+   "listingCount": 620
+  },
+  {
+   "id": 108552,
+   "name": "Banquet Hall",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 197.9,
+    "data": [
+     0,
+     94.3,
+     159.1,
+     223.8,
+     196.9,
+     133.2,
+     197.9
+    ]
+   },
+   "chaosValue": 230.0,
+   "exaltedValue": 166.7,
+   "divineValue": 0.9,
+   "count": 399,
+   "detailsId": "banquet-hall-temple",
+   "listingCount": 620
+  },
+  {
+   "id": 108502,
+   "name": "Torment Cells (Tier 1)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 2.04,
+    "data": [
+     0,
+     0.38,
+     2.64,
+     9.84,
+     11.6,
+     0.24,
+     2.04
+    ]
+   },
+   "chaosValue": 255.1,
+   "exaltedValue": 184.9,
+   "divineValue": 1.0,
+   "count": 399,
+   "detailsId": "torment-cells-tier-1-temple",
+   "listingCount": 619
+  },
+  {
+   "id": 108520,
+   "name": "Halls",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 122.2,
+    "data": [
+     0,
+     50,
+     122.2,
+     195.1,
+     167.9,
+     122.2,
+     122.2
+    ]
+   },
+   "chaosValue": 200.0,
+   "exaltedValue": 144.9,
+   "divineValue": 0.78,
+   "count": 399,
+   "detailsId": "halls-temple",
+   "listingCount": 604
+  },
+  {
+   "id": 108517,
+   "name": "Tombs",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 153.6,
+    "data": [
+     0,
+     93.25,
+     50,
+     154,
+     135.4,
+     144.7,
+     153.6
+    ]
+   },
+   "chaosValue": 253.6,
+   "exaltedValue": 183.8,
+   "divineValue": 0.99,
+   "count": 399,
+   "detailsId": "tombs-temple",
+   "listingCount": 599
   },
   {
    "id": 108548,
@@ -1566,71 +918,95 @@
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 27.2,
+    "totalChange": 61.82,
     "data": [
      0,
-     -20,
-     -60,
-     -50,
-     -10,
-     44.45,
-     27.2
+     58.04,
+     31.12,
+     41.19,
+     49.16,
+     48.5,
+     61.82
     ]
    },
-   "chaosValue": 127.2,
-   "exaltedValue": 144.7,
-   "divineValue": 1.0,
+   "chaosValue": 231.4,
+   "exaltedValue": 167.7,
+   "divineValue": 0.91,
    "count": 399,
    "detailsId": "passageways-temple",
-   "listingCount": 571
+   "listingCount": 595
   },
   {
-   "id": 108558,
-   "name": "Hall of Heroes (Tier 2)",
+   "id": 108498,
+   "name": "Guardhouse (Tier 1)",
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 27.2,
+    "totalChange": 5.59,
     "data": [
      0,
-     -4.6,
-     -50,
-     -30.15,
-     0,
-     0,
-     27.2
+     3.48,
+     6.21,
+     12.62,
+     3.48,
+     3.48,
+     5.59
     ]
    },
-   "chaosValue": 127.2,
-   "exaltedValue": 144.7,
+   "chaosValue": 255.1,
+   "exaltedValue": 184.9,
    "divineValue": 1.0,
-   "count": 388,
-   "detailsId": "hall-of-heroes-tier-2-temple",
-   "listingCount": 388
+   "count": 399,
+   "detailsId": "guardhouse-tier-1-temple",
+   "listingCount": 592
   },
   {
-   "id": 108562,
-   "name": "Barracks (Tier 2)",
+   "id": 108541,
+   "name": "Storage Room (Tier 1)",
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 59,
+    "totalChange": 116.2,
     "data": [
      0,
-     -14.44,
-     -43.75,
-     0,
-     18.12,
-     73.5,
-     59
+     109.3,
+     114.9,
+     137.3,
+     137.3,
+     113.8,
+     116.2
     ]
    },
-   "chaosValue": 127.2,
-   "exaltedValue": 144.7,
+   "chaosValue": 255.1,
+   "exaltedValue": 184.9,
    "divineValue": 1.0,
-   "count": 331,
-   "detailsId": "barracks-tier-2-temple",
-   "listingCount": 331
+   "count": 399,
+   "detailsId": "storage-room-tier-1-temple",
+   "listingCount": 591
+  },
+  {
+   "id": 108535,
+   "name": "Antechamber",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 50,
+    "data": [
+     0,
+     27,
+     4,
+     72.6,
+     8,
+     45,
+     50
+    ]
+   },
+   "chaosValue": 150.0,
+   "exaltedValue": 108.7,
+   "divineValue": 0.59,
+   "count": 399,
+   "detailsId": "antechamber-temple",
+   "listingCount": 591
   },
   {
    "id": 108564,
@@ -1638,47 +1014,23 @@
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 19.44,
+    "totalChange": 129.1,
     "data": [
      0,
-     -6.1,
-     -53.05,
-     -37.37,
-     20.19,
-     -6.1,
-     19.44
+     98.31,
+     92.64,
+     130.0,
+     123.4,
+     102.3,
+     129.1
     ]
    },
-   "chaosValue": 127.2,
-   "exaltedValue": 144.7,
-   "divineValue": 1.0,
+   "chaosValue": 249.0,
+   "exaltedValue": 180.4,
+   "divineValue": 0.98,
    "count": 399,
    "detailsId": "chasm-temple",
-   "listingCount": 596
-  },
-  {
-   "id": 108566,
-   "name": "Tunnels",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 28.48,
-    "data": [
-     0,
-     1.01,
-     -54.95,
-     -36.57,
-     1.01,
-     22.22,
-     28.48
-    ]
-   },
-   "chaosValue": 127.2,
-   "exaltedValue": 144.7,
-   "divineValue": 1.0,
-   "count": 399,
-   "detailsId": "tunnels-temple",
-   "listingCount": 617
+   "listingCount": 590
   },
   {
    "id": 108568,
@@ -1686,95 +1038,431 @@
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 6,
+    "totalChange": 104.9,
     "data": [
      0,
-     -16.67,
-     -58.33,
-     -34.58,
-     23.67,
-     22.12,
-     6
+     63.32,
+     87.7,
+     104.9,
+     97.15,
+     89.71,
+     104.9
     ]
    },
-   "chaosValue": 127.2,
-   "exaltedValue": 144.7,
-   "divineValue": 1.0,
+   "chaosValue": 250.0,
+   "exaltedValue": 181.2,
+   "divineValue": 0.98,
    "count": 399,
    "detailsId": "pits-temple",
-   "listingCount": 540
+   "listingCount": 580
   },
   {
-   "id": 108570,
-   "name": "Hall of Locks (Tier 2)",
+   "id": 108550,
+   "name": "Cloister",
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 53.25,
+    "totalChange": 100,
     "data": [
      0,
-     -3.61,
-     -46.99,
-     -39.76,
-     -26.51,
-     -15.66,
-     53.25
+     96.5,
+     100,
+     100,
+     50,
+     54.5,
+     100
     ]
    },
-   "chaosValue": 127.2,
-   "exaltedValue": 144.7,
+   "chaosValue": 200.0,
+   "exaltedValue": 144.9,
+   "divineValue": 0.78,
+   "count": 399,
+   "detailsId": "cloister-temple",
+   "listingCount": 575
+  },
+  {
+   "id": 108575,
+   "name": "Cellar",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 37.63,
+    "data": [
+     0,
+     7.53,
+     57.99,
+     79.21,
+     70.8,
+     67.74,
+     37.63
+    ]
+   },
+   "chaosValue": 192.0,
+   "exaltedValue": 139.1,
+   "divineValue": 0.75,
+   "count": 399,
+   "detailsId": "cellar-temple",
+   "listingCount": 575
+  },
+  {
+   "id": 108566,
+   "name": "Tunnels",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 70.45,
+    "data": [
+     0,
+     34.09,
+     70.45,
+     125.2,
+     118.2,
+     122.4,
+     70.45
+    ]
+   },
+   "chaosValue": 150.0,
+   "exaltedValue": 108.7,
+   "divineValue": 0.59,
+   "count": 399,
+   "detailsId": "tunnels-temple",
+   "listingCount": 558
+  },
+  {
+   "id": 134950,
+   "name": "Anomaly Research Lab (Tier 1)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 27.55,
+    "data": [
+     0,
+     23.15,
+     28.3,
+     35.1,
+     31,
+     24.88,
+     27.55
+    ]
+   },
+   "chaosValue": 255.1,
+   "exaltedValue": 184.9,
    "divineValue": 1.0,
-   "count": 331,
-   "detailsId": "hall-of-locks-tier-2-temple",
-   "listingCount": 331
+   "count": 399,
+   "detailsId": "anomaly-research-lab-tier-1-temple",
+   "listingCount": 548
   },
   {
-   "id": 108538,
-   "name": "Sanctum of Unity (Tier 2)",
+   "id": 108563,
+   "name": "Strongbox Chamber (Tier 1)",
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 14.17,
+    "totalChange": 27.55,
     "data": [
      0,
-     -17.09,
-     -59.8,
-     -50.75,
-     -19.6,
-     -30.65,
-     14.17
+     22.78,
+     28.3,
+     37.5,
+     40,
+     25.4,
+     27.55
     ]
    },
-   "chaosValue": 113.6,
-   "exaltedValue": 129.2,
-   "divineValue": 0.89,
-   "count": 389,
-   "detailsId": "sanctum-of-unity-tier-2-temple",
-   "listingCount": 389
+   "chaosValue": 255.1,
+   "exaltedValue": 184.9,
+   "divineValue": 1.0,
+   "count": 399,
+   "detailsId": "strongbox-chamber-tier-1-temple",
+   "listingCount": 546
   },
   {
-   "id": 108499,
-   "name": "Hurricane Engine (Tier 2)",
+   "id": 108497,
+   "name": "Department of Thaumaturgy (Tier 2)",
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 26.25,
+    "totalChange": 145.4,
     "data": [
      0,
-     -37.5,
-     -50,
-     -37.5,
-     -6.81,
-     -16.25,
-     26.25
+     143.6,
+     150,
+     150,
+     139.5,
+     133,
+     145.4
     ]
    },
-   "chaosValue": 101.0,
-   "exaltedValue": 114.9,
-   "divineValue": 0.79,
-   "count": 319,
-   "detailsId": "hurricane-engine-tier-2-temple",
-   "listingCount": 319
+   "chaosValue": 245.4,
+   "exaltedValue": 177.8,
+   "divineValue": 0.96,
+   "count": 399,
+   "detailsId": "department-of-thaumaturgy-tier-2-temple",
+   "listingCount": 543
+  },
+  {
+   "id": 108531,
+   "name": "Lightning Workshop (Tier 1)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 5.59,
+    "data": [
+     0,
+     3.23,
+     11.88,
+     14.61,
+     23.76,
+     3.52,
+     5.59
+    ]
+   },
+   "chaosValue": 255.1,
+   "exaltedValue": 184.9,
+   "divineValue": 1.0,
+   "count": 399,
+   "detailsId": "lightning-workshop-tier-1-temple",
+   "listingCount": 542
+  },
+  {
+   "id": 108557,
+   "name": "Hatchery (Tier 1)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 8.76,
+    "data": [
+     0,
+     6.58,
+     7.56,
+     15.54,
+     6.63,
+     6.58,
+     8.76
+    ]
+   },
+   "chaosValue": 255.1,
+   "exaltedValue": 184.9,
+   "divineValue": 1.0,
+   "count": 399,
+   "detailsId": "hatchery-tier-1-temple",
+   "listingCount": 538
+  },
+  {
+   "id": 108569,
+   "name": "Tempest Generator (Tier 1)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": -6.46,
+    "data": [
+     0,
+     7.14,
+     3.36,
+     7.14,
+     68.93,
+     7.14,
+     -6.46
+    ]
+   },
+   "chaosValue": 261.9,
+   "exaltedValue": 189.8,
+   "divineValue": 1.03,
+   "count": 399,
+   "detailsId": "tempest-generator-tier-1-temple",
+   "listingCount": 531
+  },
+  {
+   "id": 108529,
+   "name": "Pools of Restoration (Tier 1)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 4.12,
+    "data": [
+     0,
+     1.22,
+     4.73,
+     10.82,
+     22.45,
+     9.49,
+     4.12
+    ]
+   },
+   "chaosValue": 255.1,
+   "exaltedValue": 184.9,
+   "divineValue": 1.0,
+   "count": 399,
+   "detailsId": "pools-of-restoration-tier-1-temple",
+   "listingCount": 521
+  },
+  {
+   "id": 108495,
+   "name": "Armourer's Workshop (Tier 1)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 84.13,
+    "data": [
+     0,
+     62.27,
+     67.07,
+     81,
+     83.33,
+     66.73,
+     84.13
+    ]
+   },
+   "chaosValue": 276.2,
+   "exaltedValue": 200.1,
+   "divineValue": 1.08,
+   "count": 399,
+   "detailsId": "armourers-workshop-tier-1-temple",
+   "listingCount": 517
+  },
+  {
+   "id": 108515,
+   "name": "Catalyst of Corruption (Tier 2)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 0,
+    "data": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "chaosValue": 100.0,
+   "exaltedValue": 72.46,
+   "divineValue": 0.39,
+   "count": 399,
+   "detailsId": "catalyst-of-corruption-tier-2-temple",
+   "listingCount": 496
+  },
+  {
+   "id": 108533,
+   "name": "Treasury (Tier 2)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 124,
+    "data": [
+     0,
+     0,
+     87.7,
+     99,
+     114,
+     99.25,
+     124
+    ]
+   },
+   "chaosValue": 224.0,
+   "exaltedValue": 162.3,
+   "divineValue": 0.88,
+   "count": 399,
+   "detailsId": "treasury-tier-2-temple",
+   "listingCount": 495
+  },
+  {
+   "id": 108506,
+   "name": "Hall of Mettle (Tier 1)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 2.46,
+    "data": [
+     0,
+     0.41,
+     3.06,
+     8.85,
+     0.41,
+     0.43,
+     2.46
+    ]
+   },
+   "chaosValue": 255.1,
+   "exaltedValue": 184.9,
+   "divineValue": 1.0,
+   "count": 399,
+   "detailsId": "hall-of-mettle-tier-1-temple",
+   "listingCount": 489
+  },
+  {
+   "id": 108547,
+   "name": "Sparring Room (Tier 1)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 155.1,
+    "data": [
+     0,
+     0,
+     42.5,
+     160,
+     145.2,
+     149.7,
+     155.1
+    ]
+   },
+   "chaosValue": 255.1,
+   "exaltedValue": 184.9,
+   "divineValue": 1.0,
+   "count": 399,
+   "detailsId": "sparring-room-tier-1-temple",
+   "listingCount": 485
+  },
+  {
+   "id": 108555,
+   "name": "Explosives Room (Tier 1)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 7.26,
+    "data": [
+     0,
+     7.26,
+     0.11,
+     7.26,
+     18.13,
+     7.26,
+     7.26
+    ]
+   },
+   "chaosValue": 300.0,
+   "exaltedValue": 217.4,
+   "divineValue": 1.18,
+   "count": 399,
+   "detailsId": "explosives-room-tier-1-temple",
+   "listingCount": 481
+  },
+  {
+   "id": 108512,
+   "name": "Flame Workshop (Tier 1)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 84.12,
+    "data": [
+     0,
+     41.18,
+     78.2,
+     84.05,
+     87.66,
+     82.93,
+     84.12
+    ]
+   },
+   "chaosValue": 255.1,
+   "exaltedValue": 184.9,
+   "divineValue": 1.0,
+   "count": 399,
+   "detailsId": "flame-workshop-tier-1-temple",
+   "listingCount": 478
   },
   {
    "id": 108509,
@@ -1782,191 +1470,191 @@
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 25,
+    "totalChange": 120,
     "data": [
      0,
-     -8.12,
-     -50,
-     -43.75,
-     -40.31,
-     -25,
-     25
+     63.25,
+     119.3,
+     119.1,
+     81.5,
+     99.35,
+     120
     ]
    },
-   "chaosValue": 100.0,
-   "exaltedValue": 113.8,
-   "divineValue": 0.79,
+   "chaosValue": 220.0,
+   "exaltedValue": 159.4,
+   "divineValue": 0.86,
    "count": 399,
    "detailsId": "hall-of-offerings-tier-2-temple",
+   "listingCount": 469
+  },
+  {
+   "id": 108503,
+   "name": "Poison Garden (Tier 1)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 64.85,
+    "data": [
+     0,
+     58.58,
+     63.88,
+     75.12,
+     61.55,
+     61.36,
+     64.85
+    ]
+   },
+   "chaosValue": 255.1,
+   "exaltedValue": 184.9,
+   "divineValue": 1.0,
+   "count": 399,
+   "detailsId": "poison-garden-tier-1-temple",
    "listingCount": 456
   },
   {
-   "id": 108542,
-   "name": "Arena of Valour (Tier 2)",
+   "id": 108539,
+   "name": "Trap Workshop (Tier 1)",
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 25,
+    "totalChange": 129,
     "data": [
      0,
-     -13.38,
-     -57.31,
-     -37.5,
-     25,
-     23.12,
-     25
+     72.5,
+     105,
+     160,
+     140.2,
+     144.3,
+     129
     ]
    },
-   "chaosValue": 100.0,
-   "exaltedValue": 113.8,
-   "divineValue": 0.79,
-   "count": 263,
-   "detailsId": "arena-of-valour-tier-2-temple",
-   "listingCount": 263
+   "chaosValue": 229.0,
+   "exaltedValue": 165.9,
+   "divineValue": 0.9,
+   "count": 394,
+   "detailsId": "trap-workshop-tier-1-temple",
+   "listingCount": 408
   },
   {
-   "id": 108553,
-   "name": "Sanctum of Vitality (Tier 2)",
+   "id": 108505,
+   "name": "Office of Cartography (Tier 2)",
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 0,
+    "totalChange": 55.73,
     "data": [
      0,
-     -1.7,
-     -52.5,
-     -50,
-     -50,
-     -50,
-     0
+     36.26,
+     45.42,
+     52.29,
+     52.67,
+     37.4,
+     55.73
     ]
    },
-   "chaosValue": 100.0,
-   "exaltedValue": 113.8,
-   "divineValue": 0.79,
-   "count": 321,
-   "detailsId": "sanctum-of-vitality-tier-2-temple",
-   "listingCount": 321
+   "chaosValue": 204.0,
+   "exaltedValue": 147.8,
+   "divineValue": 0.8,
+   "count": 386,
+   "detailsId": "office-of-cartography-tier-2-temple",
+   "listingCount": 404
   },
   {
-   "id": 108559,
-   "name": "Temple Defense Workshop (Tier 2)",
+   "id": 108558,
+   "name": "Hall of Heroes (Tier 2)",
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": -19.52,
+    "totalChange": 121.6,
     "data": [
      0,
-     -19.52,
-     -64.83,
-     -64.19,
-     -44.43,
-     -47.77,
-     -19.52
+     11.36,
+     11.36,
+     82.63,
+     67.04,
+     67.04,
+     121.6
     ]
    },
-   "chaosValue": 100.0,
-   "exaltedValue": 113.8,
-   "divineValue": 0.79,
-   "count": 256,
-   "detailsId": "temple-defense-workshop-tier-2-temple",
-   "listingCount": 256
+   "chaosValue": 199.0,
+   "exaltedValue": 144.2,
+   "divineValue": 0.78,
+   "count": 387,
+   "detailsId": "hall-of-heroes-tier-2-temple",
+   "listingCount": 401
   },
   {
-   "id": 170249,
-   "name": "Grand Reactor (Tier 2)",
+   "id": 108538,
+   "name": "Sanctum of Unity (Tier 2)",
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 0,
+    "totalChange": 134,
     "data": [
      0,
      0,
-     -49,
-     -40,
-     -8,
-     -5.5,
-     0
+     77,
+     99,
+     99,
+     120,
+     134
     ]
    },
-   "chaosValue": 100.0,
-   "exaltedValue": 113.8,
-   "divineValue": 0.79,
-   "count": 302,
-   "detailsId": "grand-reactor-tier-2-temple",
-   "listingCount": 302
+   "chaosValue": 234.0,
+   "exaltedValue": 169.6,
+   "divineValue": 0.92,
+   "count": 374,
+   "detailsId": "sanctum-of-unity-tier-2-temple",
+   "listingCount": 387
   },
   {
-   "id": 170330,
-   "name": "Royal Forge (Tier 2)",
+   "id": 108540,
+   "name": "Jewellery Forge (Tier 2)",
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 25,
+    "totalChange": 21.34,
     "data": [
      0,
-     -12.88,
-     -44,
-     -37.5,
-     3.44,
-     25,
-     25
+     6.57,
+     7.1,
+     5.51,
+     -1.71,
+     5.51,
+     21.34
     ]
    },
-   "chaosValue": 100.0,
-   "exaltedValue": 113.8,
-   "divineValue": 0.79,
-   "count": 279,
-   "detailsId": "royal-forge-tier-2-temple",
-   "listingCount": 279
+   "chaosValue": 230.0,
+   "exaltedValue": 166.7,
+   "divineValue": 0.9,
+   "count": 341,
+   "detailsId": "jewellery-forge-tier-2-temple",
+   "listingCount": 356
   },
   {
-   "id": 108534,
-   "name": "Automaton Lab (Tier 2)",
+   "id": 108570,
+   "name": "Hall of Locks (Tier 2)",
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": -11.25,
+    "totalChange": 80,
     "data": [
      0,
-     -31.16,
-     -57.84,
-     -49.57,
-     -19.31,
-     -19.31,
-     -11.25
-    ]
-   },
-   "chaosValue": 88.0,
-   "exaltedValue": 100.1,
-   "divineValue": 0.69,
-   "count": 302,
-   "detailsId": "automaton-lab-tier-2-temple",
-   "listingCount": 302
-  },
-  {
-   "id": 108560,
-   "name": "Armoury (Tier 2)",
-   "baseType": "Chronicle of Atzoatl",
-   "itemClass": 5,
-   "sparkLine": {
-    "totalChange": 7.05,
-    "data": [
      0,
-     -24.43,
-     -49.62,
-     -54.35,
-     -11.84,
-     -19.58,
-     7.05
+     62,
+     118.4,
+     107,
+     90,
+     80
     ]
    },
-   "chaosValue": 85.0,
-   "exaltedValue": 96.71,
-   "divineValue": 0.67,
-   "count": 258,
-   "detailsId": "armoury-tier-2-temple",
-   "listingCount": 258
+   "chaosValue": 180.0,
+   "exaltedValue": 130.4,
+   "divineValue": 0.71,
+   "count": 331,
+   "detailsId": "hall-of-locks-tier-2-temple",
+   "listingCount": 341
   },
   {
    "id": 108510,
@@ -1974,23 +1662,311 @@
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": -25.3,
+    "totalChange": 33.33,
     "data": [
      0,
-     -34.04,
-     -46.57,
-     -39.76,
-     1.2,
-     20.48,
-     -25.3
+     0,
+     30,
+     33.33,
+     33.33,
+     30.67,
+     33.33
     ]
    },
-   "chaosValue": 62.0,
-   "exaltedValue": 70.54,
-   "divineValue": 0.49,
-   "count": 326,
+   "chaosValue": 200.0,
+   "exaltedValue": 144.9,
+   "divineValue": 0.78,
+   "count": 317,
    "detailsId": "engineering-department-tier-2-temple",
-   "listingCount": 326
+   "listingCount": 330
+  },
+  {
+   "id": 108562,
+   "name": "Barracks (Tier 2)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 41,
+    "data": [
+     0,
+     0,
+     20,
+     35,
+     50,
+     89.7,
+     41
+    ]
+   },
+   "chaosValue": 141.0,
+   "exaltedValue": 102.2,
+   "divineValue": 0.55,
+   "count": 320,
+   "detailsId": "barracks-tier-2-temple",
+   "listingCount": 330
+  },
+  {
+   "id": 108553,
+   "name": "Sanctum of Vitality (Tier 2)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 6,
+    "data": [
+     0,
+     3,
+     50,
+     12,
+     12,
+     17.5,
+     6
+    ]
+   },
+   "chaosValue": 106.0,
+   "exaltedValue": 76.81,
+   "divineValue": 0.42,
+   "count": 301,
+   "detailsId": "sanctum-of-vitality-tier-2-temple",
+   "listingCount": 323
+  },
+  {
+   "id": 108491,
+   "name": "Warehouses (Tier 2)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 84.4,
+    "data": [
+     0,
+     44.38,
+     71.61,
+     102.0,
+     84.48,
+     84.59,
+     84.4
+    ]
+   },
+   "chaosValue": 236.4,
+   "exaltedValue": 171.3,
+   "divineValue": 0.93,
+   "count": 299,
+   "detailsId": "warehouses-tier-2-temple",
+   "listingCount": 313
+  },
+  {
+   "id": 108521,
+   "name": "Breach Containment Chamber (Tier 2)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 9.29,
+    "data": [
+     0,
+     9.29,
+     9.29,
+     9.29,
+     63.93,
+     9.29,
+     9.29
+    ]
+   },
+   "chaosValue": 100.0,
+   "exaltedValue": 72.46,
+   "divineValue": 0.39,
+   "count": 292,
+   "detailsId": "breach-containment-chamber-tier-2-temple",
+   "listingCount": 304
+  },
+  {
+   "id": 170330,
+   "name": "Royal Forge (Tier 2)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 137,
+    "data": [
+     0,
+     101.9,
+     113.2,
+     131,
+     100,
+     100,
+     137
+    ]
+   },
+   "chaosValue": 237.0,
+   "exaltedValue": 171.7,
+   "divineValue": 0.93,
+   "count": 282,
+   "detailsId": "royal-forge-tier-2-temple",
+   "listingCount": 292
+  },
+  {
+   "id": 108534,
+   "name": "Automaton Lab (Tier 2)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 80,
+    "data": [
+     0,
+     42,
+     32,
+     50,
+     71,
+     85.85,
+     80
+    ]
+   },
+   "chaosValue": 180.0,
+   "exaltedValue": 130.4,
+   "divineValue": 0.71,
+   "count": 281,
+   "detailsId": "automaton-lab-tier-2-temple",
+   "listingCount": 287
+  },
+  {
+   "id": 108567,
+   "name": "Demolition Lab (Tier 2)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": -3.33,
+    "data": [
+     0,
+     0,
+     -8.67,
+     0,
+     60.13,
+     31.33,
+     -3.33
+    ]
+   },
+   "chaosValue": 290.0,
+   "exaltedValue": 210.1,
+   "divineValue": 1.14,
+   "count": 270,
+   "detailsId": "demolition-lab-tier-2-temple",
+   "listingCount": 280
+  },
+  {
+   "id": 108499,
+   "name": "Hurricane Engine (Tier 2)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 3.88,
+    "data": [
+     0,
+     1.65,
+     4.91,
+     10.8,
+     -0.85,
+     2.09,
+     3.88
+    ]
+   },
+   "chaosValue": 254.1,
+   "exaltedValue": 184.1,
+   "divineValue": 1.0,
+   "count": 259,
+   "detailsId": "hurricane-engine-tier-2-temple",
+   "listingCount": 270
+  },
+  {
+   "id": 108546,
+   "name": "Cultivar Chamber (Tier 2)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 150,
+    "data": [
+     0,
+     39,
+     93.5,
+     150,
+     142.4,
+     149.7,
+     150
+    ]
+   },
+   "chaosValue": 250.0,
+   "exaltedValue": 181.2,
+   "divineValue": 0.98,
+   "count": 247,
+   "detailsId": "cultivar-chamber-tier-2-temple",
+   "listingCount": 261
+  },
+  {
+   "id": 170249,
+   "name": "Grand Reactor (Tier 2)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 82,
+    "data": [
+     0,
+     47,
+     14,
+     102.2,
+     92,
+     74.4,
+     82
+    ]
+   },
+   "chaosValue": 182.0,
+   "exaltedValue": 131.9,
+   "divineValue": 0.71,
+   "count": 251,
+   "detailsId": "grand-reactor-tier-2-temple",
+   "listingCount": 261
+  },
+  {
+   "id": 108560,
+   "name": "Armoury (Tier 2)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 49.4,
+    "data": [
+     0,
+     18,
+     0,
+     0,
+     0,
+     -21,
+     49.4
+    ]
+   },
+   "chaosValue": 149.4,
+   "exaltedValue": 108.3,
+   "divineValue": 0.59,
+   "count": 238,
+   "detailsId": "armoury-tier-2-temple",
+   "listingCount": 246
+  },
+  {
+   "id": 108542,
+   "name": "Arena of Valour (Tier 2)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 34.23,
+    "data": [
+     0,
+     34.23,
+     34.23,
+     34.23,
+     47.65,
+     34.23,
+     34.23
+    ]
+   },
+   "chaosValue": 100.0,
+   "exaltedValue": 72.46,
+   "divineValue": 0.39,
+   "count": 229,
+   "detailsId": "arena-of-valour-tier-2-temple",
+   "listingCount": 237
   },
   {
    "id": 108545,
@@ -1998,23 +1974,47 @@
    "baseType": "Chronicle of Atzoatl",
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": -37.3,
+    "totalChange": 26.9,
     "data": [
      0,
-     -37.3,
-     -49.84,
-     -37.3,
-     -42.01,
-     -37.3,
-     -37.3
+     26.9,
+     26.9,
+     66.31,
+     88.96,
+     26.9,
+     26.9
     ]
    },
-   "chaosValue": 50.0,
-   "exaltedValue": 56.89,
+   "chaosValue": 100.0,
+   "exaltedValue": 72.46,
    "divineValue": 0.39,
-   "count": 241,
+   "count": 228,
    "detailsId": "torture-cages-tier-2-temple",
-   "listingCount": 241
+   "listingCount": 237
+  },
+  {
+   "id": 108559,
+   "name": "Temple Defense Workshop (Tier 2)",
+   "baseType": "Chronicle of Atzoatl",
+   "itemClass": 5,
+   "sparkLine": {
+    "totalChange": 42.86,
+    "data": [
+     0,
+     14.29,
+     14.29,
+     85.71,
+     218.2,
+     150.7,
+     42.86
+    ]
+   },
+   "chaosValue": 100.0,
+   "exaltedValue": 72.46,
+   "divineValue": 0.39,
+   "count": 203,
+   "detailsId": "temple-defense-workshop-tier-2-temple",
+   "listingCount": 217
   }
  ]
 }

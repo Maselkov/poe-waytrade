@@ -21,137 +21,13 @@
    }
   ],
   "rates": {
-   "exalted": 529.1,
-   "chaos": 11.38
+   "exalted": 153.4,
+   "chaos": 25.13
   },
   "primary": "divine",
   "secondary": "chaos"
  },
  "lines": [
-  {
-   "id": 662,
-   "itemId": "Atziri's Step Runemastered Cinched Boots",
-   "detailsId": "atziris-step-runemastered-cinched-boots",
-   "name": "Atziri's Step",
-   "baseType": "Runemastered Cinched Boots",
-   "levelRequired": 65,
-   "category": "Boots",
-   "primaryValue": 1.0,
-   "listingCount": 18,
-   "corrupted": false,
-   "sparkLine": {
-    "totalChange": -71.43,
-    "data": [
-     null,
-     0,
-     -48.57,
-     null,
-     -42.86,
-     -42.86,
-     -71.43
-    ]
-   },
-   "propertyModifiers": [
-    {
-     "text": "[Evasion|Evasion Rating]: (320-420)",
-     "optional": false
-    },
-    {
-     "text": "[Ward|Runic Ward]: (74-99)",
-     "optional": false
-    }
-   ],
-   "requirementModifiers": [
-    {
-     "text": "Level: 65",
-     "optional": false
-    },
-    {
-     "text": "[Dexterity|Dex]: 86",
-     "optional": false
-    }
-   ],
-   "explicitModifiers": [
-    {
-     "text": "30% increased Movement Speed"
-    },
-    {
-     "text": "(80-120)% increased [Evasion|Evasion] Rating"
-    },
-    {
-     "text": "+(70-100) to maximum Life"
-    },
-    {
-     "text": "Gain [Deflect|Deflection Rating] equal to (40-60)% of [Evasion|Evasion Rating]"
-    },
-    {
-     "text": "-(12-6)% to amount of [Hit|Damage] Prevented by [Deflect|Deflection]"
-    },
-    {
-     "text": "Cannot be [LightStun|Light Stunned] by [Deflect|Deflected] [Hit|Hits]"
-    }
-   ]
-  },
-  {
-   "id": 100,
-   "itemId": "Atziri's Step Cinched Boots",
-   "detailsId": "atziris-step-cinched-boots",
-   "name": "Atziri's Step",
-   "baseType": "Cinched Boots",
-   "levelRequired": 65,
-   "category": "Boots",
-   "primaryValue": 0.00945,
-   "listingCount": 5389,
-   "corrupted": false,
-   "sparkLine": {
-    "totalChange": 0.53,
-    "data": [
-     null,
-     0,
-     -1.7,
-     null,
-     134.6,
-     5.64,
-     0.53
-    ]
-   },
-   "propertyModifiers": [
-    {
-     "text": "[Evasion|Evasion Rating]: (400-493)",
-     "optional": false
-    }
-   ],
-   "requirementModifiers": [
-    {
-     "text": "Level: 65",
-     "optional": false
-    },
-    {
-     "text": "[Dexterity|Dex]: 86",
-     "optional": false
-    }
-   ],
-   "explicitModifiers": [
-    {
-     "text": "30% increased Movement Speed"
-    },
-    {
-     "text": "(80-120)% increased [Evasion|Evasion] Rating"
-    },
-    {
-     "text": "+(70-100) to maximum Life"
-    },
-    {
-     "text": "Gain [Deflect|Deflection Rating] equal to (40-60)% of [Evasion|Evasion Rating]"
-    },
-    {
-     "text": "-(12-6)% to amount of [Hit|Damage] Prevented by [Deflect|Deflection]"
-    },
-    {
-     "text": "Cannot be [LightStun|Light Stunned] by [Deflect|Deflected] [Hit|Hits]"
-    }
-   ]
-  },
   {
    "id": 518,
    "itemId": "Black Sun Crest Runemastered Wrapped Greathelm",
@@ -160,24 +36,24 @@
    "baseType": "Runemastered Wrapped Greathelm",
    "levelRequired": 38,
    "category": "Helmet",
-   "primaryValue": 0.00858,
-   "listingCount": 759,
+   "primaryValue": 1.0,
+   "listingCount": 2,
    "corrupted": false,
    "sparkLine": {
-    "totalChange": -23.12,
+    "totalChange": 229.0,
     "data": [
      null,
-     0,
-     20.79,
      null,
-     -7.8,
-     -19.35,
-     -23.12
+     null,
+     null,
+     0,
+     -84.82,
+     229.0
     ]
    },
    "propertyModifiers": [
     {
-     "text": "[Armour]: (255-306)",
+     "text": "[Armour]: (255-287)",
      "optional": false
     },
     {
@@ -197,19 +73,79 @@
    ],
    "explicitModifiers": [
     {
-     "text": "(50-80)% increased [Armour|Armour]"
+     "text": "(50-69)% increased [Armour|Armour]"
     },
     {
-     "text": "(5-15)% increased [Strength]"
+     "text": "(8-13)% increased [Strength]"
     },
     {
-     "text": "(5-15)% increased [Dexterity]"
+     "text": "(9-15)% increased [Dexterity]"
     },
     {
-     "text": "(5-15)% increased [Intelligence]"
+     "text": "(7-15)% increased [Intelligence]"
     },
     {
      "text": "20% reduced [LightRadius|Light Radius]"
+    }
+   ]
+  },
+  {
+   "id": 100,
+   "itemId": "Atziri's Step Cinched Boots",
+   "detailsId": "atziris-step-cinched-boots",
+   "name": "Atziri's Step",
+   "baseType": "Cinched Boots",
+   "levelRequired": 65,
+   "category": "Boots",
+   "primaryValue": 0.1525,
+   "listingCount": 1660,
+   "corrupted": false,
+   "sparkLine": {
+    "totalChange": -84.28,
+    "data": [
+     null,
+     null,
+     null,
+     null,
+     0,
+     -95.25,
+     -84.28
+    ]
+   },
+   "propertyModifiers": [
+    {
+     "text": "[Evasion|Evasion Rating]: (400-486)",
+     "optional": false
+    }
+   ],
+   "requirementModifiers": [
+    {
+     "text": "Level: 65",
+     "optional": false
+    },
+    {
+     "text": "[Dexterity|Dex]: 86",
+     "optional": false
+    }
+   ],
+   "explicitModifiers": [
+    {
+     "text": "30% increased Movement Speed"
+    },
+    {
+     "text": "(80-119)% increased [Evasion|Evasion] Rating"
+    },
+    {
+     "text": "+(70-100) to maximum Life"
+    },
+    {
+     "text": "Gain [Deflect|Deflection Rating] equal to (40-59)% of [Evasion|Evasion Rating]"
+    },
+    {
+     "text": "-(12-6)% to amount of [Hit|Damage] Prevented by [Deflect|Deflection]"
+    },
+    {
+     "text": "Cannot be [LightStun|Light Stunned] by [Deflect|Deflected] [Hit|Hits]"
     }
    ]
   },
@@ -221,19 +157,19 @@
    "baseType": "Wrapped Greathelm",
    "levelRequired": 16,
    "category": "Helmet",
-   "primaryValue": 0.00209,
-   "listingCount": 5655,
+   "primaryValue": 0.00967,
+   "listingCount": 5261,
    "corrupted": false,
    "sparkLine": {
-    "totalChange": 1061,
+    "totalChange": 6.73,
     "data": [
      null,
-     0,
-     2644,
      null,
-     2544,
-     2600,
-     1061
+     null,
+     null,
+     0,
+     14.02,
+     6.73
     ]
    },
    "propertyModifiers": [

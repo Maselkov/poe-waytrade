@@ -46,13 +46,13 @@
      "type": "explicit"
     },
     {
-     "id": "explicit.stat_2866361420",
-     "text": "#% increased Armour",
+     "id": "explicit.stat_1062208444",
+     "text": "#% increased Armour (Local)",
      "type": "explicit"
     },
     {
-     "id": "explicit.stat_1062208444",
-     "text": "#% increased Armour (Local)",
+     "id": "explicit.stat_2866361420",
+     "text": "#% increased Armour",
      "type": "explicit"
     },
     {
@@ -71,23 +71,23 @@
      "type": "explicit"
     },
     {
-     "id": "explicit.stat_3523867985",
-     "text": "#% increased Armour, Evasion and Energy Shield",
-     "type": "explicit"
-    },
-    {
-     "id": "explicit.stat_2704225257",
-     "text": "# to Spirit",
-     "type": "explicit"
-    },
-    {
      "id": "explicit.stat_983749596",
      "text": "#% increased maximum Life",
      "type": "explicit"
     },
     {
+     "id": "explicit.stat_3523867985",
+     "text": "#% increased Armour, Evasion and Energy Shield",
+     "type": "explicit"
+    },
+    {
      "id": "explicit.stat_258119672",
      "text": "# metre to Dodge Roll distance",
+     "type": "explicit"
+    },
+    {
+     "id": "explicit.stat_2704225257",
+     "text": "# to Spirit",
      "type": "explicit"
     }
    ]
@@ -123,6 +123,16 @@
    "label": "Fractured",
    "entries": [
     {
+     "id": "fractured.stat_1509134228",
+     "text": "#% increased Physical Damage",
+     "type": "fractured"
+    },
+    {
+     "id": "fractured.stat_691932474",
+     "text": "# to Accuracy Rating (Local)",
+     "type": "fractured"
+    },
+    {
      "id": "fractured.stat_3981240776",
      "text": "# to Spirit",
      "type": "fractured"
@@ -138,18 +148,13 @@
      "type": "fractured"
     },
     {
-     "id": "fractured.stat_1509134228",
-     "text": "#% increased Physical Damage",
-     "type": "fractured"
-    },
-    {
-     "id": "fractured.stat_691932474",
-     "text": "# to Accuracy Rating (Local)",
-     "type": "fractured"
-    },
-    {
      "id": "fractured.stat_803737631",
      "text": "# to Accuracy Rating",
+     "type": "fractured"
+    },
+    {
+     "id": "fractured.stat_3484657501",
+     "text": "# to Armour (Local)",
      "type": "fractured"
     },
     {
@@ -163,13 +168,8 @@
      "type": "fractured"
     },
     {
-     "id": "fractured.stat_3484657501",
-     "text": "# to Armour (Local)",
-     "type": "fractured"
-    },
-    {
-     "id": "fractured.stat_3523867985",
-     "text": "#% increased Armour, Evasion and Energy Shield",
+     "id": "fractured.stat_983749596",
+     "text": "#% increased maximum Life",
      "type": "fractured"
     },
     {
@@ -178,18 +178,18 @@
      "type": "fractured"
     },
     {
-     "id": "fractured.stat_2704225257",
-     "text": "# to Spirit",
-     "type": "fractured"
-    },
-    {
-     "id": "fractured.stat_983749596",
-     "text": "#% increased maximum Life",
+     "id": "fractured.stat_3523867985",
+     "text": "#% increased Armour, Evasion and Energy Shield",
      "type": "fractured"
     },
     {
      "id": "fractured.stat_258119672",
      "text": "# metre to Dodge Roll distance",
+     "type": "fractured"
+    },
+    {
+     "id": "fractured.stat_2704225257",
+     "text": "# to Spirit",
      "type": "fractured"
     }
    ]
@@ -209,23 +209,28 @@
      "type": "crafted"
     },
     {
-     "id": "crafted.stat_3981240776",
-     "text": "# to Spirit",
-     "type": "crafted"
-    },
-    {
      "id": "crafted.stat_1062208444",
      "text": "#% increased Armour (Local)",
      "type": "crafted"
     },
     {
-     "id": "crafted.stat_803737631",
-     "text": "# to Accuracy Rating",
+     "id": "crafted.stat_3981240776",
+     "text": "# to Spirit",
+     "type": "crafted"
+    },
+    {
+     "id": "crafted.stat_983749596",
+     "text": "#% increased maximum Life",
      "type": "crafted"
     },
     {
      "id": "crafted.stat_2866361420",
      "text": "#% increased Armour",
+     "type": "crafted"
+    },
+    {
+     "id": "crafted.stat_803737631",
+     "text": "# to Accuracy Rating",
      "type": "crafted"
     },
     {
@@ -236,11 +241,6 @@
     {
      "id": "crafted.stat_691932474",
      "text": "# to Accuracy Rating (Local)",
-     "type": "crafted"
-    },
-    {
-     "id": "crafted.stat_983749596",
-     "text": "#% increased maximum Life",
      "type": "crafted"
     }
    ]
@@ -301,6 +301,16 @@
      "type": "augment"
     },
     {
+     "id": "rune.stat_983749596",
+     "text": "#% increased maximum Life",
+     "type": "augment"
+    },
+    {
+     "id": "rune.stat_3981240776",
+     "text": "# to Spirit",
+     "type": "augment"
+    },
+    {
      "id": "rune.stat_3484657501",
      "text": "# to Armour (Local)",
      "type": "augment"
@@ -311,13 +321,8 @@
      "type": "augment"
     },
     {
-     "id": "rune.stat_3981240776",
-     "text": "# to Spirit",
-     "type": "augment"
-    },
-    {
-     "id": "rune.stat_803737631",
-     "text": "# to Accuracy Rating",
+     "id": "rune.stat_258119672",
+     "text": "# metre to Dodge Roll distance",
      "type": "augment"
     },
     {
@@ -326,13 +331,8 @@
      "type": "augment"
     },
     {
-     "id": "rune.stat_983749596",
-     "text": "#% increased maximum Life",
-     "type": "augment"
-    },
-    {
-     "id": "rune.stat_258119672",
-     "text": "# metre to Dodge Roll distance",
+     "id": "rune.stat_803737631",
+     "text": "# to Accuracy Rating",
      "type": "augment"
     }
    ]
@@ -342,23 +342,23 @@
    "label": "Desecrated",
    "entries": [
     {
-     "id": "desecrated.stat_3981240776",
-     "text": "# to Spirit",
-     "type": "desecrated"
-    },
-    {
      "id": "desecrated.stat_1509134228",
      "text": "#% increased Physical Damage",
      "type": "desecrated"
     },
     {
-     "id": "desecrated.stat_3484657501",
-     "text": "# to Armour (Local)",
+     "id": "desecrated.stat_3981240776",
+     "text": "# to Spirit",
      "type": "desecrated"
     },
     {
      "id": "desecrated.stat_691932474",
      "text": "# to Accuracy Rating (Local)",
+     "type": "desecrated"
+    },
+    {
+     "id": "desecrated.stat_3484657501",
+     "text": "# to Armour (Local)",
      "type": "desecrated"
     },
     {
@@ -377,11 +377,6 @@
      "type": "desecrated"
     },
     {
-     "id": "desecrated.stat_2704225257",
-     "text": "# to Spirit",
-     "type": "desecrated"
-    },
-    {
      "id": "desecrated.stat_2866361420",
      "text": "#% increased Armour",
      "type": "desecrated"
@@ -389,6 +384,11 @@
     {
      "id": "desecrated.stat_124131830",
      "text": "# to Level of all Spell Skills",
+     "type": "desecrated"
+    },
+    {
+     "id": "desecrated.stat_983749596",
+     "text": "#% increased maximum Life",
      "type": "desecrated"
     },
     {
@@ -402,13 +402,13 @@
      "type": "desecrated"
     },
     {
-     "id": "desecrated.stat_983749596",
-     "text": "#% increased maximum Life",
+     "id": "desecrated.stat_258119672",
+     "text": "# metre to Dodge Roll distance",
      "type": "desecrated"
     },
     {
-     "id": "desecrated.stat_258119672",
-     "text": "# metre to Dodge Roll distance",
+     "id": "desecrated.stat_2704225257",
+     "text": "# to Spirit",
      "type": "desecrated"
     }
    ]
@@ -418,6 +418,11 @@
    "label": "Sanctum",
    "entries": [
     {
+     "id": "sanctum.stat_1890519597",
+     "text": "Monsters deal #% increased Damage",
+     "type": "sanctum"
+    },
+    {
      "id": "sanctum.stat_1737465970",
      "text": "#% increased Armour",
      "type": "sanctum"
@@ -425,11 +430,6 @@
     {
      "id": "sanctum.stat_1016362888",
      "text": "#% increased Armour, Evasion and Energy Shield",
-     "type": "sanctum"
-    },
-    {
-     "id": "sanctum.stat_1890519597",
-     "text": "Monsters deal #% increased Damage",
      "type": "sanctum"
     },
     {

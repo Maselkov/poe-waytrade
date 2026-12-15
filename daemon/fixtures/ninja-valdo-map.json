@@ -1,536 +1,493 @@
 {
  "lines": [
   {
-   "id": 136745,
-   "name": "Wraith Turf",
+   "id": 136616,
+   "name": "Tempestuous Bank",
    "baseType": "Valdo Map",
-   "variant": "Foil Watcher's Eye",
+   "variant": "Foil Forbidden Flame",
    "itemClass": 10,
    "sparkLine": {
     "totalChange": 0,
     "data": []
    },
-   "chaosValue": 632.1,
-   "exaltedValue": 738.1,
-   "divineValue": 3.0,
+   "chaosValue": 9949,
+   "exaltedValue": 7209,
+   "divineValue": 39.0,
    "count": 1,
-   "detailsId": "wraith-turf-t0",
+   "detailsId": "tempestuous-bank-t0",
    "listingCount": 1
   },
   {
-   "id": 135227,
-   "name": "Stained Trap",
+   "id": 137593,
+   "name": "Secluded Den",
    "baseType": "Valdo Map",
-   "variant": "Foil Watcher's Eye",
+   "variant": "Foil Forbidden Flame",
    "itemClass": 10,
    "sparkLine": {
     "totalChange": 0,
     "data": []
    },
-   "chaosValue": 421.4,
-   "exaltedValue": 492.1,
-   "divineValue": 2.0,
-   "count": 4,
-   "detailsId": "stained-trap-t0",
-   "listingCount": 4
-  },
-  {
-   "id": 136119,
-   "name": "Revealed Point",
-   "baseType": "Valdo Map",
-   "variant": "Foil Watcher's Eye",
-   "itemClass": 10,
-   "sparkLine": {
-    "totalChange": 0,
-    "data": [
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     0
-    ]
-   },
-   "chaosValue": 421.4,
-   "exaltedValue": 492.1,
-   "divineValue": 2.0,
-   "count": 8,
-   "detailsId": "revealed-point-t0",
-   "listingCount": 8
-  },
-  {
-   "id": 136153,
-   "name": "Enclosed Dwelling",
-   "baseType": "Valdo Map",
-   "variant": "Foil Watcher's Eye",
-   "itemClass": 10,
-   "sparkLine": {
-    "totalChange": 0,
-    "data": []
-   },
-   "chaosValue": 421.4,
-   "exaltedValue": 492.1,
-   "divineValue": 2.0,
-   "count": 3,
-   "detailsId": "enclosed-dwelling-t0",
-   "listingCount": 3
-  },
-  {
-   "id": 136461,
-   "name": "Agony Slag",
-   "baseType": "Valdo Map",
-   "variant": "Foil Watcher's Eye",
-   "itemClass": 10,
-   "sparkLine": {
-    "totalChange": 0,
-    "data": []
-   },
-   "chaosValue": 421.4,
-   "exaltedValue": 492.1,
-   "divineValue": 2.0,
-   "count": 3,
-   "detailsId": "agony-slag-t0",
-   "listingCount": 3
-  },
-  {
-   "id": 136469,
-   "name": "Raging Sanctum",
-   "baseType": "Valdo Map",
-   "variant": "Foil Watcher's Eye",
-   "itemClass": 10,
-   "sparkLine": {
-    "totalChange": 0,
-    "data": []
-   },
-   "chaosValue": 421.4,
-   "exaltedValue": 492.1,
-   "divineValue": 2.0,
+   "chaosValue": 7143,
+   "exaltedValue": 5176,
+   "divineValue": 28.0,
    "count": 2,
-   "detailsId": "raging-sanctum-t0",
+   "detailsId": "secluded-den-t0",
    "listingCount": 2
   },
   {
-   "id": 136579,
-   "name": "Squandered Abyss",
+   "id": 135752,
+   "name": "Revealed Edge",
    "baseType": "Valdo Map",
-   "variant": "Foil Watcher's Eye",
+   "variant": "Foil Forbidden Flame",
    "itemClass": 10,
    "sparkLine": {
     "totalChange": 0,
     "data": []
    },
-   "chaosValue": 421.4,
-   "exaltedValue": 492.1,
-   "divineValue": 2.0,
-   "count": 4,
-   "detailsId": "squandered-abyss-t0",
-   "listingCount": 4
+   "chaosValue": 6633,
+   "exaltedValue": 4806,
+   "divineValue": 26.0,
+   "count": 1,
+   "detailsId": "revealed-edge-t0",
+   "listingCount": 1
   },
   {
-   "id": 136612,
-   "name": "Blood Dregs",
+   "id": 136648,
+   "name": "Cyclopean Court",
    "baseType": "Valdo Map",
-   "variant": "Foil Watcher's Eye",
+   "variant": "Foil Forbidden Flame",
    "itemClass": 10,
    "sparkLine": {
     "totalChange": 0,
     "data": []
    },
-   "chaosValue": 421.4,
-   "exaltedValue": 492.1,
-   "divineValue": 2.0,
-   "count": 4,
-   "detailsId": "blood-dregs-t0",
-   "listingCount": 4
+   "chaosValue": 6403,
+   "exaltedValue": 4640,
+   "divineValue": 25.1,
+   "count": 2,
+   "detailsId": "cyclopean-court-t0",
+   "listingCount": 2
   },
   {
-   "id": 136636,
-   "name": "Wraith Shelter",
+   "id": 136265,
+   "name": "Exposed Morass",
    "baseType": "Valdo Map",
-   "variant": "Foil Watcher's Eye",
+   "variant": "Foil Forbidden Flame",
    "itemClass": 10,
    "sparkLine": {
     "totalChange": 0,
     "data": [
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     0
-    ]
-   },
-   "chaosValue": 421.4,
-   "exaltedValue": 492.1,
-   "divineValue": 2.0,
-   "count": 5,
-   "detailsId": "wraith-shelter-t0",
-   "listingCount": 5
-  },
-  {
-   "id": 136639,
-   "name": "Subterranean Den",
-   "baseType": "Valdo Map",
-   "variant": "Foil Watcher's Eye",
-   "itemClass": 10,
-   "sparkLine": {
-    "totalChange": 0,
-    "data": []
-   },
-   "chaosValue": 421.4,
-   "exaltedValue": 492.1,
-   "divineValue": 2.0,
-   "count": 4,
-   "detailsId": "subterranean-den-t0",
-   "listingCount": 4
-  },
-  {
-   "id": 136643,
-   "name": "Brutal Solitude",
-   "baseType": "Valdo Map",
-   "variant": "Foil Watcher's Eye",
-   "itemClass": 10,
-   "sparkLine": {
-    "totalChange": 0,
-    "data": []
-   },
-   "chaosValue": 421.4,
-   "exaltedValue": 492.1,
-   "divineValue": 2.0,
-   "count": 4,
-   "detailsId": "brutal-solitude-t0",
-   "listingCount": 4
-  },
-  {
-   "id": 136744,
-   "name": "Wraith Trap",
-   "baseType": "Valdo Map",
-   "variant": "Foil Watcher's Eye",
-   "itemClass": 10,
-   "sparkLine": {
-    "totalChange": 0,
-    "data": []
-   },
-   "chaosValue": 421.4,
-   "exaltedValue": 492.1,
-   "divineValue": 2.0,
-   "count": 3,
-   "detailsId": "wraith-trap-t0",
-   "listingCount": 3
-  },
-  {
-   "id": 136892,
-   "name": "Hidden Corridors",
-   "baseType": "Valdo Map",
-   "variant": "Foil Watcher's Eye",
-   "itemClass": 10,
-   "sparkLine": {
-    "totalChange": 0,
-    "data": []
-   },
-   "chaosValue": 421.4,
-   "exaltedValue": 492.1,
-   "divineValue": 2.0,
-   "count": 4,
-   "detailsId": "hidden-corridors-t0",
-   "listingCount": 4
-  },
-  {
-   "id": 137216,
-   "name": "Cursed Swathe",
-   "baseType": "Valdo Map",
-   "variant": "Foil Watcher's Eye",
-   "itemClass": 10,
-   "sparkLine": {
-    "totalChange": 0,
-    "data": []
-   },
-   "chaosValue": 421.4,
-   "exaltedValue": 492.1,
-   "divineValue": 2.0,
-   "count": 1,
-   "detailsId": "cursed-swathe-t0",
-   "listingCount": 1
-  },
-  {
-   "id": 137292,
-   "name": "Arid Swathe",
-   "baseType": "Valdo Map",
-   "variant": "Foil Watcher's Eye",
-   "itemClass": 10,
-   "sparkLine": {
-    "totalChange": 0,
-    "data": []
-   },
-   "chaosValue": 421.4,
-   "exaltedValue": 492.1,
-   "divineValue": 2.0,
-   "count": 1,
-   "detailsId": "arid-swathe-t0",
-   "listingCount": 1
-  },
-  {
-   "id": 137399,
-   "name": "Squalid Zenith",
-   "baseType": "Valdo Map",
-   "variant": "Foil Watcher's Eye",
-   "itemClass": 10,
-   "sparkLine": {
-    "totalChange": 0,
-    "data": [
-     null,
-     null,
-     null,
-     null,
-     null,
      0,
+     null,
+     null,
+     null,
+     null,
+     null,
      null
     ]
    },
-   "chaosValue": 421.4,
-   "exaltedValue": 492.1,
-   "divineValue": 2.0,
+   "chaosValue": 6378,
+   "exaltedValue": 4621,
+   "divineValue": 25.0,
    "count": 2,
-   "detailsId": "squalid-zenith-t0",
+   "detailsId": "exposed-morass-t0",
    "listingCount": 2
   },
   {
-   "id": 137459,
-   "name": "Exposed Estate",
+   "id": 137156,
+   "name": "Far Abode",
    "baseType": "Valdo Map",
-   "variant": "Foil Watcher's Eye",
+   "variant": "Foil Forbidden Flame",
    "itemClass": 10,
    "sparkLine": {
     "totalChange": 0,
     "data": []
    },
-   "chaosValue": 421.4,
-   "exaltedValue": 492.1,
-   "divineValue": 2.0,
-   "count": 1,
-   "detailsId": "exposed-estate-t0",
-   "listingCount": 1
+   "chaosValue": 6275,
+   "exaltedValue": 4547,
+   "divineValue": 24.6,
+   "count": 3,
+   "detailsId": "far-abode-t0",
+   "listingCount": 3
   },
   {
-   "id": 136611,
-   "name": "Tranquil Solitude",
+   "id": 136329,
+   "name": "Demon Shelter",
    "baseType": "Valdo Map",
-   "variant": "Foil Watcher's Eye",
+   "variant": "Foil Forbidden Flame",
    "itemClass": 10,
    "sparkLine": {
     "totalChange": 0,
-    "data": []
-   },
-   "chaosValue": 380.0,
-   "exaltedValue": 443.7,
-   "divineValue": 1.8,
-   "count": 1,
-   "detailsId": "tranquil-solitude-t0",
-   "listingCount": 1
-  },
-  {
-   "id": 136725,
-   "name": "Dream Haven",
-   "baseType": "Valdo Map",
-   "variant": "Foil Watcher's Eye",
-   "itemClass": 10,
-   "sparkLine": {
-    "totalChange": 53.73,
     "data": [
-     null,
-     null,
-     null,
-     null,
      0,
-     93.98,
-     53.73
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
     ]
    },
-   "chaosValue": 337.1,
-   "exaltedValue": 393.6,
-   "divineValue": 1.6,
-   "count": 7,
-   "detailsId": "dream-haven-t0",
-   "listingCount": 7
+   "chaosValue": 5918,
+   "exaltedValue": 4289,
+   "divineValue": 23.2,
+   "count": 2,
+   "detailsId": "demon-shelter-t0",
+   "listingCount": 3
   },
   {
-   "id": 135751,
-   "name": "Vortex Grounds",
+   "id": 136211,
+   "name": "Ancestral Panorama",
    "baseType": "Valdo Map",
-   "variant": "Foil Watcher's Eye",
+   "variant": "Foil Forbidden Flame",
    "itemClass": 10,
    "sparkLine": {
     "totalChange": 0,
     "data": [
+     0,
      null,
      null,
      null,
      null,
      null,
-     null,
-     0
+     null
     ]
    },
-   "chaosValue": 322.1,
-   "exaltedValue": 376.2,
-   "divineValue": 1.53,
-   "count": 9,
-   "detailsId": "vortex-grounds-t0",
-   "listingCount": 9
+   "chaosValue": 5867,
+   "exaltedValue": 4252,
+   "divineValue": 23.0,
+   "count": 1,
+   "detailsId": "ancestral-panorama-t0",
+   "listingCount": 1
   },
   {
-   "id": 136510,
-   "name": "Noxious Estate",
+   "id": 136077,
+   "name": "Ageless Grounds",
    "baseType": "Valdo Map",
-   "variant": "Foil Watcher's Eye",
+   "variant": "Foil Forbidden Flame",
    "itemClass": 10,
    "sparkLine": {
     "totalChange": 0,
-    "data": []
+    "data": [
+     0,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
    },
-   "chaosValue": 273.9,
-   "exaltedValue": 319.8,
-   "divineValue": 1.3,
-   "count": 4,
-   "detailsId": "noxious-estate-t0",
-   "listingCount": 4
-  },
-  {
-   "id": 137607,
-   "name": "Mystic Scum",
-   "baseType": "Valdo Map",
-   "variant": "Foil Watcher's Eye",
-   "itemClass": 10,
-   "sparkLine": {
-    "totalChange": 0,
-    "data": []
-   },
-   "chaosValue": 273.9,
-   "exaltedValue": 319.8,
-   "divineValue": 1.3,
-   "count": 4,
-   "detailsId": "mystic-scum-t0",
-   "listingCount": 4
-  },
-  {
-   "id": 136657,
-   "name": "Iron Abode",
-   "baseType": "Valdo Map",
-   "variant": "Foil Watcher's Eye",
-   "itemClass": 10,
-   "sparkLine": {
-    "totalChange": 0,
-    "data": []
-   },
-   "chaosValue": 231.8,
-   "exaltedValue": 270.6,
-   "divineValue": 1.1,
+   "chaosValue": 5663,
+   "exaltedValue": 4104,
+   "divineValue": 22.2,
    "count": 2,
-   "detailsId": "iron-abode-t0",
+   "detailsId": "ageless-grounds-t0",
+   "listingCount": 3
+  },
+  {
+   "id": 136787,
+   "name": "Destiny Hold",
+   "baseType": "Valdo Map",
+   "variant": "Foil Forbidden Flame",
+   "itemClass": 10,
+   "sparkLine": {
+    "totalChange": 0,
+    "data": []
+   },
+   "chaosValue": 5612,
+   "exaltedValue": 4067,
+   "divineValue": 22.0,
+   "count": 1,
+   "detailsId": "destiny-hold-t0",
+   "listingCount": 1
+  },
+  {
+   "id": 136738,
+   "name": "Agony Precinct",
+   "baseType": "Valdo Map",
+   "variant": "Foil Forbidden Flame",
+   "itemClass": 10,
+   "sparkLine": {
+    "totalChange": 0,
+    "data": [
+     0,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "chaosValue": 5357,
+   "exaltedValue": 3882,
+   "divineValue": 21.0,
+   "count": 3,
+   "detailsId": "agony-precinct-t0",
+   "listingCount": 3
+  },
+  {
+   "id": 136303,
+   "name": "Torture Nexus",
+   "baseType": "Valdo Map",
+   "variant": "Foil Forbidden Flame",
+   "itemClass": 10,
+   "sparkLine": {
+    "totalChange": 0,
+    "data": []
+   },
+   "chaosValue": 5230,
+   "exaltedValue": 3790,
+   "divineValue": 20.5,
+   "count": 2,
+   "detailsId": "torture-nexus-t0",
    "listingCount": 2
   },
   {
-   "id": 135123,
-   "name": "Glimmering Waste",
+   "id": 136732,
+   "name": "Grim Sands",
    "baseType": "Valdo Map",
-   "variant": "Foil Watcher's Eye",
-   "itemClass": 10,
-   "sparkLine": {
-    "totalChange": 101.0,
-    "data": [
-     null,
-     0,
-     67.94,
-     101.4,
-     105.4,
-     103.0,
-     101.0
-    ]
-   },
-   "chaosValue": 210.7,
-   "exaltedValue": 246.0,
-   "divineValue": 1.0,
-   "count": 9,
-   "detailsId": "glimmering-waste-t0",
-   "listingCount": 9
-  },
-  {
-   "id": 136808,
-   "name": "Revealed Nexus",
-   "baseType": "Valdo Map",
-   "variant": "Foil Watcher's Eye",
+   "variant": "Foil Forbidden Flame",
    "itemClass": 10,
    "sparkLine": {
     "totalChange": 0,
     "data": []
    },
-   "chaosValue": 210.7,
-   "exaltedValue": 246.0,
-   "divineValue": 1.0,
+   "chaosValue": 5204,
+   "exaltedValue": 3771,
+   "divineValue": 20.4,
+   "count": 3,
+   "detailsId": "grim-sands-t0",
+   "listingCount": 3
+  },
+  {
+   "id": 137548,
+   "name": "Menacing Range",
+   "baseType": "Valdo Map",
+   "variant": "Foil Forbidden Flame",
+   "itemClass": 10,
+   "sparkLine": {
+    "totalChange": 0,
+    "data": []
+   },
+   "chaosValue": 5153,
+   "exaltedValue": 3734,
+   "divineValue": 20.2,
+   "count": 2,
+   "detailsId": "menacing-range-t0",
+   "listingCount": 2
+  },
+  {
+   "id": 136093,
+   "name": "Destiny Glade",
+   "baseType": "Valdo Map",
+   "variant": "Foil Forbidden Flame",
+   "itemClass": 10,
+   "sparkLine": {
+    "totalChange": 13.65,
+    "data": [
+     0,
+     7.12,
+     3.94,
+     20.38,
+     7.99,
+     8.84,
+     13.65
+    ]
+   },
+   "chaosValue": 5102,
+   "exaltedValue": 3697,
+   "divineValue": 20.0,
+   "count": 13,
+   "detailsId": "destiny-glade-t0",
+   "listingCount": 13
+  },
+  {
+   "id": 136104,
+   "name": "Ghastly Secrets",
+   "baseType": "Valdo Map",
+   "variant": "Foil Forbidden Flame",
+   "itemClass": 10,
+   "sparkLine": {
+    "totalChange": 0,
+    "data": []
+   },
+   "chaosValue": 5102,
+   "exaltedValue": 3697,
+   "divineValue": 20.0,
    "count": 1,
-   "detailsId": "revealed-nexus-t0",
+   "detailsId": "ghastly-secrets-t0",
    "listingCount": 1
   },
   {
-   "id": 137195,
-   "name": "Far View",
+   "id": 136474,
+   "name": "Open Swathe",
    "baseType": "Valdo Map",
-   "variant": "Foil Watcher's Eye",
+   "variant": "Foil Forbidden Flame",
    "itemClass": 10,
    "sparkLine": {
     "totalChange": 0,
     "data": []
    },
-   "chaosValue": 210.7,
-   "exaltedValue": 246.0,
-   "divineValue": 1.0,
-   "count": 4,
-   "detailsId": "far-view-t0",
-   "listingCount": 4
+   "chaosValue": 5102,
+   "exaltedValue": 3697,
+   "divineValue": 20.0,
+   "count": 1,
+   "detailsId": "open-swathe-t0",
+   "listingCount": 1
   },
   {
-   "id": 137511,
-   "name": "Agony Mire",
+   "id": 136548,
+   "name": "Hidden Morass",
    "baseType": "Valdo Map",
-   "variant": "Foil Watcher's Eye",
+   "variant": "Foil Forbidden Flame",
    "itemClass": 10,
    "sparkLine": {
     "totalChange": 0,
     "data": []
    },
-   "chaosValue": 210.7,
-   "exaltedValue": 246.0,
-   "divineValue": 1.0,
-   "count": 4,
-   "detailsId": "agony-mire-t0",
-   "listingCount": 4
+   "chaosValue": 5102,
+   "exaltedValue": 3697,
+   "divineValue": 20.0,
+   "count": 3,
+   "detailsId": "hidden-morass-t0",
+   "listingCount": 3
   },
   {
-   "id": 136048,
-   "name": "Warped Alcove",
+   "id": 136908,
+   "name": "Anguish Oubliette",
    "baseType": "Valdo Map",
-   "variant": "Foil Watcher's Eye",
+   "variant": "Foil Forbidden Flame",
    "itemClass": 10,
    "sparkLine": {
-    "totalChange": -58.33,
+    "totalChange": 0,
+    "data": []
+   },
+   "chaosValue": 5102,
+   "exaltedValue": 3697,
+   "divineValue": 20.0,
+   "count": 3,
+   "detailsId": "anguish-oubliette-t0",
+   "listingCount": 3
+  },
+  {
+   "id": 137341,
+   "name": "Shabby Den",
+   "baseType": "Valdo Map",
+   "variant": "Foil Forbidden Flame",
+   "itemClass": 10,
+   "sparkLine": {
+    "totalChange": 0,
     "data": [
-     null,
      0,
      null,
-     62.5,
-     52.5,
-     -16,
-     -58.33
+     null,
+     null,
+     null,
+     null,
+     null
     ]
    },
-   "chaosValue": 50.0,
-   "exaltedValue": 58.38,
-   "divineValue": 0.24,
-   "count": 33,
-   "detailsId": "warped-alcove-t0",
-   "listingCount": 33
+   "chaosValue": 5102,
+   "exaltedValue": 3697,
+   "divineValue": 20.0,
+   "count": 1,
+   "detailsId": "shabby-den-t0",
+   "listingCount": 1
+  },
+  {
+   "id": 137506,
+   "name": "Entrenched Oubliette",
+   "baseType": "Valdo Map",
+   "variant": "Foil Forbidden Flame",
+   "itemClass": 10,
+   "sparkLine": {
+    "totalChange": 0,
+    "data": []
+   },
+   "chaosValue": 5102,
+   "exaltedValue": 3697,
+   "divineValue": 20.0,
+   "count": 1,
+   "detailsId": "entrenched-oubliette-t0",
+   "listingCount": 1
+  },
+  {
+   "id": 136309,
+   "name": "Derelict Refuse",
+   "baseType": "Valdo Map",
+   "variant": "Foil Forbidden Flame",
+   "itemClass": 10,
+   "sparkLine": {
+    "totalChange": 0,
+    "data": [
+     0,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "chaosValue": 5000,
+   "exaltedValue": 3623,
+   "divineValue": 19.6,
+   "count": 4,
+   "detailsId": "derelict-refuse-t0",
+   "listingCount": 4
+  },
+  {
+   "id": 136674,
+   "name": "Cursed Sanctuary",
+   "baseType": "Valdo Map",
+   "variant": "Foil Forbidden Flame",
+   "itemClass": 10,
+   "sparkLine": {
+    "totalChange": 0,
+    "data": []
+   },
+   "chaosValue": 4200,
+   "exaltedValue": 3043,
+   "divineValue": 16.46,
+   "count": 1,
+   "detailsId": "cursed-sanctuary-t0",
+   "listingCount": 1
+  },
+  {
+   "id": 135124,
+   "name": "Wretched Keep",
+   "baseType": "Valdo Map",
+   "variant": "Foil Forbidden Flame",
+   "itemClass": 10,
+   "sparkLine": {
+    "totalChange": 0,
+    "data": []
+   },
+   "chaosValue": 3850,
+   "exaltedValue": 2790,
+   "divineValue": 15.09,
+   "count": 2,
+   "detailsId": "wretched-keep-t0",
+   "listingCount": 2
+  },
+  {
+   "id": 137656,
+   "name": "Blazing Solitude",
+   "baseType": "Valdo Map",
+   "variant": "Foil Forbidden Flame",
+   "itemClass": 10,
+   "sparkLine": {
+    "totalChange": 0,
+    "data": []
+   },
+   "chaosValue": 3138,
+   "exaltedValue": 2274,
+   "divineValue": 12.3,
+   "count": 2,
+   "detailsId": "blazing-solitude-t0",
+   "listingCount": 2
   }
  ]
 }

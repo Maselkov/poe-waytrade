@@ -3,25 +3,25 @@
   {
    "id": 118253,
    "name": "Pillars of Arun",
-   "baseType": "Map (Tier 7)",
+   "baseType": "Map (Tier 16)",
    "itemClass": 3,
    "sparkLine": {
-    "totalChange": -50,
+    "totalChange": 0,
     "data": [
      0,
-     -50.0,
-     -50.0,
-     -50.0,
-     -50.0,
-     -50.0,
-     -50
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ]
    },
    "chaosValue": 1.0,
-   "exaltedValue": 1.17,
+   "exaltedValue": 0.72,
    "count": 399,
    "detailsId": "pillars-of-arun-t0",
-   "listingCount": 1170,
+   "listingCount": 2472,
    "explicitModifiers": [
     {
      "text": "(100-200)% increased Experience gain"
@@ -52,23 +52,23 @@
    "baseType": "Map (Tier 16)",
    "itemClass": 3,
    "sparkLine": {
-    "totalChange": 47.73,
+    "totalChange": 25.87,
     "data": [
      0,
-     13.64,
-     36.36,
-     59.09,
-     70.45,
-     59.09,
-     47.73
+     4.9,
+     18.88,
+     10.49,
+     32.87,
+     38.46,
+     25.87
     ]
    },
-   "chaosValue": 65.0,
-   "exaltedValue": 75.9,
-   "divineValue": 0.31,
-   "count": 399,
+   "chaosValue": 90.0,
+   "exaltedValue": 65.22,
+   "divineValue": 0.35,
+   "count": 222,
    "detailsId": "cortex-t0",
-   "listingCount": 993
+   "listingCount": 237
   },
   {
    "id": 135906,
@@ -76,23 +76,23 @@
    "baseType": "Map (Tier 16)",
    "itemClass": 3,
    "sparkLine": {
-    "totalChange": 103.3,
+    "totalChange": 3.23,
     "data": [
      0,
-     -13.33,
-     0,
-     33.33,
-     76.67,
-     66.67,
-     103.3
+     7.53,
+     7.53,
+     7.53,
+     7.53,
+     -3.23,
+     3.23
     ]
    },
-   "chaosValue": 6.1,
-   "exaltedValue": 7.12,
-   "divineValue": 0.03,
-   "count": 24,
+   "chaosValue": 9.6,
+   "exaltedValue": 6.96,
+   "divineValue": 0.04,
+   "count": 18,
    "detailsId": "replica-pillars-of-arun-t0",
-   "listingCount": 24,
+   "listingCount": 23,
    "explicitModifiers": [
     {
      "text": "(100-200)% increased Experience gain"

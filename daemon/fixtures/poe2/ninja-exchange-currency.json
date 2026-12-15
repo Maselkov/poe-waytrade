@@ -21,8 +21,8 @@
    }
   ],
   "rates": {
-   "exalted": 485.9,
-   "chaos": 11.72
+   "exalted": 146.1,
+   "chaos": 26.25
   },
   "primary": "divine",
   "secondary": "chaos"
@@ -30,191 +30,191 @@
  "lines": [
   {
    "id": "alch",
-   "primaryValue": 0.01096,
-   "volumePrimaryValue": 47.17,
-   "maxVolumeCurrency": "divine",
-   "maxVolumeRate": 91.27,
+   "primaryValue": 0.01058,
+   "volumePrimaryValue": 250.7,
+   "maxVolumeCurrency": "exalted",
+   "maxVolumeRate": 0.6471,
    "sparkline": {
-    "totalChange": -25.84,
+    "totalChange": 285.3,
     "data": [
-     -15.72,
-     -32.85,
-     -35.36,
-     -44.39,
-     -40.56,
-     -30.27,
-     -25.84
+     null,
+     null,
+     null,
+     0,
+     116.2,
+     283.1,
+     285.3
     ]
    }
   },
   {
    "id": "exalted",
-   "primaryValue": 0.002058,
-   "volumePrimaryValue": 227.0,
+   "primaryValue": 0.006843,
+   "volumePrimaryValue": 14161,
    "maxVolumeCurrency": "divine",
-   "maxVolumeRate": 485.9,
+   "maxVolumeRate": 146.1,
    "sparkline": {
-    "totalChange": 23.51,
+    "totalChange": -70.75,
     "data": [
-     13.25,
-     16.17,
-     23.76,
-     18.37,
-     19.11,
-     29.18,
-     23.51
+     null,
+     null,
+     null,
+     0,
+     -48.11,
+     -66.86,
+     -70.75
     ]
    }
   },
   {
    "id": "chaos",
-   "primaryValue": 0.08531,
-   "volumePrimaryValue": 13709,
+   "primaryValue": 0.03809,
+   "volumePrimaryValue": 46270,
    "maxVolumeCurrency": "divine",
-   "maxVolumeRate": 11.72,
+   "maxVolumeRate": 26.25,
    "sparkline": {
-    "totalChange": -11.21,
+    "totalChange": -32.57,
     "data": [
-     0.77,
-     -0.04,
-     -1.36,
-     -5.56,
-     -9.3,
-     -9.46,
-     -11.21
+     null,
+     null,
+     null,
+     0,
+     -6.25,
+     -19.22,
+     -32.57
+    ]
+   }
+  },
+  {
+   "id": "annul",
+   "primaryValue": 0.1773,
+   "volumePrimaryValue": 919.3,
+   "maxVolumeCurrency": "chaos",
+   "maxVolumeRate": 0.2149,
+   "sparkline": {
+    "totalChange": 99.83,
+    "data": [
+     null,
+     null,
+     null,
+     0,
+     -2.88,
+     24.75,
+     99.83
     ]
    }
   },
   {
    "id": "divine",
    "primaryValue": 1,
-   "volumePrimaryValue": 13709,
+   "volumePrimaryValue": 46270,
    "maxVolumeCurrency": "chaos",
-   "maxVolumeRate": 0.08531,
+   "maxVolumeRate": 0.03809,
    "sparkline": {
-    "totalChange": 12.63,
+    "totalChange": 46.93,
     "data": [
-     -0.76,
-     0.05,
-     1.38,
-     6.14,
-     10.26,
-     10.45,
-     12.63
-    ]
-   }
-  },
-  {
-   "id": "annul",
-   "primaryValue": 0.272,
-   "volumePrimaryValue": 1133,
-   "maxVolumeCurrency": "divine",
-   "maxVolumeRate": 3.68,
-   "sparkline": {
-    "totalChange": -26.43,
-    "data": [
-     2.19,
-     -1.11,
-     -10.31,
-     -11.98,
-     -26.9,
-     -29.1,
-     -26.43
+     null,
+     null,
+     null,
+     0,
+     6.97,
+     22.89,
+     46.93
     ]
    }
   },
   {
    "id": "aug",
-   "primaryValue": 0.001459,
-   "volumePrimaryValue": 4.5,
-   "maxVolumeCurrency": "divine",
-   "maxVolumeRate": 685.6,
+   "primaryValue": 0.0008509,
+   "volumePrimaryValue": 24.27,
+   "maxVolumeCurrency": "exalted",
+   "maxVolumeRate": 8.04,
    "sparkline": {
-    "totalChange": -46.23,
+    "totalChange": 389.4,
     "data": [
-     -17.01,
-     -26.24,
-     -22.46,
-     -21.63,
-     -30.43,
-     -23.37,
-     -46.23
+     null,
+     null,
+     null,
+     0,
+     48.35,
+     241.5,
+     389.4
     ]
    }
   },
   {
    "id": "regal",
-   "primaryValue": 0.006801,
-   "volumePrimaryValue": 15.17,
-   "maxVolumeCurrency": "divine",
-   "maxVolumeRate": 147.0,
+   "primaryValue": 0.003519,
+   "volumePrimaryValue": 54.04,
+   "maxVolumeCurrency": "exalted",
+   "maxVolumeRate": 1.94,
    "sparkline": {
-    "totalChange": -61.86,
+    "totalChange": 81.0,
     "data": [
-     -48.46,
-     -59.91,
-     -56.27,
-     -56.44,
-     -44.06,
-     -52.34,
-     -61.86
+     null,
+     null,
+     null,
+     0,
+     -18.72,
+     31.53,
+     81.0
     ]
    }
   },
   {
    "id": "mirror",
-   "primaryValue": 5582,
-   "volumePrimaryValue": 39070,
+   "primaryValue": 614,
+   "volumePrimaryValue": 2763,
    "maxVolumeCurrency": "divine",
-   "maxVolumeRate": 0.0001792,
+   "maxVolumeRate": 0.001629,
    "sparkline": {
-    "totalChange": -9.9,
+    "totalChange": 145.4,
     "data": [
-     -4.12,
-     -4.87,
-     -5.04,
-     -5.52,
-     -7.09,
-     -9.41,
-     -9.9
+     null,
+     null,
+     null,
+     null,
+     0,
+     74.48,
+     145.4
     ]
    }
   },
   {
    "id": "transmute",
-   "primaryValue": 0.003333,
-   "volumePrimaryValue": 1.5,
-   "maxVolumeCurrency": "divine",
-   "maxVolumeRate": 300,
+   "primaryValue": 0.0008266,
+   "volumePrimaryValue": 13.2,
+   "maxVolumeCurrency": "exalted",
+   "maxVolumeRate": 8.28,
    "sparkline": {
-    "totalChange": -64.42,
+    "totalChange": 210.9,
     "data": [
-     -56.93,
-     -66.06,
-     -48.88,
-     -46.84,
-     -65.45,
-     -55.65,
-     -64.42
+     null,
+     null,
+     null,
+     0,
+     6.85,
+     109.8,
+     210.9
     ]
    }
   },
   {
    "id": "vaal",
-   "primaryValue": 0.01855,
-   "volumePrimaryValue": 576.2,
-   "maxVolumeCurrency": "divine",
-   "maxVolumeRate": 53.92,
+   "primaryValue": 0.01029,
+   "volumePrimaryValue": 143.9,
+   "maxVolumeCurrency": "exalted",
+   "maxVolumeRate": 0.6649,
    "sparkline": {
-    "totalChange": 14.04,
+    "totalChange": 427.0,
     "data": [
-     3.14,
-     1.78,
-     17.74,
-     11.98,
-     -0.78,
-     10.29,
-     14.04
+     null,
+     null,
+     null,
+     0,
+     26.11,
+     151.4,
+     427.0
     ]
    }
   }
@@ -239,16 +239,16 @@
    "detailsId": "chaos-orb"
   },
   {
-   "id": "divine",
-   "name": "Divine Orb",
-   "category": "Currency",
-   "detailsId": "divine-orb"
-  },
-  {
    "id": "annul",
    "name": "Orb of Annulment",
    "category": "Currency",
    "detailsId": "orb-of-annulment"
+  },
+  {
+   "id": "divine",
+   "name": "Divine Orb",
+   "category": "Currency",
+   "detailsId": "divine-orb"
   },
   {
    "id": "aug",

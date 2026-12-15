@@ -6,23 +6,23 @@
    "levelRequired": 75,
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 1200,
+    "totalChange": 0,
     "data": [
      0,
-     0,
-     100,
-     100,
-     800,
-     900,
-     1200
+     20,
+     20,
+     20,
+     17,
+     10,
+     0
     ]
    },
-   "chaosValue": 13.0,
-   "exaltedValue": 15.18,
-   "divineValue": 0.06,
+   "chaosValue": 10.0,
+   "exaltedValue": 7.25,
+   "divineValue": 0.04,
    "count": 399,
    "detailsId": "ancient-wombgift-75",
-   "listingCount": 3238
+   "listingCount": 7484
   },
   {
    "id": 130497,
@@ -30,23 +30,23 @@
    "levelRequired": 84,
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 600,
+    "totalChange": -9.32,
     "data": [
      0,
-     0,
-     0,
-     0,
-     400,
-     400,
-     600
+     1.69,
+     10.17,
+     7.2,
+     1.69,
+     1.69,
+     -9.32
     ]
    },
-   "chaosValue": 14.0,
-   "exaltedValue": 16.35,
-   "divineValue": 0.07,
+   "chaosValue": 10.7,
+   "exaltedValue": 7.75,
+   "divineValue": 0.04,
    "count": 399,
    "detailsId": "ancient-wombgift-84",
-   "listingCount": 1666
+   "listingCount": 5586
   },
   {
    "id": 130516,
@@ -54,23 +54,23 @@
    "levelRequired": 68,
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 1220,
+    "totalChange": -67.55,
     "data": [
      0,
-     0,
-     100,
-     200,
-     740,
-     900,
-     1220
+     -64.6,
+     47.49,
+     -65.49,
+     -64.6,
+     -64.6,
+     -67.55
     ]
    },
-   "chaosValue": 13.2,
-   "exaltedValue": 15.41,
-   "divineValue": 0.06,
-   "count": 72,
+   "chaosValue": 11.0,
+   "exaltedValue": 7.97,
+   "divineValue": 0.04,
+   "count": 399,
    "detailsId": "ancient-wombgift-68",
-   "listingCount": 72
+   "listingCount": 564
   },
   {
    "id": 130519,
@@ -78,23 +78,23 @@
    "levelRequired": 40,
    "itemClass": 5,
    "sparkLine": {
-    "totalChange": 28.38,
+    "totalChange": -27.99,
     "data": [
      0,
-     35.14,
-     433.8,
-     832.4,
-     602.7,
-     216.2,
-     28.38
+     -24.62,
+     20.6,
+     20.6,
+     null,
+     -61.06,
+     -27.99
     ]
    },
-   "chaosValue": 9.5,
-   "exaltedValue": 11.09,
-   "divineValue": 0.05,
-   "count": 38,
+   "chaosValue": 143.3,
+   "exaltedValue": 103.8,
+   "divineValue": 0.56,
+   "count": 5,
    "detailsId": "ancient-wombgift-40",
-   "listingCount": 38
+   "listingCount": 5
   }
  ]
 }

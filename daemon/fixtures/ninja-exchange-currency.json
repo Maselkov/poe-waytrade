@@ -15,7 +15,7 @@
    }
   ],
   "rates": {
-   "divine": 0.004783
+   "divine": 0.003919
   },
   "primary": "chaos",
   "secondary": "divine"
@@ -24,342 +24,342 @@
   {
    "id": "chaos",
    "primaryValue": 1,
-   "volumePrimaryValue": 13891718,
+   "volumePrimaryValue": 882303,
    "maxVolumeCurrency": "divine",
-   "maxVolumeRate": 209.1,
+   "maxVolumeRate": 255.1,
    "sparkline": {
-    "totalChange": -43.71,
+    "totalChange": -9.68,
     "data": [
-     -19.83,
-     -24.83,
-     -40.37,
-     -45.69,
-     -46.1,
-     -45.42,
-     -43.71
+     -4.7,
+     -7.17,
+     -11.39,
+     -15.52,
+     -5.28,
+     -8.36,
+     -9.68
     ]
    }
   },
   {
    "id": "divine",
-   "primaryValue": 209.1,
-   "volumePrimaryValue": 13891718,
+   "primaryValue": 255.1,
+   "volumePrimaryValue": 882303,
    "maxVolumeCurrency": "chaos",
-   "maxVolumeRate": 0.004783,
+   "maxVolumeRate": 0.003919,
    "sparkline": {
-    "totalChange": 77.05,
+    "totalChange": 10.44,
     "data": [
-     24.45,
-     32.64,
-     68.76,
-     83.65,
-     84.92,
-     82.75,
-     77.05
+     4.71,
+     7.48,
+     13.04,
+     18.09,
+     5.35,
+     8.88,
+     10.44
     ]
    }
   },
   {
    "id": "blessed",
-   "primaryValue": 0.1523,
-   "volumePrimaryValue": 1656,
+   "primaryValue": 0.1376,
+   "volumePrimaryValue": 74.17,
    "maxVolumeCurrency": "chaos",
-   "maxVolumeRate": 6.56,
+   "maxVolumeRate": 7.27,
    "sparkline": {
-    "totalChange": -28.22,
+    "totalChange": 10.61,
     "data": [
-     1.83,
-     -11.78,
-     -20.32,
-     -15.78,
-     1.44,
-     -3.09,
-     -28.22
+     -13.92,
+     -5.61,
+     -34.26,
+     4.37,
+     10.41,
+     -13.12,
+     10.61
     ]
    }
   },
   {
    "id": "alch",
-   "primaryValue": 0.07448,
-   "volumePrimaryValue": 15995,
+   "primaryValue": 0.1088,
+   "volumePrimaryValue": 2651,
    "maxVolumeCurrency": "chaos",
-   "maxVolumeRate": 13.43,
+   "maxVolumeRate": 9.19,
    "sparkline": {
-    "totalChange": 421.0,
+    "totalChange": 42.9,
     "data": [
-     -2.68,
-     13.25,
-     87.94,
-     204.0,
-     349.7,
-     332.6,
-     421.0
+     27.53,
+     54.53,
+     22.41,
+     455.1,
+     12.03,
+     9.33,
+     42.9
     ]
    }
   },
   {
    "id": "alt",
-   "primaryValue": 0.225,
-   "volumePrimaryValue": 164026,
+   "primaryValue": 0.08401,
+   "volumePrimaryValue": 5617,
    "maxVolumeCurrency": "chaos",
-   "maxVolumeRate": 4.44,
+   "maxVolumeRate": 11.9,
    "sparkline": {
-    "totalChange": 180.6,
+    "totalChange": -34.77,
     "data": [
-     11.06,
-     15.17,
-     58.9,
-     71.34,
-     133.0,
-     174.4,
-     180.6
+     0.18,
+     -1.5,
+     9.63,
+     21.12,
+     3.99,
+     -17.57,
+     -34.77
     ]
    }
   },
   {
    "id": "annul",
-   "primaryValue": 6.39,
-   "volumePrimaryValue": 154122,
-   "maxVolumeCurrency": "chaos",
-   "maxVolumeRate": 0.1565,
+   "primaryValue": 11.72,
+   "volumePrimaryValue": 15351,
+   "maxVolumeCurrency": "divine",
+   "maxVolumeRate": 21.76,
    "sparkline": {
-    "totalChange": 22.92,
+    "totalChange": 12.39,
     "data": [
-     43.58,
-     63.19,
-     97.2,
-     47.2,
-     33.3,
-     26.98,
-     22.92
+     -7.59,
+     -9.07,
+     -6.29,
+     7.44,
+     29.72,
+     15.44,
+     12.39
     ]
    }
   },
   {
    "id": "aug",
-   "primaryValue": 0.2157,
-   "volumePrimaryValue": 25339,
+   "primaryValue": 0.1644,
+   "volumePrimaryValue": 1229,
    "maxVolumeCurrency": "chaos",
-   "maxVolumeRate": 4.64,
+   "maxVolumeRate": 6.08,
    "sparkline": {
-    "totalChange": 366.9,
+    "totalChange": -56.79,
     "data": [
-     35.52,
-     49.23,
-     100.9,
-     176.8,
-     234.3,
-     279.8,
-     366.9
+     0.57,
+     -6.44,
+     -19.08,
+     -29.94,
+     -35.25,
+     -44.5,
+     -56.79
     ]
    }
   },
   {
    "id": "chance",
-   "primaryValue": 1.25,
-   "volumePrimaryValue": 40014,
+   "primaryValue": 0.5843,
+   "volumePrimaryValue": 758.5,
    "maxVolumeCurrency": "chaos",
-   "maxVolumeRate": 0.8025,
+   "maxVolumeRate": 1.71,
    "sparkline": {
-    "totalChange": 147.6,
+    "totalChange": 5.04,
     "data": [
-     15.58,
-     44.45,
-     75.93,
-     76.93,
-     143.1,
-     202.5,
-     147.6
+     51.18,
+     51.48,
+     78.22,
+     94.75,
+     40.15,
+     66.83,
+     5.04
     ]
    }
   },
   {
    "id": "exalted",
-   "primaryValue": 0.8601,
-   "volumePrimaryValue": 79581,
+   "primaryValue": 1.38,
+   "volumePrimaryValue": 7983,
    "maxVolumeCurrency": "chaos",
-   "maxVolumeRate": 1.16,
+   "maxVolumeRate": 0.7225,
    "sparkline": {
-    "totalChange": 73.29,
+    "totalChange": 8.3,
     "data": [
-     31.34,
-     73.08,
-     84.15,
-     70.0,
-     57.56,
-     57.28,
-     73.29
+     22.94,
+     33.49,
+     11.95,
+     22.19,
+     4.69,
+     1.0,
+     8.3
     ]
    }
   },
   {
    "id": "fusing",
-   "primaryValue": 0.1421,
-   "volumePrimaryValue": 75936,
+   "primaryValue": 0.1405,
+   "volumePrimaryValue": 4774,
    "maxVolumeCurrency": "chaos",
-   "maxVolumeRate": 7.04,
+   "maxVolumeRate": 7.12,
    "sparkline": {
-    "totalChange": -36.78,
+    "totalChange": 0.38,
     "data": [
-     -14.38,
-     -32.46,
-     -28.56,
-     -32.58,
-     -27.62,
-     -26.54,
-     -36.78
+     7.39,
+     5.18,
+     3.67,
+     0.59,
+     -16.2,
+     -26.13,
+     0.38
     ]
    }
   },
   {
    "id": "regal",
-   "primaryValue": 0.3346,
-   "volumePrimaryValue": 12760,
+   "primaryValue": 0.145,
+   "volumePrimaryValue": 519.3,
    "maxVolumeCurrency": "chaos",
-   "maxVolumeRate": 2.99,
+   "maxVolumeRate": 6.9,
    "sparkline": {
-    "totalChange": 16.37,
+    "totalChange": -8.97,
     "data": [
-     -10.39,
-     -29.06,
-     -23.32,
-     -12.8,
-     1.01,
-     16.4,
-     16.37
+     24.22,
+     27.04,
+     19.83,
+     41.9,
+     7.3,
+     -0.02,
+     -8.97
     ]
    }
   },
   {
    "id": "regret",
-   "primaryValue": 1.65,
-   "volumePrimaryValue": 111426,
+   "primaryValue": 0.6501,
+   "volumePrimaryValue": 1949,
    "maxVolumeCurrency": "chaos",
-   "maxVolumeRate": 0.6065,
+   "maxVolumeRate": 1.54,
    "sparkline": {
-    "totalChange": -4.17,
+    "totalChange": -9.54,
     "data": [
-     -5.57,
-     -21.72,
-     -12.86,
-     -8.85,
-     -7.21,
-     -4.94,
-     -4.17
+     15.14,
+     29.9,
+     83.88,
+     89.85,
+     57.75,
+     -1.19,
+     -9.54
     ]
    }
   },
   {
    "id": "scour",
-   "primaryValue": 0.8013,
-   "volumePrimaryValue": 154646,
+   "primaryValue": 0.7317,
+   "volumePrimaryValue": 15048,
    "maxVolumeCurrency": "chaos",
-   "maxVolumeRate": 1.25,
+   "maxVolumeRate": 1.37,
    "sparkline": {
-    "totalChange": 6.81,
+    "totalChange": 4.79,
     "data": [
-     -4.44,
-     -18.19,
-     -5.17,
-     4.93,
-     8.15,
-     7.52,
-     6.81
+     23.32,
+     38.9,
+     12.93,
+     107.4,
+     17.77,
+     11.55,
+     4.79
     ]
    }
   },
   {
    "id": "chrome",
-   "primaryValue": 1.5,
-   "volumePrimaryValue": 127715,
-   "maxVolumeCurrency": "chaos",
-   "maxVolumeRate": 0.666,
+   "primaryValue": 2.6,
+   "volumePrimaryValue": 27427,
+   "maxVolumeCurrency": "divine",
+   "maxVolumeRate": 98.32,
    "sparkline": {
-    "totalChange": 150.8,
+    "totalChange": -13.53,
     "data": [
-     28.56,
-     43.53,
-     85.17,
-     92.49,
-     133.9,
-     161.4,
-     150.8
+     9.01,
+     28.99,
+     14.1,
+     21.94,
+     15.97,
+     2.82,
+     -13.53
     ]
    }
   },
   {
    "id": "gcp",
-   "primaryValue": 2.96,
-   "volumePrimaryValue": 207596,
+   "primaryValue": 2.06,
+   "volumePrimaryValue": 8161,
    "maxVolumeCurrency": "chaos",
-   "maxVolumeRate": 0.3373,
+   "maxVolumeRate": 0.4858,
    "sparkline": {
-    "totalChange": 55.21,
+    "totalChange": -20.7,
     "data": [
-     29.84,
-     33.65,
-     61.08,
-     66.61,
-     80.58,
-     79.28,
-     55.21
+     1.8,
+     4.11,
+     5.87,
+     25.08,
+     4.4,
+     -14.53,
+     -20.7
     ]
    }
   },
   {
    "id": "mirror",
-   "primaryValue": 119647,
-   "volumePrimaryValue": 7956502,
+   "primaryValue": 335140,
+   "volumePrimaryValue": 4468538,
    "maxVolumeCurrency": "divine",
-   "maxVolumeRate": 0.001747,
+   "maxVolumeRate": 0.0007613,
    "sparkline": {
-    "totalChange": 254.3,
+    "totalChange": -10.09,
     "data": [
-     52.05,
-     95.5,
-     116.0,
-     149.5,
-     196.5,
-     229.9,
-     254.3
+     3.01,
+     5.46,
+     3.18,
+     0.95,
+     -7.69,
+     -12.73,
+     -10.09
     ]
    }
   },
   {
    "id": "transmute",
-   "primaryValue": 0.03436,
-   "volumePrimaryValue": 5646,
+   "primaryValue": 0.03839,
+   "volumePrimaryValue": 415.3,
    "maxVolumeCurrency": "chaos",
-   "maxVolumeRate": 29.1,
+   "maxVolumeRate": 26.05,
    "sparkline": {
-    "totalChange": 73.58,
+    "totalChange": -40.81,
     "data": [
-     3.8,
-     6.69,
-     11.01,
-     42.19,
-     50.08,
-     68.74,
-     73.58
+     -8.21,
+     -7.1,
+     -2.79,
+     -29.03,
+     -29.08,
+     -31.61,
+     -40.81
     ]
    }
   },
   {
    "id": "vaal",
-   "primaryValue": 0.8147,
-   "volumePrimaryValue": 126689,
+   "primaryValue": 0.5969,
+   "volumePrimaryValue": 4618,
    "maxVolumeCurrency": "chaos",
-   "maxVolumeRate": 1.23,
+   "maxVolumeRate": 1.68,
    "sparkline": {
-    "totalChange": 67.78,
+    "totalChange": 8.95,
     "data": [
-     -11.48,
-     -4.31,
-     13.46,
-     5.24,
-     14.53,
-     29.56,
-     67.78
+     58.38,
+     42.86,
+     36.77,
+     108.2,
+     49.78,
+     27.77,
+     8.95
     ]
    }
   }
