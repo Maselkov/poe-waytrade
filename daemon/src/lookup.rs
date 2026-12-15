@@ -115,9 +115,10 @@ pub fn is_exchange_gem(db: &PriceDb, item: &Item) -> bool {
 pub fn lookup(db: &PriceDb, item: &Item) -> Outcome {
     let title = item.name.clone().unwrap_or_else(|| item.base.clone());
 
-    // poe.ninja doesn't tell imbued gems apart: its price is a plain gem's.
+    // Imbued gems: by gem and built-in support, whatever the level and
+    // quality. Never a plain gem's price.
     if item.rarity == "Gem" && (item.imbued || item.imbued_support.is_some()) {
-        return Outcome::Unsupported("poe.ninja has no price for imbued gems".into());
+        return imbued_price(db, item);
     }
     // PoE2's lineage support gems have no levels: they're priced below, by
     // the currency exchange.
@@ -323,6 +324,26 @@ fn forbidden_price(db: &PriceDb, item: &Item) -> Option<Outcome> {
         }
         None => Outcome::NotFound(format!("No poe.ninja price for a {name} with {passive}")),
     })
+}
+
+/// An imbued gem's price by its gem and built-in support ("Supported by
+/// Level 1 Lifetap"), labelled with the support.
+fn imbued_price(db: &PriceDb, item: &Item) -> Outcome {
+    let title = item.name.clone().unwrap_or_else(|| item.base.clone());
+    let Some(support) = item.imbued_support.as_deref().and_then(|s| {
+        let rest = s.strip_prefix("Supported by Level ")?;
+        rest.split_once(' ').map(|(_, name)| name)
+    }) else {
+        return Outcome::NotFound("No built-in support read on this imbued gem".into());
+    };
+    match db.imbued.get(&(item.base.clone(), support.to_string())) {
+        Some(line) => {
+            let mut price = line_price(db, line);
+            price.label = format!("imbued {support}");
+            found(title, vec![price])
+        }
+        None => Outcome::NotFound(format!("No poe.ninja price for {} imbued with {support}", item.base)),
+    }
 }
 
 /// A PoE2 Precursor Tablet's price by its base and rarity: poe.ninja's
@@ -1340,11 +1361,15 @@ pub(crate) mod tests {
         look(&text)
     }
 
+    /// Imbued gems: by gem and built-in support, never a plain gem's price.
     #[test]
-    fn imbued_gem_unpriced() {
-        // poe.ninja's Autoexertion lines are plain gems': no price for an imbued one.
+    fn imbued_gem_by_support() {
         let item = parse(crate::item::tests::AUTOEXERTION).unwrap();
-        assert!(matches!(lookup(&fixture_db(), &item), Outcome::Unsupported(_)));
+        let lifetap = chaos(&line("ImbuedGem", "Autoexertion", |l| l["variant"] == "Lifetap"));
+        assert_eq!(prices(lookup(&fixture_db(), &item)), vec![("imbued Lifetap".to_string(), lifetap)]);
+        // A support poe.ninja has no line for on this gem.
+        let other = crate::item::tests::AUTOEXERTION.replace("Lifetap", "Efficacy");
+        assert!(matches!(lookup(&fixture_db(), &parse(&other).unwrap()), Outcome::NotFound(_)));
     }
 
     #[test]

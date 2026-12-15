@@ -48,8 +48,8 @@ From poe.ninja:
   the base, so you get that unique's own price ("matched by art"). If no art
   matches clearly (on the ground, where items show no art, say), you get
   every unique on that base.
-- Skill gems, by level, quality and corruption. Imbued gems get no poe.ninja
-  price, since poe.ninja doesn't tell them apart; they get a trade search.
+- Skill gems, by level, quality and corruption. Imbued gems by their
+  built-in support (fetched hourly), alongside their trade search.
 - PoE2's lineage support gems, by their Currency Exchange price. A corrupted
   one also gets a trade search.
 - Maps, Blight-ravaged maps, invitations and beasts. A conqueror's or Elder

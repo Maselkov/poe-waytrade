@@ -219,6 +219,11 @@ def main():
          lambda line: line["variant"] in ("Acceleration", "Diamond", "Acceleration, Massive")),
         # Scrying Orbs: a line per map area.
         ("ScryingOrb", "ninja-scrying-orb.json", lambda line: line["name"] in ("Desert Spring", "Strand")),
+        # Imbued gems: a line per gem and built-in support. The tests'
+        # Autoexertion's (item.rs), and a few to tell it apart from.
+        ("ImbuedGem", "ninja-imbued-gem.json",
+         lambda line: line["name"] == "Autoexertion" and line["variant"] in ("Lifetap", "Inspiration")
+         or line["name"] == "Fireball" and line["variant"] == "Lifetap"),
     ]:
         ov = get(f"{NINJA}/economy/stash/current/item/overview?league={q}&type={kind}")
         mods = kind.startswith("Unique") or kind == "ShrineBelt"

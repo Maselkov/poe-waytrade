@@ -8,6 +8,7 @@
 use crate::game::{self, Game};
 use serde::Deserialize;
 use std::collections::HashMap;
+use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -21,6 +22,11 @@ pub const USER_AGENT: &str =
     concat!("poe-waytrade-daemon/", env!("WAYTRADE_VERSION"), " (personal price-check overlay)");
 /// Be polite: poe.ninja is a free community service.
 const REQUEST_GAP: Duration = Duration::from_millis(250);
+
+/// PoE1's imbued gems: a line per gem and built-in support, about 6 MB, so
+/// fetched hourly rather than with every refresh.
+const IMBUED_TYPE: &str = "ImbuedGem";
+const IMBUED_REUSE: Duration = Duration::from_secs(60 * 60);
 
 /// Categories served by the currency exchange endpoint (name -> chaos).
 const EXCHANGE_TYPES: &[&str] = &[
@@ -290,6 +296,11 @@ pub struct PriceDb {
     pub scrying: HashMap<String, ItemLine>,
     /// PoE2's Precursor Tablets by base, a line per rarity (the variant).
     pub tablets: HashMap<String, Vec<ItemLine>>,
+    /// Imbued gems by (gem, built-in support): ("Fireball", "Lifetap").
+    /// Shared with the next refresh until IMBUED_REUSE is up.
+    pub imbued: Arc<HashMap<(String, String), ItemLine>>,
+    /// When `imbued` was fetched.
+    imbued_at: Option<Instant>,
 }
 
 impl PriceDb {
@@ -310,6 +321,8 @@ impl PriceDb {
             forbidden: HashMap::new(),
             scrying: HashMap::new(),
             tablets: HashMap::new(),
+            imbued: Arc::new(HashMap::new()),
+            imbued_at: None,
         }
     }
 
@@ -393,6 +406,16 @@ impl PriceDb {
         if kind == "IncursionTemple" {
             for line in ov.lines {
                 self.temple_rooms.insert(line.name.clone(), line);
+            }
+            return;
+        }
+        // By gem and built-in support (the variant).
+        if kind == IMBUED_TYPE {
+            let imbued = Arc::make_mut(&mut self.imbued);
+            for line in ov.lines {
+                if let Some(support) = line.variant.clone() {
+                    imbued.insert((line.name.clone(), support), line);
+                }
             }
             return;
         }
@@ -529,7 +552,9 @@ pub fn is_hardcore(setting: &str) -> bool {
         || setting.starts_with("HC ")
 }
 
-pub fn fetch(league: &str) -> Result<PriceDb, String> {
+/// `prev`: the last price list, whose imbued gems are kept while they're
+/// fresh enough (or poe.ninja fails to send them again).
+pub fn fetch(league: &str, prev: Option<&PriceDb>) -> Result<PriceDb, String> {
     let mut db = PriceDb::new(league);
     let league_q = encode(league);
     let mut failures = 0;
@@ -559,6 +584,10 @@ pub fn fetch(league: &str) -> Result<PriceDb, String> {
         thread::sleep(REQUEST_GAP);
     }
 
+    if game::current() == Game::Poe1 {
+        fetch_imbued(&mut db, &league_q, prev.filter(|p| p.league == league));
+    }
+
     if failures == exchange_types().len() + item_types().len() {
         return Err("every poe.ninja request failed".to_string());
     }
@@ -566,6 +595,31 @@ pub fn fetch(league: &str) -> Result<PriceDb, String> {
         return Err("no divine rate in poe.ninja data".to_string());
     }
     Ok(db)
+}
+
+/// Imbued gems: `prev`'s (the same league's) while under IMBUED_REUSE old,
+/// else fetched again, falling back to `prev`'s when that fails.
+fn fetch_imbued(db: &mut PriceDb, league_q: &str, prev: Option<&PriceDb>) {
+    let keep = |db: &mut PriceDb, p: &PriceDb| {
+        db.imbued = p.imbued.clone();
+        db.imbued_at = p.imbued_at;
+    };
+    if let Some(p) = prev.filter(|p| p.imbued_at.is_some_and(|at| at.elapsed() < IMBUED_REUSE)) {
+        return keep(db, p);
+    }
+    let url = format!("{}/economy/stash/current/item/overview?league={league_q}&type={IMBUED_TYPE}", base());
+    match get::<ItemOverview>(&url) {
+        Ok(ov) => {
+            db.add_items(IMBUED_TYPE, ov, game::current().small_unit());
+            db.imbued_at = Some(Instant::now());
+        }
+        Err(e) => {
+            eprintln!("poe.ninja: {e}");
+            if let Some(p) = prev {
+                keep(db, p);
+            }
+        }
+    }
 }
 
 /// Minimal URL encoding; league names are plain words and spaces.
@@ -602,6 +656,7 @@ pub(crate) mod tests {
         ("ShrineBelt", include_str!("../fixtures/ninja-shrine-belt.json")),
         ("ForbiddenJewel", include_str!("../fixtures/ninja-forbidden-jewel.json")),
         ("ScryingOrb", include_str!("../fixtures/ninja-scrying-orb.json")),
+        ("ImbuedGem", include_str!("../fixtures/ninja-imbued-gem.json")),
     ];
 
     /// A price list built from the fixtures the way `fetch` builds it.
@@ -714,6 +769,18 @@ pub(crate) mod tests {
         assert!(lines.iter().all(|l| l.kind == "ShrineBelt"), "{lines:?}");
     }
 
+    /// A refresh within the hour shares the last one's imbued gems, without
+    /// fetching them.
+    #[test]
+    fn imbued_gems_reused() {
+        let mut prev = fixture_db();
+        prev.imbued_at = Some(Instant::now());
+        let mut db = PriceDb::new("Fixture");
+        fetch_imbued(&mut db, "Fixture", Some(&prev));
+        assert!(Arc::ptr_eq(&db.imbued, &prev.imbued));
+        assert!(!db.imbued.is_empty());
+    }
+
     #[test]
     fn league_from_index_state() {
         let index: IndexState = serde_json::from_str(include_str!("../fixtures/ninja-index-state.json")).unwrap();
@@ -803,7 +870,8 @@ pub(crate) mod tests {
             .sum::<usize>()
             + db.temple_rooms.len()
             + db.forbidden.len()
-            + db.scrying.len();
+            + db.scrying.len()
+            + db.imbued.len();
         assert_eq!(kept, sent);
         let gem = &db.items["Arc"];
         assert!(gem.iter().all(|l| l.gem_level.is_some()), "gem lines without a level");
