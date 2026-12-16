@@ -590,7 +590,7 @@ pub struct Trade {
 /// Items worth a trade search: anything non-unique with mods, white gear
 /// (searched as a base), and white maps and invitations (by type).
 pub fn searchable(item: &Item) -> bool {
-    if item.ultimatum.is_some() {
+    if item.ultimatum.is_some() || is_trial_key(item) {
         return true;
     }
     match item.rarity.as_str() {
@@ -2525,6 +2525,9 @@ fn build_filters_with(item: &Item, data: &TradeData, preset: Preset, alternative
     if item.ultimatum.is_some() {
         return ultimatum_filters(item, data);
     }
+    if is_trial_key(item) {
+        return trial_key_filters(item);
+    }
     if (item.class == "Maps" || item.class == "Waystones") && item.rarity != "Unique" {
         return map_filters(item, data);
     }
@@ -3235,6 +3238,37 @@ fn warrant_filters(item: &Item, data: &TradeData) -> Vec<Filter> {
             })
         })
         .collect()
+}
+
+/// PoE2's keys to the Trial of the Sekhemas ("Djinn Barya", "Test of Time
+/// Barya") and the Trial of Chaos (its Inscribed Ultimatum, which has no
+/// trade, unlike PoE1's).
+pub fn is_trial_key(item: &Item) -> bool {
+    item.ultimatum.is_none()
+        && (item.class == "Trial Coins" || item.base.ends_with(" Barya") || item.base == "Inscribed Ultimatum")
+}
+
+/// A trial key is worth its area level: listings of its type at exactly
+/// that level, since a lower one is an easier trial, not a worse key. The
+/// slider reaches 15 levels down, and up to the endgame's 82; the maximum
+/// can be cleared in the panel.
+fn trial_key_filters(item: &Item) -> Vec<Filter> {
+    let Some(level) = item.area_level else { return Vec::new() };
+    let l = level as f64;
+    let mut f = Filter::new(
+        format!("Area level {level}"),
+        Target::Property("misc_filters", "area_level"),
+        l,
+        None,
+        true,
+        Section::Map,
+    );
+    f.min = Some(l);
+    f.max = Some(l);
+    f.slider = Some(((l - 15.0).max(1.0), l.max(82.0)));
+    f.step = 1.0;
+    f.max_roll = false;
+    vec![f]
 }
 
 pub fn is_temple(item: &Item) -> bool {
@@ -5548,6 +5582,42 @@ mod tests {
         assert_eq!(filters[0].target, Target::Option("ultimatum_filters", "ultimatum_reward", "DoubleCurrency".into()));
         assert_eq!(filters[1].label, "Sacrifice: Orb of Fusing x20");
         assert_eq!(filters[1].target, Target::Option("ultimatum_filters", "ultimatum_input", "Orb of Fusing".into()));
+    }
+
+    #[test]
+    fn poe2_trial_keys() {
+        // A Barya: by type, and exactly its area level.
+        let text = "Item Class: Trial Coins\nRarity: Currency\nDjinn Barya\n--------\nArea Level: 70\nNumber of Trials: 3\n\
+                    --------\nItem Level: 70\n--------\n\"Take me to the Trial of the Sekhemas.\nI will serve.\"\n--------\n\
+                    Take this item to the Relic Altar at the Trial of the Sekhemas.\n";
+        let item = crate::item::parse(text).unwrap();
+        assert_eq!(item.area_level, Some(70));
+        assert!(is_trial_key(&item) && searchable(&item));
+        assert!(!crate::mapcheck::is_map_like(&item));
+        let filters = build_filters(&item, &real_data(), Preset::Normal);
+        let got: Vec<_> = filters.iter().map(|f| (f.label.as_str(), f.default_on, f.min, f.max, f.slider)).collect();
+        assert_eq!(got, [("Area level 70", true, Some(70.0), Some(70.0), Some((55.0, 82.0)))]);
+        let chosen: Vec<_> = filters.iter().map(|f| f.default_on.then_some((f.min, f.max))).collect();
+        let opts = SearchOptions {
+            six_link: false,
+            unidentified: false,
+            orbs_only: false,
+            base_only: false,
+            corrupted: Corrupted::Any,
+            preset: Preset::Normal,
+            status: Status::Instant,
+        };
+        let q = query(&item, &filters, &chosen, opts);
+        assert_eq!(q["query"]["type"], "Djinn Barya");
+        assert_eq!(q["query"]["filters"]["misc_filters"]["filters"]["area_level"], json!({ "min": 70, "max": 70 }));
+
+        // PoE2's Inscribed Ultimatum has no trade, unlike PoE1's.
+        let text = "Item Class: Inscribed Ultimatum\nRarity: Normal\nInscribed Ultimatum\n--------\nArea Level: 79\n\
+                    Number of Trials: 10\n--------\nItem Level: 79\n";
+        let item = crate::item::parse(text).unwrap();
+        assert!(item.ultimatum.is_none() && is_trial_key(&item) && searchable(&item));
+        let filters = build_filters(&item, &real_data(), Preset::Normal);
+        assert_eq!(filters.iter().map(|f| f.label.as_str()).collect::<Vec<_>>(), ["Area level 79"]);
     }
 
     #[test]
