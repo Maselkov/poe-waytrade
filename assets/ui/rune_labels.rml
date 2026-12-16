@@ -1,0 +1,10 @@
+<rml>
+<head>
+    <title>Runeshape</title>
+    <link type="text/rcss" href="theme.rcss"/>
+</head>
+<!-- The Runeshape Combinations panel's price tags (PriceCheck::rune_tags):
+     ui.cpp adds one .scan-label.rune-label beside each reward row. -->
+<body id="runes">
+</body>
+</rml>

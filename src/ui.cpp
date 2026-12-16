@@ -37,7 +37,8 @@ const char* const kSettingsDoc = "ui/settings.rml";
 const char* const kToastDoc = "ui/toast.rml";
 const char* const kScanDoc = "ui/scan_labels.rml";
 const char* const kRollerDoc = "ui/map_roller.rml";
-const char* const kDocuments[] = {kScanDoc, kPriceDoc, kMapDoc, kSettingsDoc, kRollerDoc, kToastDoc, kDebugDoc};
+const char* const kRuneDoc = "ui/rune_labels.rml";
+const char* const kDocuments[] = {kScanDoc, kRuneDoc, kPriceDoc, kMapDoc, kSettingsDoc, kRollerDoc, kToastDoc, kDebugDoc};
 
 // The start-up notice: shown once the daemon has answered (or after a
 // moment without it), for a few seconds, fading out. While prices load it
@@ -647,6 +648,9 @@ struct OverlayUi::Impl {
     // The display scan's labels: one element each, above its tooltip.
     void update_scan_labels(const ScreenScan& scan, VkExtent2D extent);
     std::vector<std::string> scan_rml;  // each label element's content, as set
+    // The Runeshape panel's price tags: one element each, beside its row.
+    void update_rune_labels(const PriceCheck& pc, VkExtent2D extent);
+    std::vector<std::string> rune_rml;
     float ui_scale = 1.0f;     // POE_WAYTRADE_UI_SCALE, else the setting
     bool ui_scale_env = false;
     void sync_settings(PriceCheck& pc, Model& m);
@@ -1135,6 +1139,7 @@ void OverlayUi::Impl::load_documents() {
     for (auto& [path, doc] : docs) doc->Close();
     docs.clear();
     scan_rml.clear();
+    rune_rml.clear();
     Rml::Factory::ClearStyleSheetCache();
     Rml::Factory::ClearTemplateCache();
     for (const char* path : kDocuments) {
@@ -1220,6 +1225,7 @@ void OverlayUi::update(PriceCheck& pc, ScreenScan& scan, WaylandInput* input, Vk
     d.update_toast(pc, extent);
     d.update_scan_labels(scan, extent);
     d.scan_context->Update();
+    d.update_rune_labels(pc, extent);
     if (auto it = d.docs.find(kDebugDoc); it != d.docs.end()) {
         if (d.debug && !it->second->IsVisible()) it->second->Show(Rml::ModalFlag::None, Rml::FocusFlag::None);
     }
@@ -1263,7 +1269,7 @@ std::vector<InputRect> OverlayUi::input_rects() const {
     for (auto& [path, doc] : impl_->docs) {
         // The start-up notice and the display labels let clicks through to
         // the game (the labels' document covers the screen).
-        if (!doc->IsVisible() || path == kToastDoc || path == kScanDoc) continue;
+        if (!doc->IsVisible() || path == kToastDoc || path == kScanDoc || path == kRuneDoc) continue;
         Rml::Vector2f pos = doc->GetAbsoluteOffset(Rml::BoxArea::Border);
         Rml::Vector2f size = doc->GetBox().GetSize(Rml::BoxArea::Border);
         rects.push_back({(int)floorf(pos.x), (int)floorf(pos.y), (int)ceilf(size.x), (int)ceilf(size.y)});
@@ -1830,6 +1836,60 @@ void OverlayUi::Impl::update_scan_labels(const ScreenScan& scan, VkExtent2D exte
         float left = std::clamp(l.x - size.x / 2, 0.0f, std::max(0.0f, (float)extent.width - size.x));
         float top = l.y - size.y - 4 * dp;
         if (top < 2 * dp) top = 2 * dp;  // a plate at the top: over it, rather than off screen
+        e->SetProperty(Rml::PropertyId::Left, Rml::Property(left, Rml::Unit::PX));
+        e->SetProperty(Rml::PropertyId::Top, Rml::Property(top, Rml::Unit::PX));
+    }
+}
+
+void OverlayUi::Impl::update_rune_labels(const PriceCheck& pc, VkExtent2D extent) {
+    auto it = docs.find(kRuneDoc);
+    if (it == docs.end()) return;
+    Rml::ElementDocument* doc = it->second;
+    const std::vector<PriceCheck::RuneTag>& tags = pc.rune_tags();
+    if (tags.empty()) {
+        if (doc->IsVisible()) doc->Hide();
+        return;
+    }
+    if (!doc->IsVisible()) doc->Show(Rml::ModalFlag::None, Rml::FocusFlag::None);
+    while ((size_t)doc->GetNumChildren() < tags.size()) {
+        Rml::ElementPtr e = doc->CreateElement("div");
+        e->SetClass("scan-label", true);
+        e->SetClass("rune-label", true);
+        doc->AppendChild(std::move(e));
+        rune_rml.emplace_back();
+    }
+    while ((size_t)doc->GetNumChildren() > tags.size()) {
+        doc->RemoveChild(doc->GetLastChild());
+        rune_rml.pop_back();
+    }
+    for (size_t i = 0; i < tags.size(); i++) {
+        const PriceCheck::RuneTag& t = tags[i];
+        Rml::Element* e = doc->GetChild((int)i);
+        // The amount with its currency's icon, once that's here; else as
+        // text. "?": no price.
+        std::string rml;
+        if (t.chaos < 0) {
+            rml = "<div class=\"scan-price\">?</div>";
+        } else {
+            bool divine = t.divine >= 1;
+            std::string amount = amount_text(divine ? t.divine : t.chaos);
+            const char* icon = divine ? "divine" : small_unit_id();
+            rml = icons_get(icon) ? "<div class=\"scan-price\"><img class=\"scan-icon\" src=\"icon:" +
+                                        std::string(icon) + "\"/>" + escape_rml(amount) + "</div>"
+                                  : "<div class=\"scan-price\">" + escape_rml(amount) +
+                                        (divine ? " div" : small_unit_suffix()) + "</div>";
+        }
+        if (rml != rune_rml[i]) {
+            e->SetInnerRML(rml);
+            rune_rml[i] = rml;
+        }
+        e->SetClass("best", t.best);
+        e->SetClass("pending", t.chaos < 0);
+        // Its left edge at the tag's place, centred on the row (from last
+        // frame's size), kept on screen.
+        Rml::Vector2f size = e->GetBox().GetSize(Rml::BoxArea::Border);
+        float left = std::clamp(t.x, 0.0f, std::max(0.0f, (float)extent.width - size.x));
+        float top = std::clamp(t.y - size.y / 2, 0.0f, std::max(0.0f, (float)extent.height - size.y));
         e->SetProperty(Rml::PropertyId::Left, Rml::Property(left, Rml::Unit::PX));
         e->SetProperty(Rml::PropertyId::Top, Rml::Property(top, Rml::Unit::PX));
     }

@@ -852,3 +852,10 @@ body.preview-right .preview { right: auto; left: 100%; margin-right: 0; margin-l
 .scan-label.pending .scan-price { color: $text-muted; }
 .scan-title { font-size: 14dp; color: $text; white-space: nowrap; }
 .scan-note { font-size: 12dp; color: $text-muted; }
+
+/* The Runeshape panel's price tags: one beside each reward row, the same
+   tag as a display's. The document covers the screen; clicks pass through. */
+#runes { left: 0; top: 0; width: 100%; height: 100%; }
+.rune-label { padding: 3dp 10dp 5dp; }
+.rune-label .scan-price { font-size: 20dp; }
+.rune-label .scan-icon { width: 22dp; height: 22dp; }

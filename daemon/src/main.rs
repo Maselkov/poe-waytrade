@@ -60,6 +60,24 @@
 //!              reads are gathered); a reply with more is the better read>
 //!     line     <a line read off the tooltip>   (0+, for the log)
 //!
+//!   request:  "RUNETITLE\n" + "<width> <height> <frame height>" + "\n" +
+//!             base64 of a grey strip (8 bits a pixel) of the frame, full
+//!             size, where PoE2's Runeshape Combinations panel has its title:
+//!             sent on each PoE2 price check (runeshape.rs)
+//!   response: status found | no_panel
+//!
+//!   request:  "RUNESHAPE\n" + "<width> <height>" + "\n" + base64 of the
+//!             pixels (RGB, 8 bits a channel) of the panel's column of
+//!             reward text: sent once RUNETITLE found the panel
+//!   response: status   ok | not_found | loading | error
+//!     row      <right> <middle> <height> <chaos> <divine> <label>
+//!              (status ok, 1+, top to bottom: a reward, where its text ends
+//!              and its middle in the request's pixels, and what all of it is
+//!              worth, "3x Greater Orb of Transmutation" three's; chaos and
+//!              divine empty without a price)
+//!     message  <text>
+//!     league, age  as PRICE's
+//!
 //!   request:  "AREA\n" + where the layer sees the game's Client.txt (its
 //!             working directory's logs/, or empty)
 //!   response: status ok | none
@@ -219,6 +237,7 @@ mod mapcheck;
 mod maproll;
 mod ninja;
 mod ocr;
+mod runeshape;
 mod scan;
 mod settings;
 mod trade;
@@ -505,6 +524,10 @@ fn handle(state: &State, mut stream: UnixStream) -> io::Result<()> {
         scan_find(rest)
     } else if let Some(rest) = request.strip_prefix("SCANITEM\n") {
         scan_item(state, rest)
+    } else if let Some(rest) = request.strip_prefix("RUNETITLE\n") {
+        runeshape_title(rest)
+    } else if let Some(rest) = request.strip_prefix("RUNESHAPE\n") {
+        runeshape_prices(state, rest)
     } else if let Some(hint) = request.strip_prefix("AREA\n") {
         area_reply(state, hint.trim())
     } else if let Some(id) = request.strip_prefix("ICON\n") {
@@ -1379,6 +1402,91 @@ fn scan_item(state: &State, request: &str) -> String {
     out
 }
 
+/// RUNETITLE: see the top of this file.
+fn runeshape_title(request: &str) -> String {
+    let Some((n, pixels)) = pixels_request(request, 3) else { return bad_request("Bad RUNETITLE") };
+    let (width, height) = (n[0] as usize, n[1] as usize);
+    if width == 0 || height == 0 || pixels.len() != width * height || n[2] < n[1] {
+        return bad_request("Bad RUNETITLE pixels");
+    }
+    let strip = scan::Gray { width, height, pixels };
+    if runeshape::title_visible(&strip, n[2] as u32) {
+        // The panel's on its way: have the OCR models ready.
+        ocr::prepare();
+        "status\tfound\n".to_string()
+    } else {
+        "status\tno_panel\n".to_string()
+    }
+}
+
+/// RUNESHAPE: see the top of this file.
+fn runeshape_prices(state: &State, request: &str) -> String {
+    let Some((n, rgb)) = pixels_request(request, 2) else { return bad_request("Bad RUNESHAPE") };
+    let (width, height) = (n[0] as usize, n[1] as usize);
+    if width == 0 || height == 0 || rgb.len() != width * height * 3 {
+        return bad_request("Bad RUNESHAPE pixels");
+    }
+    let Some(db) = state.db.read().unwrap().clone() else {
+        return "status\tloading\nmessage\tLoading prices from poe.ninja...\n".to_string();
+    };
+    let Some(vocabulary) = vocabulary(state, Some(&db)) else {
+        return "status\tloading\nmessage\tLoading item names...\n".to_string();
+    };
+    let started = Instant::now();
+    let lines = match ocr::read(&rgb, width, height) {
+        Ok(lines) => lines,
+        Err(e) => return format!("status\terror\nmessage\t{}\n", clean(&format!("OCR: {e}"))),
+    };
+    let rewards = runeshape::read(&lines, &vocabulary);
+    let names: Vec<String> = rewards.iter().map(|r| format!("{}x {}", r.count, r.name)).collect();
+    eprintln!("runeshape: {} in {}ms", names.join(", "), started.elapsed().as_millis());
+    if rewards.is_empty() {
+        return "status\tnot_found\nmessage\tNo rewards read on the Runeshape panel\n".to_string();
+    }
+    let mut out = "status\tok\n".to_string();
+    for (r, price) in rewards.iter().zip(runeshape_reward_prices(&db, &rewards)) {
+        let (chaos, divine) =
+            price.map_or((String::new(), String::new()), |(c, d)| (format!("{c:.2}"), format!("{d:.4}")));
+        let label = if r.count > 1 { format!("{}x {}", r.count, r.name) } else { r.name.clone() };
+        let _ = writeln!(
+            out,
+            "row\t{:.0}\t{:.0}\t{:.0}\t{chaos}\t{divine}\t{}",
+            r.right,
+            r.middle,
+            r.height,
+            clean(&label)
+        );
+    }
+    let _ = writeln!(out, "league\t{}", clean(&db.league));
+    let _ = writeln!(out, "age\t{}", db.fetched_at.elapsed().as_secs() / 60);
+    out
+}
+
+/// What each reward is worth, all of its row ("3x Greater Orb of
+/// Transmutation": three's worth), in chaos and divines; None where
+/// poe.ninja has no price.
+fn runeshape_reward_prices(db: &ninja::PriceDb, rewards: &[runeshape::Reward]) -> Vec<Option<(f64, f64)>> {
+    rewards
+        .iter()
+        .map(|r| {
+            // A gem the exchange doesn't trade is priced as a gem.
+            let gem = r.group == "gem" && !db.exchange.contains_key(&r.name);
+            let item = item::Item {
+                rarity: if gem { "Gem" } else { "Currency" }.into(),
+                base: r.name.clone(),
+                ..Default::default()
+            };
+            match lookup::lookup(db, &item) {
+                lookup::Outcome::Found { prices, .. } => prices.first().map(|p| {
+                    let n = f64::from(r.count);
+                    (p.chaos * n, p.divine * n)
+                }),
+                _ => None,
+            }
+        })
+        .collect()
+}
+
 /// A rare's read, with what earlier reads of it saw added: the same rare
 /// read again (by name and base) adds its mods to what's known.
 fn gather_rare(state: &State, read: scan::ScreenItem) -> scan::ScreenItem {
@@ -1693,6 +1801,27 @@ mod tests {
             spark,
             history: None,
         }
+    }
+
+    #[test]
+    fn runeshape_rows_priced_whole() {
+        let db = ninja::tests::poe2_fixture_db();
+        let reward = |count, name: &str| runeshape::Reward {
+            count,
+            name: name.into(),
+            group: "currency".into(),
+            right: 0.0,
+            middle: 0.0,
+            height: 0.0,
+        };
+        let rewards = [reward(3, "Chaos Orb"), reward(1, "Orb of Alchemy"), reward(2, "Not A Currency")];
+        let prices = runeshape_reward_prices(&db, &rewards);
+        let one = |name: &str| *db.exchange.get(name).unwrap();
+        assert_eq!(prices.len(), 3);
+        assert!((prices[0].unwrap().0 - 3.0 * one("Chaos Orb")).abs() < 1e-9);
+        assert!((prices[0].unwrap().1 - 3.0 * db.to_divine(one("Chaos Orb"))).abs() < 1e-9);
+        assert!((prices[1].unwrap().0 - one("Orb of Alchemy")).abs() < 1e-9);
+        assert_eq!(prices[2], None);
     }
 
     #[test]

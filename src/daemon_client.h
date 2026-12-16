@@ -12,6 +12,13 @@
 #include <utility>
 #include <vector>
 
+// RUNESHAPE: a reward row of PoE2's Runeshape Combinations panel.
+struct RuneRow {
+    float right = 0, middle = 0, height = 0;  // its text's end and middle, in the request's pixels
+    double chaos = -1, divine = -1;           // all of it; < 0: no price
+    std::string label;                        // "3x Greater Orb of Transmutation"
+};
+
 struct PriceLine {
     std::string label;
     double chaos = 0;
@@ -159,6 +166,7 @@ struct PriceReply {
     std::string log;            // where the daemon logs
     // SCANFIND: title plates, each x y w h then its crop's x y w h (full-size pixels)
     std::vector<std::array<float, 8>> plates;
+    std::vector<RuneRow> rune_rows;  // RUNESHAPE
     // SCANITEM
     std::string detail;        // what else was read ("level 4, 23%")
     double value_chaos = -1;   // < 0: no price

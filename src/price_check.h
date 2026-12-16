@@ -14,6 +14,8 @@
 #include <chrono>
 #include <cstdint>
 #include <deque>
+#include <functional>
+#include <future>
 #include <set>
 #include <optional>
 #include <string>
@@ -35,7 +37,24 @@ struct FrameCapture {
     std::vector<uint8_t> rgb;  // rows top to bottom
     float cursor_x = 0, cursor_y = 0;
     float cell = 0;  // an inventory cell's pitch, in these pixels
+    // PoE2: where the Runeshape Combinations panel opens
+    // (PriceCheck::capture_panel), as the swapchain has it (4 bytes a pixel,
+    // rows top to bottom; empty if not asked for), and how to read that as
+    // RGB: done off the render thread. `frame_height`: the whole frame's.
+    int panel_x = 0, panel_y = 0, panel_width = 0, panel_height = 0, frame_height = 0;
+    std::vector<uint8_t> panel_raw;
+    std::function<bool(const uint8_t* px, size_t count, uint8_t* rgb)> panel_to_rgb;
 };
+
+// Where that panel is, as fractions of the frame's height (the UI scales
+// with it), from the frame's left edge: its title in the strip x 0-0.57,
+// y 0.08-0.16; its rewards' text in the column x 0.23-0.55 (right of the
+// runes), y 0.08-0.72.
+inline constexpr float kRuneTitleRight = 0.57f, kRunePanelTop = 0.08f, kRuneTitleBottom = 0.16f;
+inline constexpr float kRuneTextLeft = 0.23f, kRuneTextRight = 0.55f, kRunePanelBottom = 0.72f;
+// A reward's price tag starts this far right of where its text ends (past
+// the panel's edge), as a fraction of the frame's height.
+inline constexpr float kRuneTagGap = 0.05f;
 
 class PriceCheck {
 public:
@@ -74,7 +93,7 @@ public:
     const std::optional<ParsedItem>& item() const { return item_; }
     const std::optional<PriceReply>& reply() const { return reply_; }
     const std::string& status() const { return status_; }  // error/progress text
-    bool searching() const { return daemon_.busy(); }
+    bool searching() const { return daemon_.busy() || runeshape_awaited_; }
     // The daemon's answer to the start-up ping: "" (none yet), ready,
     // loading (prices still coming), or error with daemon_error().
     const std::string& daemon_state() const { return daemon_state_; }
@@ -83,9 +102,26 @@ public:
     // overlay.cpp: whether a check wants the frame around the cursor, and
     // where (swapchain pixels). `id` goes back with capture_taken().
     bool capture_wanted(uint64_t* id, float* x, float* y) const;
+    // What that capture copies of the Runeshape panel's place too: nothing,
+    // the strip its title would be in, or (the title's there) its rewards'
+    // column.
+    enum class PanelCapture { None, Title, Whole };
+    PanelCapture capture_panel() const { return capture_panel_; }
     // The copy is on its way (it takes a frame or two), or can't be made.
     void capture_started() { capture_wanted_ = false; }
     void capture_taken(uint64_t id, FrameCapture capture);
+
+    // The Runeshape panel's price tags, one beside each reward row while the
+    // panel's open (see runeshape_client_): where they start (left middle,
+    // swapchain pixels), and what the row is worth. Drawn like the display
+    // scan's labels.
+    struct RuneTag {
+        float x = 0, y = 0;
+        double chaos = -1, divine = -1;  // < 0: no price
+        std::string label;
+        bool best = false;  // the most valuable row
+    };
+    const std::vector<RuneTag>& rune_tags() const { return rune_tags_; }
 
     // Fetches a currency icon (icons.h) if it isn't here yet: the display
     // scan's labels show chaos and divine ones.
@@ -273,6 +309,34 @@ private:
     uint64_t art_check_ = 0;  // the check_id_ it was sent for
     std::string art_matched_;
     void match_art();
+    // PoE2's Runeshape Combinations panel can't be copied. While the copy
+    // is waited for, a price check sends the strip where the panel's title
+    // would be (RUNETITLE: a quick picture match); only if it's there, the
+    // panel's rewards' column from the next frame, to be read (RUNESHAPE:
+    // OCR). If nothing is copied, each reward gets a price tag beside it; a
+    // reply with them ends the wait at once (reading takes longer than any
+    // copy). The tags stay while the panel does: its title is looked for
+    // again twice a second, and they go when it's gone (or at the next
+    // check). The pixels are made into a request on another thread
+    // (runeshape_job_), not the game's.
+    PanelCapture capture_panel_ = PanelCapture::None;
+    DaemonClient runeshape_client_;
+    bool runeshape_sent_ = false;  // capture_panel_'s pixels went
+    std::future<std::string> runeshape_job_;  // "": the pixels couldn't be read
+    uint64_t runeshape_check_ = 0, runeshape_job_check_ = 0;  // the job's is stale if they differ
+    std::optional<PriceReply> runeshape_reply_;  // the panel's, for this check
+    // Nothing copied: the panel's reply goes on screen once it's in, unless
+    // the panel's capture never comes.
+    bool runeshape_awaited_ = false;
+    Clock::time_point runeshape_awaited_at_;
+    // Where the read column was in the frame, and the frame's height.
+    float runeshape_x_ = 0, runeshape_y_ = 0;
+    int runeshape_frame_height_ = 0;
+    std::vector<RuneTag> rune_tags_;
+    Clock::time_point runeshape_recheck_at_;  // tags on screen: when to look for the title again
+    void clear_rune_tags();
+    void send_runeshape();
+    void show_runeshape();
     // The large graph's range and the history it's drawn from (HISTORY),
     // fetched on the first click and kept for the last price asked about.
     DaemonClient history_client_;

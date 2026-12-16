@@ -166,6 +166,7 @@ POE_WAYTRADE_UI_DIR=$PWD/assets POE_WAYTRADE_DEMO_ITEM=item.txt \
 | `POE_WAYTRADE_DEMO_PRESET=base` | Open a demo item on the Base item preset |
 | `POE_WAYTRADE_DEMO_RANGE=<n>` | Click a demo item's price graph `n` times: through 30 days and the league |
 | `POE_WAYTRADE_DEMO_SETTINGS=<0-4>` | Open the settings page on that tab |
+| `POE_WAYTRADE_DEMO_RUNESHAPE=<file.ppm>` | Read PoE2's Runeshape Combinations panel off this frame (a binary PPM of the game's frame, with `POE_WAYTRADE_GAME=poe2`) and show its rewards' price tags where they'd be on it |
 | `POE_WAYTRADE_DEMO_ROLLER=1` | Open the map roller on start (`=copy`: and press Copy) |
 | `POE_WAYTRADE_ART_DUMP=<file.ppm>` | Save the pixels each art match sends the daemon (the cursor and cell size in a comment), to see what it compares |
 | `POE_WAYTRADE_SNAPSHOT=<file.ppm>` | Save one of the app's rendered frames (after 300 frames), for checking the UI without screenshots |

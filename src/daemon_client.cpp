@@ -138,7 +138,16 @@ PriceReply parse_reply(const std::string& body) {
         else if (f[0] == "map_profile") reply.profile = atoi(f[1].c_str());
         else if (f[0] == "version") reply.version = f[1];
         else if (f[0] == "log") reply.log = f[1];
-        else if (f[0] == "plate" && f.size() >= 9) {
+        else if (f[0] == "row" && f.size() >= 7) {
+            RuneRow r;
+            r.right = strtof(f[1].c_str(), nullptr);
+            r.middle = strtof(f[2].c_str(), nullptr);
+            r.height = strtof(f[3].c_str(), nullptr);
+            if (!f[4].empty()) r.chaos = strtod(f[4].c_str(), nullptr);
+            if (!f[5].empty()) r.divine = strtod(f[5].c_str(), nullptr);
+            r.label = f[6];
+            reply.rune_rows.push_back(r);
+        } else if (f[0] == "plate" && f.size() >= 9) {
             std::array<float, 8> p;
             for (int i = 0; i < 8; i++) p[i] = strtof(f[i + 1].c_str(), nullptr);
             reply.plates.push_back(p);
