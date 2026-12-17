@@ -14,6 +14,8 @@
 #             --strip-components=1)
 # Other POE_WAYTRADE_DEMO_* variables (docs/DEVELOPMENT.md) pass through, and
 # so does POE_WAYTRADE_SNAPSHOT_FRAMES, to wait for a trade search.
+# POE_WAYTRADE_SNAPSHOT_SIZE=<width>x<height>: the app's frame size (default
+# vkcube's 500x500), for UI placed by the game's frame (Runeshape tags).
 # A .png needs ImageMagick (magick).
 set -eu
 if [ -z "${WAYTRADE_IN_DBUS:-}" ]; then
@@ -28,7 +30,10 @@ tmp=$(mktemp -d)
 sock=waytrade-snapshot-$$
 daemon_sock=poe-waytrade-snapshot-$$
 
-kwin_wayland --virtual --no-lockscreen --socket "$sock" --width 1280 --height 900 >"$tmp/kwin.log" 2>&1 &
+size=${POE_WAYTRADE_SNAPSHOT_SIZE:-}
+width=${size%x*} height=${size#*x}
+kwin_wayland --virtual --no-lockscreen --socket "$sock" --width "${width:-1280}" --height "${height:-900}" \
+    >"$tmp/kwin.log" 2>&1 &
 kwin=$!
 POE_WAYTRADE_SOCKET=$daemon_sock "$repo/daemon/target/debug/poe-waytrade-daemon" >"$tmp/daemon.log" 2>&1 &
 daemon=$!
@@ -68,7 +73,7 @@ done
 WAYLAND_DISPLAY=$sock POE_WAYTRADE_SOCKET=$daemon_sock POE_WAYTRADE_UI_DIR="$ui" \
     POE_WAYTRADE_SNAPSHOT="$tmp/shot.ppm" POE_WAYTRADE_LOG="$tmp/layer.log" \
     VK_ADD_IMPLICIT_LAYER_PATH="$repo/build/layer" ENABLE_POE_WAYTRADE=1 \
-    vkcube --wsi wayland >/dev/null 2>&1 &
+    vkcube --wsi wayland ${size:+--width "$width" --height "$height"} >/dev/null 2>&1 &
 cube=$!
 # 20 s, or longer with POE_WAYTRADE_SNAPSHOT_FRAMES (60 fps or more).
 for _ in $(seq $((100 + ${POE_WAYTRADE_SNAPSHOT_FRAMES:-0} / 12))); do

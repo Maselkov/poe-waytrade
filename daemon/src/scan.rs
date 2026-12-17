@@ -67,7 +67,7 @@ impl Gray {
     }
 
     /// Box-filtered down to `width` x `height`.
-    fn resized(&self, width: usize, height: usize) -> Gray {
+    pub(crate) fn resized(&self, width: usize, height: usize) -> Gray {
         let mut pixels = vec![0u8; width * height];
         let (sx, sy) = (self.width as f32 / width as f32, self.height as f32 / height as f32);
         for y in 0..height {
@@ -98,7 +98,7 @@ impl Gray {
     }
 }
 
-fn decode_gray_png(bytes: &[u8]) -> Gray {
+pub(crate) fn decode_gray_png(bytes: &[u8]) -> Gray {
     let decoder = png::Decoder::new(std::io::Cursor::new(bytes));
     let mut reader = decoder.read_info().expect("pillar png");
     let mut buf = vec![0; reader.output_buffer_size().expect("pillar png size")];
@@ -179,6 +179,15 @@ fn find_art(
         }
     }
     (found, tw, th)
+}
+
+/// The best place for `art` in `frame`, `size` times the art's own size,
+/// if it scores `min_score`: (score, x, y).
+pub fn find_one(frame: &Gray, art: &Gray, size: f32, min_score: f32) -> Option<(f32, usize, usize)> {
+    let ii = Integral::new(frame);
+    let half = frame.resized(frame.width / 2, frame.height / 2);
+    let half_ii = Integral::new(&half);
+    find_art(frame, &ii, &half, &half_ii, art, size, min_score).0.into_iter().next()
 }
 
 /// A template, zero-mean, with its norm.
@@ -507,6 +516,12 @@ impl Vocabulary {
         // Ties between different names: can't tell which it is.
         let first = found.first().map(|&i| key(&self.label(i)))?;
         found.iter().all(|&i| key(&self.label(i)) == first).then_some(found)
+    }
+
+    /// The gem, currency or base type `text` names, if it's close enough to
+    /// one (and only one).
+    pub fn base(&self, text: &str) -> Option<&NamedItem> {
+        self.closest(&self.bases, text).map(|found| &self.names[found[0]])
     }
 
     /// A unique's name, its start maybe cut off by the crop or covered:

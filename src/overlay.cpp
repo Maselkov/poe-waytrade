@@ -69,6 +69,8 @@ struct CaptureReadback {
     VkColorSpaceKHR color_space = VK_COLOR_SPACE_SRGB_NONLINEAR_KHR;
     int x = 0, y = 0, width = 0, height = 0;
     float cursor_x = 0, cursor_y = 0, cell = 0;
+    // PoE2's Runeshape panel's place, after the above in the buffer (0 wide: not asked for).
+    int panel_x = 0, panel_y = 0, panel_width = 0, panel_height = 0, frame_height = 0;
 };
 
 // Copies for the display scan (screen_scan.h): now and then the whole frame,
@@ -624,7 +626,19 @@ void record_capture(DeviceData* dev, OverlayDevice& ov, OverlaySwapchain& sc, Ov
     int x0 = std::max(0, (int)(cx - 2.5f * cell)), x1 = std::min((int)sc.extent.width, (int)(cx + 2.5f * cell) + 1);
     int y0 = std::max(0, (int)(cy - 4.5f * cell)), y1 = std::min((int)sc.extent.height, (int)(cy + 4.5f * cell) + 1);
     if (x1 <= x0 || y1 <= y0) return;
-    VkDeviceSize size = (VkDeviceSize)(x1 - x0) * (y1 - y0) * 4;
+    // And the Runeshape panel's place, if it's to be looked for (its
+    // title's strip) or read (its rewards' column).
+    float h = (float)sc.extent.height;
+    int px = 0, pw = 0, ph = 0, py = (int)(kRunePanelTop * h);
+    if (PriceCheck::PanelCapture panel = ov.price_check.capture_panel(); panel != PriceCheck::PanelCapture::None) {
+        bool title = panel == PriceCheck::PanelCapture::Title;
+        px = title ? 0 : (int)(kRuneTextLeft * h);
+        pw = std::min((int)sc.extent.width, (int)((title ? kRuneTitleRight : kRuneTextRight) * h)) - px;
+        ph = std::min((int)sc.extent.height, (int)((title ? kRuneTitleBottom : kRunePanelBottom) * h)) - py;
+        if (pw <= 0 || ph <= 0) pw = ph = 0;
+    }
+    VkDeviceSize cursor_size = (VkDeviceSize)(x1 - x0) * (y1 - y0) * 4;
+    VkDeviceSize size = cursor_size + (VkDeviceSize)pw * ph * 4;
     if (!create_readback_buffer(dev, size, &c.buffer, &c.memory) ||
         dev->MapMemory(dev->device, c.memory, 0, VK_WHOLE_SIZE, 0, &c.mapped) != VK_SUCCESS) {
         free_capture(dev, c);
@@ -635,7 +649,15 @@ void record_capture(DeviceData* dev, OverlayDevice& ov, OverlaySwapchain& sc, Ov
     copy.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1};
     copy.imageOffset = {x0, y0, 0};
     copy.imageExtent = {(uint32_t)(x1 - x0), (uint32_t)(y1 - y0), 1};
-    record_copies(dev, img, {{c.buffer, {copy}}});
+    std::vector<VkBufferImageCopy> regions = {copy};
+    if (pw > 0) {
+        VkBufferImageCopy panel = copy;
+        panel.bufferOffset = cursor_size;
+        panel.imageOffset = {px, py, 0};
+        panel.imageExtent = {(uint32_t)pw, (uint32_t)ph, 1};
+        regions.push_back(panel);
+    }
+    record_copies(dev, img, {{c.buffer, regions}});
 
     c.swapchain = &sc;
     c.fence = img.fence;
@@ -649,6 +671,11 @@ void record_capture(DeviceData* dev, OverlayDevice& ov, OverlaySwapchain& sc, Ov
     c.cursor_x = cx - x0;
     c.cursor_y = cy - y0;
     c.cell = cell;
+    c.panel_x = px;
+    c.panel_y = py;
+    c.panel_width = pw;
+    c.panel_height = ph;
+    c.frame_height = (int)sc.extent.height;
 }
 
 // Hands a finished copy to the price check. `done`: its fence is known to
@@ -664,8 +691,23 @@ void finish_capture(DeviceData* dev, OverlayDevice& ov, bool done = false) {
     f.cursor_x = c.cursor_x;
     f.cursor_y = c.cursor_y;
     f.cell = c.cell;
-    if (to_rgb8(c.format, c.color_space, (const unsigned char*)c.mapped, (size_t)c.width * c.height, f.rgb.data()))
-        ov.price_check.capture_taken(c.id, std::move(f));
+    bool ok = to_rgb8(c.format, c.color_space, (const unsigned char*)c.mapped, (size_t)c.width * c.height, f.rgb.data());
+    if (ok && c.panel_width > 0) {
+        // Copied out as it is, and read off the render thread.
+        const unsigned char* panel = (const unsigned char*)c.mapped + (size_t)c.width * c.height * 4;
+        f.panel_raw.assign(panel, panel + (size_t)c.panel_width * c.panel_height * 4);
+        VkFormat format = c.format;
+        VkColorSpaceKHR color_space = c.color_space;
+        f.panel_to_rgb = [format, color_space](const uint8_t* p, size_t n, uint8_t* out) {
+            return to_rgb8(format, color_space, p, n, out);
+        };
+        f.panel_x = c.panel_x;
+        f.panel_y = c.panel_y;
+        f.panel_width = c.panel_width;
+        f.panel_height = c.panel_height;
+        f.frame_height = c.frame_height;
+    }
+    if (ok) ov.price_check.capture_taken(c.id, std::move(f));
     free_capture(dev, c);
 }
 

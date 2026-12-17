@@ -72,6 +72,38 @@ PriceCheck::PriceCheck() {
         if (const char* n = getenv("POE_WAYTRADE_DEMO_RANGE")) demo_range_clicks_ = atoi(n);
         open();
     }
+    // POE_WAYTRADE_DEMO_RUNESHAPE=<file.ppm>: a PoE2 frame (binary PPM) with
+    // the Runeshape panel open: its rewards' column is read and priced as a
+    // check would, and the tags go where they would on that frame.
+    if (const char* path = getenv("POE_WAYTRADE_DEMO_RUNESHAPE"); path && !demo_) {
+        std::ifstream f(path, std::ios::binary);
+        std::string magic;
+        int w = 0, h = 0, max = 0;
+        f >> magic >> w >> h >> max;
+        f.get();  // the one whitespace before the pixels
+        std::vector<uint8_t> frame((size_t)std::max(w, 0) * std::max(h, 0) * 3);
+        f.read((char*)frame.data(), (std::streamsize)frame.size());
+        int x0 = (int)(kRuneTextLeft * h), y0 = (int)(kRunePanelTop * h);
+        int cw = std::min(w, (int)(kRuneTextRight * h)) - x0, ch = (int)(kRunePanelBottom * h) - y0;
+        if (magic == "P6" && max == 255 && f && cw > 0 && ch > 0) {
+            std::vector<uint8_t> column;
+            for (int y = y0; y < y0 + ch; y++)
+                column.insert(column.end(), frame.begin() + ((size_t)y * w + x0) * 3,
+                              frame.begin() + ((size_t)y * w + x0 + cw) * 3);
+            runeshape_client_.send_raw("RUNESHAPE\n" + std::to_string(cw) + " " + std::to_string(ch) + "\n" +
+                                       base64_encode(column.data(), column.size()));
+            runeshape_x_ = (float)x0;
+            runeshape_y_ = (float)y0;
+            runeshape_frame_height_ = h;
+            runeshape_awaited_ = true;
+            runeshape_awaited_at_ = Clock::now();
+        } else {
+            status_ = std::string("POE_WAYTRADE_DEMO_RUNESHAPE isn't a binary PPM frame: ") + path;
+            open();
+        }
+        pending_mode_ = Mode::Locked;
+        demo_ = true;
+    }
 }
 
 bool PriceCheck::anchor(float* x, float* y) const {
@@ -206,6 +238,55 @@ void PriceCheck::update(WaylandInput& input, Clock::time_point now, int frame_he
             poe_log("art match: %s %s", reply.status.c_str(), reply.message.c_str());
         }
     }
+    send_runeshape();
+    bool runeshape_over = false;
+    if (runeshape_job_.valid() && runeshape_job_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+        std::string request = runeshape_job_.get();
+        if (runeshape_job_check_ != runeshape_check_) {
+            // An earlier check's.
+        } else if (request.empty()) {
+            runeshape_over = true;
+        } else {
+            runeshape_client_.send_raw(request);
+        }
+    }
+    // Tags on screen: is the panel still open?
+    if (!rune_tags_.empty() && !demo_ && !waiting_ && !runeshape_client_.busy() && !runeshape_job_.valid() &&
+        now >= runeshape_recheck_at_) {
+        runeshape_recheck_at_ = now + std::chrono::milliseconds(500);
+        capture_panel_ = PanelCapture::Title;
+        runeshape_sent_ = false;
+        capture_id_++;
+        capture_wanted_ = true;
+    }
+    if (runeshape_client_.poll(&reply)) {
+        if (!rune_tags_.empty()) {
+            // A recheck: the tags go with the panel.
+            if (reply.status != "found") clear_rune_tags();
+        } else if (reply.status == "found") {
+            // The title's there: its rewards' column, from the next frame.
+            capture_panel_ = PanelCapture::Whole;
+            runeshape_sent_ = false;
+            capture_id_++;
+            capture_wanted_ = true;
+        } else if (reply.status != "no_panel" && reply.status != "error") {
+            runeshape_reply_ = std::move(reply);
+            if (waiting_) deadline_ = now;  // no copy is coming
+            else if (runeshape_awaited_) show_runeshape();
+        } else {
+            if (reply.status == "error") poe_log("runeshape: %s", reply.message.c_str());
+            runeshape_over = true;
+        }
+    }
+    // A capture that never came (another was on its way): give up on it.
+    if (runeshape_awaited_ && !runeshape_client_.busy() && !runeshape_job_.valid() &&
+        now - runeshape_awaited_at_ > std::chrono::seconds(3))
+        runeshape_over = true;
+    if (runeshape_over && runeshape_awaited_) {
+        runeshape_awaited_ = false;
+        status_ = "Nothing was copied. Is the cursor over an item?";
+        open();
+    }
     if (opener_.poll(&reply) && reply.status != "ok") poe_log("open trade site: %s", reply.message.c_str());
     if (wiki_.poll(&reply)) poe_log("wiki: %s", reply.status == "ok" ? reply.title.c_str() : reply.message.c_str());
     if (sender_.poll(&reply) && reply.status != "ok") poe_log("daemon: %s", reply.message.c_str());
@@ -331,6 +412,14 @@ void PriceCheck::begin_wait(WaylandInput& input, Mode mode, Purpose purpose, Clo
     capture_y_ = pending_y_;
     art_sent_ = false;
     art_matched_.clear();
+    bool panel = capture_wanted_ && is_poe2() && purpose == Purpose::Price;
+    capture_panel_ = panel ? PanelCapture::Title : PanelCapture::None;
+    runeshape_check_++;
+    clear_rune_tags();
+    runeshape_client_.cancel();
+    runeshape_sent_ = false;
+    runeshape_reply_.reset();
+    runeshape_awaited_ = false;
 }
 
 bool PriceCheck::capture_wanted(uint64_t* id, float* x, float* y) const {
@@ -385,9 +474,81 @@ void PriceCheck::match_art() {
     art_client_.request_art_match(header, base64_encode(rgb.data(), rgb.size()), item_text_);
 }
 
+// Makes the panel's place into a request, once it's captured, while the
+// copy is still awaited (or the panel's reply is): the title's strip, grey,
+// to look for the title in; or the rewards' column, to read. On another
+// thread: update() sends it when it's done.
+void PriceCheck::send_runeshape() {
+    if (runeshape_sent_ || capture_panel_ == PanelCapture::None || !capture_ || capture_->panel_raw.empty()) return;
+    if (!waiting_ && !runeshape_awaited_ && rune_tags_.empty()) return;
+    if (runeshape_job_.valid()) return;  // an earlier check's, nearly done
+    runeshape_sent_ = true;
+    runeshape_job_check_ = runeshape_check_;
+    FrameCapture& c = *capture_;
+    bool title = capture_panel_ == PanelCapture::Title;
+    if (!title) {
+        runeshape_x_ = (float)c.panel_x;
+        runeshape_y_ = (float)c.panel_y;
+        runeshape_frame_height_ = c.frame_height;
+    }
+    runeshape_job_ = std::async(std::launch::async, [raw = std::move(c.panel_raw), to_rgb = c.panel_to_rgb,
+                                                     w = c.panel_width, h = c.panel_height, fh = c.frame_height,
+                                                     title]() -> std::string {
+        size_t n = (size_t)w * h;
+        std::vector<uint8_t> rgb(n * 3);
+        if (!to_rgb || !to_rgb(raw.data(), n, rgb.data())) return "";
+        std::string size = std::to_string(w) + " " + std::to_string(h);
+        if (!title) return "RUNESHAPE\n" + size + "\n" + base64_encode(rgb.data(), rgb.size());
+        std::vector<uint8_t> grey(n);
+        for (size_t i = 0; i < n; i++) {
+            const uint8_t* p = &rgb[i * 3];
+            grey[i] = (uint8_t)((p[0] * 3 + p[1] * 6 + p[2]) / 10);
+        }
+        return "RUNETITLE\n" + size + " " + std::to_string(fh) + "\n" + base64_encode(grey.data(), grey.size());
+    });
+    c.panel_raw = {};
+}
+
+// The panel's rewards' price tags, beside their rows; or, if none were
+// read (or prices are still loading), the panel saying so.
+void PriceCheck::show_runeshape() {
+    runeshape_awaited_ = false;
+    PriceReply r = std::move(*runeshape_reply_);
+    runeshape_reply_.reset();
+    if (r.status != "ok" || r.rune_rows.empty()) {
+        item_.reset();
+        reply_.reset();
+        status_ = !r.message.empty() ? r.message : "Couldn't read the Runeshape panel";
+        open();
+        return;
+    }
+    double best = 0;
+    for (const RuneRow& row : r.rune_rows) best = std::max(best, row.chaos);
+    float gap = kRuneTagGap * (float)runeshape_frame_height_;
+    rune_tags_.clear();
+    for (const RuneRow& row : r.rune_rows)
+        rune_tags_.push_back({runeshape_x_ + row.right + gap, runeshape_y_ + row.middle, row.chaos, row.divine,
+                              row.label, best > 0 && row.chaos >= best});
+    runeshape_recheck_at_ = Clock::now() + std::chrono::milliseconds(500);
+    want_icon(small_unit_id());
+    want_icon("divine");
+    changed();
+}
+
+void PriceCheck::clear_rune_tags() {
+    if (rune_tags_.empty()) return;
+    rune_tags_.clear();
+    if (capture_panel_ == PanelCapture::Title && !waiting_) capture_panel_ = PanelCapture::None;
+    changed();
+}
+
 void PriceCheck::wait_for_clipboard(WaylandInput& input, Clock::time_point now) {
     if (input.clipboard_seq() != seq_at_request_) {
         waiting_ = false;
+        runeshape_client_.cancel();  // an item: the panel (if any) doesn't matter
+        runeshape_reply_.reset();
+        capture_panel_ = PanelCapture::None;
+        runeshape_check_++;
         if (std::exchange(restore_clipboard_, false)) input.restore_selection();
         if (pending_purpose_ == Purpose::Wiki) {
             // Only the browser opens; the panel says why when it can't.
@@ -412,6 +573,18 @@ void PriceCheck::wait_for_clipboard(WaylandInput& input, Clock::time_point now) 
         reply_.reset();
         status_ = "Nothing was copied. Is the cursor over an item?";
         if (pending_purpose_ == Purpose::Wiki) pending_purpose_ = Purpose::Price;
+        // The Runeshape panel, if its reply is in or still to come: its tags
+        // instead of the panel (which opens only to say what went wrong).
+        if (runeshape_reply_) {
+            show_runeshape();
+            return;
+        }
+        if (runeshape_client_.busy() || runeshape_job_.valid() ||
+            (capture_panel_ != PanelCapture::None && !runeshape_sent_)) {
+            runeshape_awaited_ = true;
+            runeshape_awaited_at_ = now;
+            return;
+        }
         open();
     }
 }

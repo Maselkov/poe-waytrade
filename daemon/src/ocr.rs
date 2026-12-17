@@ -5,6 +5,10 @@
 //! The models are looked for in POE_WAYTRADE_OCR_MODELS, then where the
 //! package or install.sh put them, then in our cache, where they're
 //! downloaded on first use.
+//!
+//! They run on rten's threads, one per physical core, at the lowest
+//! priority (nice 19): the game, running alongside, always gets the CPU
+//! first, and a read takes a little longer while it's busy.
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -55,6 +59,7 @@ fn engine() -> Result<Arc<OcrEngine>, String> {
         return Ok(e.clone());
     }
     let started = std::time::Instant::now();
+    low_priority_threads();
     let mut models = Vec::new();
     for (name, url) in MODELS {
         let path = model_path(name, url)?;
@@ -79,6 +84,24 @@ fn engine() -> Result<Arc<OcrEngine>, String> {
     let engine = Arc::new(engine);
     *slot = Some(engine.clone());
     Ok(engine)
+}
+
+/// Has rten start its threads (on first use, once) from a thread at nice 19,
+/// which they inherit: Linux's nice is a thread's, and a new thread's starts
+/// as its parent's.
+fn low_priority_threads() {
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    ONCE.call_once(|| {
+        let started = std::thread::spawn(|| {
+            // 0: this thread. Can only fail by being lower already.
+            unsafe { libc::setpriority(libc::PRIO_PROCESS, 0, 19) };
+            rten::thread_pool();
+        })
+        .join();
+        if started.is_err() {
+            eprintln!("ocr: couldn't start the threads at low priority");
+        }
+    });
 }
 
 /// Loads the models in the background, so the first read doesn't wait.
@@ -246,6 +269,32 @@ pub(crate) mod tests {
             eprintln!("OCR models not found: skipping (set POE_WAYTRADE_OCR_MODELS)");
         }
         found
+    }
+
+    /// The niceness of this process's threads named `prefix`*.
+    fn nice_of_threads(prefix: &str) -> Vec<i64> {
+        let mut found = Vec::new();
+        for task in std::fs::read_dir("/proc/self/task").unwrap().flatten() {
+            let comm = std::fs::read_to_string(task.path().join("comm")).unwrap_or_default();
+            if !comm.starts_with(prefix) {
+                continue;
+            }
+            // Fields after the name (in parentheses): nice is the 19th of the line.
+            let stat = std::fs::read_to_string(task.path().join("stat")).unwrap();
+            let fields: Vec<&str> = stat[stat.rfind(')').unwrap() + 2..].split(' ').collect();
+            found.push(fields[16].parse().unwrap());
+        }
+        found
+    }
+
+    #[test]
+    fn models_run_at_low_priority() {
+        if !models_available() {
+            return;
+        }
+        engine().unwrap();
+        let nice = nice_of_threads("rten-");
+        assert!(!nice.is_empty() && nice.iter().all(|&n| n == 19), "{nice:?}");
     }
 
     #[test]

@@ -33,6 +33,9 @@ static const unsigned char toast_rml[] = {
 static const unsigned char scan_labels_rml[] = {
 #embed "ui/scan_labels.rml"
 };
+static const unsigned char rune_labels_rml[] = {
+#embed "ui/rune_labels.rml"
+};
 static const unsigned char gear_png[] = {
 #embed "ui/gear.png"
 };
@@ -49,6 +52,7 @@ const struct EmbeddedFile embedded_files[] = {
     {"ui/map_roller.rml", map_roller_rml, sizeof map_roller_rml},
     {"ui/toast.rml", toast_rml, sizeof toast_rml},
     {"ui/scan_labels.rml", scan_labels_rml, sizeof scan_labels_rml},
+    {"ui/rune_labels.rml", rune_labels_rml, sizeof rune_labels_rml},
     {"ui/gear.png", gear_png, sizeof gear_png},
 };
 const size_t embedded_file_count = sizeof embedded_files / sizeof embedded_files[0];
