@@ -322,7 +322,8 @@ pub fn base_preset_available(item: &Item) -> bool {
         && !matches!(
             class,
             "Maps" | "Flasks" | "Tinctures" | "Life Flasks" | "Mana Flasks" | "Hybrid Flasks" | "Utility Flasks"
-        );
+        )
+        && !is_tablet(item);
     if !gear {
         return false;
     }
@@ -2537,6 +2538,9 @@ fn build_filters_with(item: &Item, data: &TradeData, preset: Preset, alternative
     if item.class == "Relics" && preset == Preset::Normal {
         return relic_filters(item, data);
     }
+    if is_tablet(item) {
+        return tablet_filters(item, data);
+    }
     if item.rarity == "Gem" {
         return gem_filters(item, data);
     }
@@ -2661,6 +2665,70 @@ fn build_filters_with(item: &Item, data: &TradeData, preset: Preset, alternative
     filters.extend(listed);
     drop_covered_eldritch(&mut filters);
     exact_cluster_counts(&mut filters);
+    filters
+}
+
+/// PoE2's Precursor Tablets ("Item Class: Tablet").
+pub fn is_tablet(item: &Item) -> bool {
+    matches!(item.class.as_str(), "Tablet" | "Tablets" | "Precursor Tablets")
+}
+
+/// A tablet's uses: its "10 uses remaining" (or "1 use remaining") line.
+fn tablet_uses(text: &str) -> Option<f64> {
+    let n = text.strip_suffix(" uses remaining").or_else(|| text.strip_suffix(" use remaining"))?;
+    n.parse().ok()
+}
+
+/// A tablet is searched in the Tablet category by what it adds to a map,
+/// its implicit ("Adds Ritual Altars to a Map", ticked: a magic tablet's
+/// base is hidden in its name), and its uses, ticked at exactly its own.
+/// Its other mods are there to tick.
+fn tablet_filters(item: &Item, data: &TradeData) -> Vec<Filter> {
+    let mut filters = Vec::new();
+    let mut mods = Vec::new();
+    let fixed = |label: String, target: Target, value: Option<f64>| Filter {
+        label,
+        target,
+        min: value,
+        slider: None,
+        draw_slider: false,
+        step: 1.0,
+        max_roll: false,
+        default_on: true,
+        section: Section::Implicit,
+        tier: None,
+        increased: None,
+        roll: value,
+        max: value,
+    };
+    let pseudo = data.stats.get(&("pseudo".to_string(), "# uses remaining (Tablets)".to_string()));
+    for m in &item.mods {
+        // Line by line, in case the implicit was joined with its uses.
+        let mut other = false;
+        for line in m.text.split('\n') {
+            if let Some(uses) = tablet_uses(line) {
+                if let Some(id) = pseudo {
+                    let label = format!("{uses} {} remaining", if uses == 1.0 { "use" } else { "uses" });
+                    filters.push(fixed(label, Target::Stat(id.clone()), Some(uses)));
+                }
+                continue;
+            }
+            // The trade site has the implicit with its uses as one stat
+            // ("Adds Ritual Altars to a Map \n# use remaining"): searched
+            // by whether the tablet has it, its uses being the filter above.
+            let implicit = data.stats.iter().find(|((group, text), _)| {
+                group == "implicit" && text.split_once('\n').is_some_and(|(first, _)| first.trim_end() == line)
+            });
+            match implicit {
+                Some((_, id)) => filters.insert(0, fixed(line.to_string(), Target::Stat(id.clone()), None)),
+                None => other = true,
+            }
+        }
+        if other {
+            mods.extend(listed_filter(m, data, Local::None));
+        }
+    }
+    filters.extend(mods);
     filters
 }
 
@@ -5381,6 +5449,51 @@ mod tests {
         assert_eq!(
             find(ModKind::Desecrated, "+256 to Armour", Local::Armour),
             Some(Target::AnyStat(vec!["desecrated.stat_3484657501".into(), "explicit.stat_3484657501".into()]))
+        );
+    }
+
+    /// A tablet: in the Tablet category, by its implicit and its uses,
+    /// exactly its own, both ticked; its other mods unticked.
+    #[test]
+    fn poe2_tablet() {
+        let data = poe2_data();
+        let path = format!("{}/fixtures/poe2/items/tablet-ritual-normal.txt", env!("CARGO_MANIFEST_DIR"));
+        let item = crate::item::parse(&std::fs::read_to_string(path).unwrap()).unwrap();
+        assert!(searchable(&item));
+        assert!(!base_preset_available(&item), "a tablet isn't a crafting base");
+        let filters = build_filters(&item, &data, Preset::Normal);
+        let got: Vec<_> = filters.iter().map(|f| (f.label.as_str(), f.min, f.max, f.default_on)).collect();
+        assert_eq!(
+            got,
+            [("Adds Ritual Altars to a Map", None, None, true), ("10 uses remaining", Some(10.0), Some(10.0), true)]
+        );
+        let q = relic_query(&item, &filters);
+        assert_eq!(
+            q["query"]["stats"][0]["filters"],
+            json!([
+                { "id": "implicit.stat_3166002380" },
+                { "id": "pseudo.pseudo_number_of_uses_remaining", "value": { "min": 10, "max": 10 } },
+            ])
+        );
+        assert_eq!(poe2_category(&item), Some(("map.tablet", "Tablet")));
+
+        // Plain copy of a magic one: its implicit's uses marked, its base
+        // hidden in its name, and a mod.
+        let magic = crate::item::parse(
+            "Item Class: Tablet\nRarity: Magic\nBountiful Ritual Tablet of Plenty\n--------\nItem Level: 72\n\
+             --------\nAdds Ritual Altars to a Map\n1 use remaining (implicit)\n--------\n\
+             Monsters Sacrificed at Ritual Altars in Map grant 12% increased Tribute\n",
+        )
+        .unwrap();
+        let filters = build_filters(&magic, &data, Preset::Normal);
+        let got: Vec<_> = filters.iter().map(|f| (f.label.as_str(), f.max, f.default_on)).collect();
+        assert_eq!(
+            got,
+            [
+                ("Adds Ritual Altars to a Map", None, true),
+                ("1 use remaining", Some(1.0), true),
+                ("Monsters Sacrificed at Ritual Altars in Map grant 12% increased Tribute", None, false),
+            ]
         );
     }
 

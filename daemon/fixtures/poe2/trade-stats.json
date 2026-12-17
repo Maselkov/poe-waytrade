@@ -13,6 +13,11 @@
      "id": "pseudo.pseudo_total_life",
      "text": "+# total maximum Life",
      "type": "pseudo"
+    },
+    {
+     "id": "pseudo.pseudo_number_of_uses_remaining",
+     "text": "# uses remaining (Tablets)",
+     "type": "pseudo"
     }
    ]
   },
@@ -31,13 +36,13 @@
      "type": "explicit"
     },
     {
-     "id": "explicit.stat_3981240776",
-     "text": "# to Spirit",
+     "id": "explicit.stat_691932474",
+     "text": "# to Accuracy Rating (Local)",
      "type": "explicit"
     },
     {
-     "id": "explicit.stat_691932474",
-     "text": "# to Accuracy Rating (Local)",
+     "id": "explicit.stat_3981240776",
+     "text": "# to Spirit",
      "type": "explicit"
     },
     {
@@ -86,6 +91,11 @@
      "type": "explicit"
     },
     {
+     "id": "explicit.stat_159726667",
+     "text": "Monsters Sacrificed at Ritual Altars in Map grant #% increased Tribute",
+     "type": "explicit"
+    },
+    {
      "id": "explicit.stat_2704225257",
      "text": "# to Spirit",
      "type": "explicit"
@@ -112,6 +122,11 @@
      "type": "implicit"
     },
     {
+     "id": "implicit.stat_3166002380",
+     "text": "Adds Ritual Altars to a Map \n# use remaining",
+     "type": "implicit"
+    },
+    {
      "id": "implicit.stat_983749596",
      "text": "#% increased maximum Life",
      "type": "implicit"
@@ -133,6 +148,11 @@
      "type": "fractured"
     },
     {
+     "id": "fractured.stat_803737631",
+     "text": "# to Accuracy Rating",
+     "type": "fractured"
+    },
+    {
      "id": "fractured.stat_3981240776",
      "text": "# to Spirit",
      "type": "fractured"
@@ -148,11 +168,6 @@
      "type": "fractured"
     },
     {
-     "id": "fractured.stat_803737631",
-     "text": "# to Accuracy Rating",
-     "type": "fractured"
-    },
-    {
      "id": "fractured.stat_3484657501",
      "text": "# to Armour (Local)",
      "type": "fractured"
@@ -163,6 +178,11 @@
      "type": "fractured"
     },
     {
+     "id": "fractured.stat_809229260",
+     "text": "# to Armour",
+     "type": "fractured"
+    },
+    {
      "id": "fractured.stat_1062208444",
      "text": "#% increased Armour (Local)",
      "type": "fractured"
@@ -170,11 +190,6 @@
     {
      "id": "fractured.stat_983749596",
      "text": "#% increased maximum Life",
-     "type": "fractured"
-    },
-    {
-     "id": "fractured.stat_809229260",
-     "text": "# to Armour",
      "type": "fractured"
     },
     {
@@ -204,13 +219,13 @@
      "type": "crafted"
     },
     {
-     "id": "crafted.stat_518292764",
-     "text": "#% to Critical Hit Chance",
+     "id": "crafted.stat_1062208444",
+     "text": "#% increased Armour (Local)",
      "type": "crafted"
     },
     {
-     "id": "crafted.stat_1062208444",
-     "text": "#% increased Armour (Local)",
+     "id": "crafted.stat_518292764",
+     "text": "#% to Critical Hit Chance",
      "type": "crafted"
     },
     {
@@ -219,13 +234,13 @@
      "type": "crafted"
     },
     {
-     "id": "crafted.stat_983749596",
-     "text": "#% increased maximum Life",
+     "id": "crafted.stat_2866361420",
+     "text": "#% increased Armour",
      "type": "crafted"
     },
     {
-     "id": "crafted.stat_2866361420",
-     "text": "#% increased Armour",
+     "id": "crafted.stat_983749596",
+     "text": "#% increased maximum Life",
      "type": "crafted"
     },
     {
@@ -311,13 +326,13 @@
      "type": "augment"
     },
     {
-     "id": "rune.stat_3484657501",
-     "text": "# to Armour (Local)",
+     "id": "rune.stat_2704225257",
+     "text": "# to Spirit",
      "type": "augment"
     },
     {
-     "id": "rune.stat_2704225257",
-     "text": "# to Spirit",
+     "id": "rune.stat_3484657501",
+     "text": "# to Armour (Local)",
      "type": "augment"
     },
     {
@@ -326,13 +341,13 @@
      "type": "augment"
     },
     {
-     "id": "rune.stat_518292764",
-     "text": "#% to Critical Hit Chance",
+     "id": "rune.stat_803737631",
+     "text": "# to Accuracy Rating",
      "type": "augment"
     },
     {
-     "id": "rune.stat_803737631",
-     "text": "# to Accuracy Rating",
+     "id": "rune.stat_518292764",
+     "text": "#% to Critical Hit Chance",
      "type": "augment"
     }
    ]
@@ -342,13 +357,13 @@
    "label": "Desecrated",
    "entries": [
     {
-     "id": "desecrated.stat_1509134228",
-     "text": "#% increased Physical Damage",
+     "id": "desecrated.stat_3981240776",
+     "text": "# to Spirit",
      "type": "desecrated"
     },
     {
-     "id": "desecrated.stat_3981240776",
-     "text": "# to Spirit",
+     "id": "desecrated.stat_1509134228",
+     "text": "#% increased Physical Damage",
      "type": "desecrated"
     },
     {
@@ -367,13 +382,13 @@
      "type": "desecrated"
     },
     {
-     "id": "desecrated.stat_518292764",
-     "text": "#% to Critical Hit Chance",
+     "id": "desecrated.stat_803737631",
+     "text": "# to Accuracy Rating",
      "type": "desecrated"
     },
     {
-     "id": "desecrated.stat_803737631",
-     "text": "# to Accuracy Rating",
+     "id": "desecrated.stat_518292764",
+     "text": "#% to Critical Hit Chance",
      "type": "desecrated"
     },
     {

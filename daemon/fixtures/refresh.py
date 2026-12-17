@@ -51,6 +51,10 @@ STAT_TEXTS2 = {
     "An additional Room is revealed on the Trial Map",
     "+# total maximum Life",
     "+#% total Elemental Resistance",
+    # Tablets': their uses, and a Ritual Tablet's implicit and a mod.
+    "# uses remaining (Tablets)",
+    "Adds Ritual Altars to a Map \n# use remaining",
+    "Monsters Sacrificed at Ritual Altars in Map grant #% increased Tribute",
 }
 
 # The exchange currencies the tests price things in.
