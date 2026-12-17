@@ -31,7 +31,7 @@ PoE2's waystones get a check for dangerous mods.
   tooltips can't be copied, so Waytrade reads them and tags each one with its
   price.
 - **PoE2's Runeshape Combinations priced on request:** with the panel open,
-  press the price check key (Ctrl+D) to tag each reward with what the whole
+  press the price check key to tag each reward with what the whole
   row is worth. Nothing is read until you press it.
 - **Stash scroll:** Ctrl + mouse wheel switches stash tabs from anywhere.
 - **Open on wiki:** the hovered item's page on the wiki, one key away.
@@ -64,7 +64,7 @@ PoE2's waystones get a check for dangerous mods.
 <p align="center">
   <img src="docs/media/runeshape-tags.webp" alt="PoE2's Runeshape Combinations panel with a price tag beside each reward: 3.9, 15, 4.2 and 1.0 Exalted Orbs, the 15 outlined as the best, and a question mark for an unpriced Uncut Skill Gem" width="100%">
   <br>
-  <em>PoE2's Runeshape Combinations: press the price check key (Ctrl+D) with the panel open, and each reward gets its price beside it.</em>
+  <em>PoE2's Runeshape Combinations: press the price check key with the panel open, and each reward gets its price beside it.</em>
 </p>
 
 ## How it's different
