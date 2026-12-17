@@ -28,6 +28,9 @@ pub struct Item {
     /// Number of sockets.
     pub sockets: u32,
     pub map_tier: Option<u32>,
+    /// "Area Level: 70": PoE2's Barya and Inscribed Ultimatums (and PoE1's
+    /// Inscribed Ultimatums, also in `ultimatum`).
+    pub area_level: Option<u32>,
     pub stack_size: Option<u32>,
     pub item_level: Option<u32>,
     /// "Memory Strands: 72" on weapons, armour and jewellery.
@@ -615,6 +618,8 @@ pub fn parse(text: &str) -> Option<Item> {
             item.sockets = v.split(|c: char| c == '-' || c.is_whitespace()).filter(|s| !s.is_empty()).count() as u32;
         } else if let Some(v) = line.strip_prefix("Map Tier: ").or_else(|| line.strip_prefix("Waystone Tier: ")) {
             item.map_tier = leading_number(v);
+        } else if let Some(v) = line.strip_prefix("Area Level: ") {
+            item.area_level = leading_number(v);
         } else if let Some(v) = line.strip_prefix("Memory Strands: ") {
             item.memory_strands = leading_number(v);
         } else if let Some(v) = line.strip_prefix("Stack Size: ") {

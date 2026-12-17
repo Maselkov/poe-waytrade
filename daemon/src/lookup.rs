@@ -178,6 +178,11 @@ pub fn lookup(db: &PriceDb, item: &Item) -> Outcome {
     if item.stored_experience.is_some() {
         return Outcome::Unsupported("Priced by stored experience on the trade site".into());
     }
+    // Barya and PoE2's Inscribed Ultimatums: poe.ninja has no price by area
+    // level.
+    if crate::trade::is_trial_key(item) {
+        return Outcome::Unsupported("Priced by area level on the trade site".into());
+    }
 
     if is_valdo_map(item) {
         let Some(reward) = &item.reward else {

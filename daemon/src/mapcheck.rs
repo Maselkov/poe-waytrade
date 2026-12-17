@@ -64,10 +64,11 @@ const MAP_CLASSES: &[&str] = &[
 
 pub fn is_map_like(item: &Item) -> bool {
     // Unique maps always have the same mods. An Inscribed Ultimatum is a
-    // "Misc Map Item", but its trial isn't a map's.
+    // "Misc Map Item", but its trial isn't a map's; nor are PoE2's trial keys.
     MAP_CLASSES.contains(&item.class.as_str())
         && !(item.class == "Maps" && item.rarity == "Unique")
         && item.ultimatum.is_none()
+        && !crate::trade::is_trial_key(item)
 }
 
 /// The key a mod's marks are stored under: its text with numbers as `#` and
