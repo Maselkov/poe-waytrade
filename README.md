@@ -30,6 +30,8 @@ PoE2's waystones get a check for dangerous mods.
 - **Vault reliquaries and Heist curio displays priced on screen:** the
   tooltips can't be copied, so Waytrade reads them and tags each one with its
   price.
+- **PoE2's Runeshape Combinations priced:** with the panel open, Ctrl+D tags
+  each reward with what the whole row is worth.
 - **Stash scroll:** Ctrl + mouse wheel switches stash tabs from anywhere.
 - **Open on wiki:** the hovered item's page on the wiki, one key away.
 
@@ -56,6 +58,12 @@ PoE2's waystones get a check for dangerous mods.
   <img src="docs/media/map-roller.webp" alt="The map roller pasting its Safe search into the stash, which lights up every map without a deadly mod, then its Ready search, which leaves one map lit" width="100%">
   <br>
   <em>The map roller: Safe lights every map without a deadly mod, Ready only the one that also meets every minimum.</em>
+</p>
+
+<p align="center">
+  <img src="docs/media/runeshape-tags.webp" alt="PoE2's Runeshape Combinations panel with a price tag beside each reward: 3.9, 15, 4.2 and 1.0 Exalted Orbs, the 15 outlined as the best, and a question mark for an unpriced Uncut Skill Gem" width="100%">
+  <br>
+  <em>PoE2's Runeshape Combinations: each reward's price beside it, the best one outlined.</em>
 </p>
 
 ## How it's different
@@ -222,6 +230,8 @@ differences, settings files and environment variables.
 - Item displays: tested at 1440p, English game clients only. Rares are priced
   by what's listed, so an unusual enchant or a long list of mods often has no
   listings, and its tag shows "?".
+- Runeshape Combinations: tested at 3440×1440 (and on screenshots scaled to
+  other sizes), English game clients only.
 - With fractional scaling, the game's cursor grows over the panels (Wine
   sizes it for scale 1 there). Setting the cursor to "Desktop" (General tab)
   avoids it.

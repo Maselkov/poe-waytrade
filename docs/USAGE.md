@@ -360,6 +360,11 @@ Turn it off on the settings page's Hotkeys tab.
   as filters.
 - **Waystone check:** waystones open the map check, with its own marks for
   PoE2's waystone mods. Its settings tab is called "Waystone check".
+- **Runeshape Combinations:** the panel can't be copied, so with it open,
+  Ctrl+D reads it off the screen and tags each reward with its price, for
+  the whole row ("3x Greater Orb of Transmutation" is three's worth). The
+  most valuable is outlined; "?" has no poe.ninja price. The tags go when
+  the panel closes.
 - PoE2 has no item displays and no map roller (its search is for PoE1's
   maps).
 
