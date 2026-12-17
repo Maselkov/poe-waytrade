@@ -385,9 +385,15 @@ fn imbued_price(db: &PriceDb, item: &Item) -> Outcome {
 }
 
 /// A PoE2 Precursor Tablet's price by its base and rarity: poe.ninja's
-/// line for any tablet of those, whatever its mods.
+/// line for any tablet of those, whatever its mods. A magic tablet's base
+/// is found in its name ("Elevated Ritual Tablet of the Exile").
 fn tablet_price(db: &PriceDb, item: &Item) -> Option<Price> {
-    let line = db.tablets.get(&item.base)?.iter().find(|l| l.variant.as_deref() == Some(item.rarity.as_str()))?;
+    let lines = db.tablets.get(&item.base).or_else(|| {
+        let name = format!(" {} ", item.base);
+        let bases = db.tablets.iter().filter(|(base, _)| name.contains(&format!(" {base} ")));
+        bases.max_by_key(|(base, _)| base.len()).map(|(_, lines)| lines)
+    })?;
+    let line = lines.iter().find(|l| l.variant.as_deref() == Some(item.rarity.as_str()))?;
     let mut price = line_price(db, line);
     price.label = format!("any {}", item.rarity.to_lowercase());
     Some(price)
@@ -1776,6 +1782,16 @@ pub(crate) mod tests {
         let rare = base_prices(&db, &tablet("Rare"));
         assert_eq!(rare.len(), 1);
         assert!((rare[0].divine - want("Rare")).abs() < 1e-9, "{rare:?}");
+        // A magic one's base is in its name.
+        let magic = parse(
+            "Item Class: Tablet\nRarity: Magic\nElevated Delirium Tablet of the Exile\n--------\n\
+             Item Level: 79\n--------\nAdds a Mirror of Delirium to a Map\n10 uses remaining (implicit)\n",
+        )
+        .unwrap();
+        assert_eq!(magic.base, "Elevated Delirium Tablet of the Exile");
+        let magic = base_prices(&db, &magic);
+        assert_eq!(magic.len(), 1);
+        assert!((magic[0].divine - want("Magic")).abs() < 1e-9, "{magic:?}");
     }
 
     /// PoE2's Forgemarks and Bloodmarks: priced like currency.

@@ -1029,7 +1029,8 @@ fn respond(state: &State, text: &str, trade_search: Option<&TradeRequest>, prese
         || white_map
         || lookup::is_valdo_map(&item)
         || item.ultimatum.is_some()
-        || trade::is_temple(&item);
+        || trade::is_temple(&item)
+        || (item.rarity == "Normal" && trade::is_tablet(&item));
     if priced_and_searched && trade::searchable(&item) {
         // Identified uniques, gems and Viscera limbs: trade filters for
         // their rolls (a gem's level and quality), with the poe.ninja price
@@ -1039,7 +1040,8 @@ fn respond(state: &State, text: &str, trade_search: Option<&TradeRequest>, prese
         // Ultimatums: their trade and trial, with what the trade is worth
         // alongside. Chronicles of
         // Atzoatl: their open rooms, with the best rooms' poe.ninja prices
-        // alongside.
+        // alongside. White tablets: by kind and uses, with the poe.ninja
+        // price alongside.
         out = trade_response(state, &item, trade_search, preset, Some(&db));
         if out.starts_with("status\ttrade")
             && let lookup::Outcome::Found { prices, .. } = lookup::lookup(&db, &item)
