@@ -1620,6 +1620,21 @@ fn weapon_filters(item: &Item, ticked: bool) -> Vec<Filter> {
                 Section::Weapon,
             ));
         }
+        // The trade site's "Damage per second": physical, elemental and
+        // chaos together. Only where it says more than pDPS or eDPS alone.
+        let chaos = item.chaos_damage * aps;
+        let dps = (item.physical_damage.unwrap_or(0.0) * aps + item.elemental_damage * aps + chaos).round();
+        if [pdps, edps, chaos].iter().filter(|v| **v > 0.0).count() > 1 {
+            let label = format!("Damage per second {dps}");
+            filters.push(Filter::new(
+                label,
+                Target::Property("weapon_filters", "dps"),
+                dps,
+                None,
+                false,
+                Section::Weapon,
+            ));
+        }
         let label = format!("Attacks per second {aps:.2}");
         filters.push(Filter::new(label, Target::Property("weapon_filters", "aps"), aps, None, false, Section::Weapon));
         if let Some(crit) = item.critical_chance {
@@ -2907,7 +2922,7 @@ fn property_value(item: &Value, group: &str, key: &str) -> Option<(f64, bool)> {
     };
     let ext = &item["extended"];
     let number = match (group, key) {
-        ("weapon_filters", "pdps" | "edps") => (ext[key].as_f64()?.round(), false),
+        ("weapon_filters", "dps" | "pdps" | "edps") => (ext[key].as_f64()?.round(), false),
         ("weapon_filters", "aps") => (prop("Attacks per Second")?, false),
         ("weapon_filters", "crit") => (prop("Critical Strike Chance").or_else(|| prop("Critical Hit Chance"))?, true),
         ("armour_filters", "ar") => (ext["ar"].as_f64().or_else(|| prop("Armour"))?, false),
@@ -2936,7 +2951,8 @@ fn property_value(item: &Value, group: &str, key: &str) -> Option<(f64, bool)> {
 /// "+172 total maximum Life" -> "Life", "+86% total Elemental Resistance"
 /// -> "Ele res", "Physical DPS 312" -> "pDPS". Long ones the layer cuts.
 pub fn column_name(label: &str) -> String {
-    const PHRASES: [(&str, &str); 18] = [
+    const PHRASES: [(&str, &str); 19] = [
+        ("Damage per second", "DPS"),
         ("Physical DPS", "pDPS"),
         ("Elemental DPS", "eDPS"),
         ("Attacks per second", "APS"),
@@ -5236,6 +5252,20 @@ mod tests {
             serde_json::json!({ "min": 180, "max": 220 })
         );
         assert_eq!(q["query"]["filters"]["weapon_filters"]["filters"]["aps"], serde_json::json!({ "max": 1.5 }));
+
+        // Physical and chaos: the trade site's total "dps" too, unticked
+        // (an Arakaali's Fang with these rolls lists dps 333 = pdps 297 + 36
+        // chaos).
+        let text = "Item Class: Daggers\nRarity: Rare\nGrim Fang\nFiend Dagger\n--------\n\
+                    Physical Damage: 110-385 (augmented)\nChaos Damage: 1-59 (augmented)\n\
+                    Critical Strike Chance: 6.30%\nAttacks per Second: 1.20\n--------\nItem Level: 80\n";
+        let filters = build_filters(&crate::item::parse(text).unwrap(), &test_data(), Preset::Normal);
+        let got: Vec<_> = filters.iter().take(3).map(|f| (f.label.as_str(), f.default_on)).collect();
+        assert_eq!(
+            got,
+            [("Physical DPS 297", true), ("Damage per second 333", false), ("Attacks per second 1.20", false)]
+        );
+        assert_eq!(filters[1].target, Target::Property("weapon_filters", "dps"));
     }
 
     #[test]
@@ -6194,6 +6224,7 @@ mod tests {
             ("Evasion 340", "Evasion"),
             ("Item level 85", "ilvl"),
             ("Elemental DPS 120", "eDPS"),
+            ("Damage per second 333", "DPS"),
             ("+42 total to Strength", "Str"),
             ("12% increased Movement Speed", "Move speed"),
             ("Adds 5 to 10 Physical Damage to Attacks", "Phys dmg Attacks"),
