@@ -160,7 +160,8 @@ public:
     // Listings in chaos or divines only (PoE2: exalted) <-> any currency:
     // the listings' "Price" header. Searches again; the daemon keeps it as
     // the next searches' default.
-    void toggle_orbs_only();
+    // The listings' currency, to the next choice (next_currency), searching again.
+    void cycle_currency();
     // An unidentified unique's list of candidates: check the item as the
     // unique of the price at this index (its trade search, like an
     // identified one's). Locks the panel, since you're using it.

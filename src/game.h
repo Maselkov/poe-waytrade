@@ -9,6 +9,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <initializer_list>
+#include <string>
 
 enum class Game { Poe1, Poe2 };
 
@@ -37,3 +38,15 @@ inline const char* game_socket_name() { return is_poe2() ? "poe-waytrade-poe2" :
 inline const char* small_unit_id() { return is_poe2() ? "exalted" : "chaos"; }
 inline const char* small_unit_name() { return is_poe2() ? "Exalted Orb" : "Chaos Orb"; }
 inline const char* small_unit_suffix() { return is_poe2() ? "ex" : "c"; }
+
+// The trade search's choices of the listings' currency (daemon/src/trade.rs:
+// Currency), in the order the price panel's "Price" header cycles them:
+// orbs (the small unit or divines), small, divine, chaos (PoE2's: PoE1's is
+// the small unit), any.
+inline const char* next_currency(const std::string& c) {
+    if (c == "orbs") return "small";
+    if (c == "small") return "divine";
+    if (c == "divine") return is_poe2() ? "chaos" : "any";
+    if (c == "chaos") return "any";
+    return "orbs";
+}

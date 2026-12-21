@@ -269,6 +269,59 @@ impl Status {
     }
 }
 
+/// Which currencies listings may be priced in: the trade site's "price"
+/// option (its "Buyout" currency).
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub enum Currency {
+    /// The small unit or Divine Orbs (the trade site's "Chaos Orb or Divine
+    /// Orb"; PoE2's Exalted or Divine): odd currencies are mostly bait, or
+    /// hard to convert.
+    #[default]
+    Orbs,
+    /// The small unit only: chaos, PoE2's exalted.
+    Small,
+    Divine,
+    /// PoE2's Chaos Orbs (PoE1's are the small unit).
+    Chaos,
+    /// Any currency.
+    Any,
+}
+
+impl Currency {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Currency::Orbs => "orbs",
+            Currency::Small => "small",
+            Currency::Divine => "divine",
+            Currency::Chaos => "chaos",
+            Currency::Any => "any",
+        }
+    }
+    /// Unknown words are None; PoE1's "chaos" is its small unit.
+    pub fn parse(s: &str) -> Option<Currency> {
+        let c = match s {
+            "orbs" => Currency::Orbs,
+            "small" => Currency::Small,
+            "divine" => Currency::Divine,
+            "chaos" => Currency::Chaos,
+            "any" => Currency::Any,
+            _ => return None,
+        };
+        Some(if c == Currency::Chaos && game::current() == game::Game::Poe1 { Currency::Small } else { c })
+    }
+    /// The trade API's price option; None: any currency.
+    fn option(self) -> Option<&'static str> {
+        let game = game::current();
+        match self {
+            Currency::Orbs => Some(game.orbs_option()),
+            Currency::Small => Some(game.small_unit()),
+            Currency::Divine => Some("divine"),
+            Currency::Chaos => Some("chaos"),
+            Currency::Any => None,
+        }
+    }
+}
+
 /// How to search, besides the stat filters.
 #[derive(Clone, Copy, Debug)]
 pub struct SearchOptions {
@@ -283,10 +336,8 @@ pub struct SearchOptions {
     /// Only unidentified items (offered for an unidentified one; else any).
     /// Some uniques sell for a gamble on their rolls, Watcher's Eye say.
     pub unidentified: bool,
-    /// Only listings priced in the small unit or Divine Orbs (the trade
-    /// site's "Chaos Orb or Divine Orb"; PoE2's Exalted or Divine): odd
-    /// currencies are mostly bait, or hard to convert.
-    pub orbs_only: bool,
+    /// Which currencies listings may be priced in.
+    pub currency: Currency,
 }
 
 /// Which filters an item gets, like APT's presets.
@@ -700,7 +751,7 @@ impl Trade {
                 status: crate::settings::default_status(),
                 six_link: item.links >= 6,
                 unidentified: false,
-                orbs_only: crate::settings::default_orbs_only(),
+                currency: crate::settings::default_currency(),
             },
         })
     }
@@ -3428,8 +3479,8 @@ fn query(item: &Item, filters: &[Filter], chosen: &[Option<Bounds>], options: Se
         Corrupted::No => q["filters"]["misc_filters"]["filters"]["corrupted"] = json!({ "option": "false" }),
         Corrupted::Yes => q["filters"]["misc_filters"]["filters"]["corrupted"] = json!({ "option": "true" }),
     }
-    if options.orbs_only {
-        q["filters"]["trade_filters"]["filters"]["price"] = json!({ "option": game::current().orbs_option() });
+    if let Some(option) = options.currency.option() {
+        q["filters"]["trade_filters"]["filters"]["price"] = json!({ "option": option });
     }
     if game::current() == game::Game::Poe2 {
         poe2_filters(&mut q["filters"]);
@@ -3980,7 +4031,7 @@ mod tests {
         let opts = SearchOptions {
             six_link: false,
             unidentified: false,
-            orbs_only: false,
+            currency: Currency::Any,
             base_only: false,
             corrupted: Corrupted::No,
             preset: Preset::Normal,
@@ -4021,7 +4072,7 @@ mod tests {
         let opts = SearchOptions {
             six_link: false,
             unidentified: false,
-            orbs_only: false,
+            currency: Currency::Any,
             base_only: false,
             corrupted: Corrupted::No,
             preset: Preset::Normal,
@@ -4059,7 +4110,7 @@ mod tests {
         let opts = SearchOptions {
             six_link: false,
             unidentified: false,
-            orbs_only: false,
+            currency: Currency::Any,
             base_only: false,
             corrupted: Corrupted::Yes,
             preset: Preset::Normal,
@@ -4104,7 +4155,7 @@ mod tests {
         let opts = SearchOptions {
             six_link: false,
             unidentified: false,
-            orbs_only: false,
+            currency: Currency::Any,
             base_only: false,
             corrupted: Corrupted::Any,
             preset: Preset::Normal,
@@ -4156,7 +4207,7 @@ mod tests {
         let opts = SearchOptions {
             six_link: false,
             unidentified: false,
-            orbs_only: false,
+            currency: Currency::Any,
             base_only: false,
             corrupted: Corrupted::Yes,
             preset: Preset::Normal,
@@ -4205,7 +4256,7 @@ mod tests {
             let opts = SearchOptions {
                 six_link: false,
                 unidentified: false,
-                orbs_only: false,
+                currency: Currency::Any,
                 base_only: true,
                 corrupted: Corrupted::No,
                 preset,
@@ -4331,7 +4382,7 @@ mod tests {
         let opts = |base_only, corrupted| SearchOptions {
             six_link: false,
             unidentified: false,
-            orbs_only: false,
+            currency: Currency::Any,
             base_only,
             corrupted,
             preset: Preset::Normal,
@@ -4357,8 +4408,16 @@ mod tests {
         assert_eq!(q["query"]["status"]["option"], "available");
         // Any currency unless asked; then chaos or divine only.
         assert!(q["query"]["filters"].get("trade_filters").is_none());
-        let q = query(&item, &filters, &enabled, SearchOptions { orbs_only: true, ..opts(false, Corrupted::No) });
+        let q =
+            query(&item, &filters, &enabled, SearchOptions { currency: Currency::Orbs, ..opts(false, Corrupted::No) });
         assert_eq!(q["query"]["filters"]["trade_filters"]["filters"]["price"]["option"], "chaos_divine");
+        for (currency, option) in [(Currency::Small, "chaos"), (Currency::Divine, "divine")] {
+            let q = query(&item, &filters, &enabled, SearchOptions { currency, ..opts(false, Corrupted::No) });
+            assert_eq!(q["query"]["filters"]["trade_filters"]["filters"]["price"]["option"], option);
+        }
+        assert_eq!(Currency::parse("chaos"), Some(Currency::Small), "PoE1's chaos is its small unit");
+        assert_eq!(Currency::parse("divine"), Some(Currency::Divine));
+        assert_eq!(Currency::parse("exalted"), None);
     }
 
     #[test]
@@ -4442,7 +4501,7 @@ mod tests {
         let opts = |unidentified| SearchOptions {
             six_link: false,
             unidentified,
-            orbs_only: false,
+            currency: Currency::Any,
             base_only: false,
             corrupted: Corrupted::No,
             preset: Preset::Normal,
@@ -4466,7 +4525,7 @@ mod tests {
         let opts = SearchOptions {
             six_link: false,
             unidentified: false,
-            orbs_only: false,
+            currency: Currency::Any,
             base_only: false,
             corrupted: Corrupted::No,
             preset: Preset::Normal,
@@ -4541,7 +4600,7 @@ mod tests {
             SearchOptions {
                 six_link: false,
                 unidentified: false,
-                orbs_only: false,
+                currency: Currency::Any,
                 base_only: false,
                 corrupted: Corrupted::No,
                 preset: Preset::Normal,
@@ -4578,7 +4637,7 @@ mod tests {
         let opts = SearchOptions {
             six_link: false,
             unidentified: false,
-            orbs_only: false,
+            currency: Currency::Any,
             base_only: false,
             corrupted: Corrupted::No,
             preset: Preset::Normal,
@@ -4818,7 +4877,7 @@ mod tests {
         let opts = SearchOptions {
             six_link: false,
             unidentified: false,
-            orbs_only: false,
+            currency: Currency::Any,
             base_only: false,
             corrupted: Corrupted::No,
             preset: Preset::Base,
@@ -4868,7 +4927,7 @@ mod tests {
             let opts = SearchOptions {
                 six_link: false,
                 unidentified: false,
-                orbs_only: false,
+                currency: Currency::Any,
                 base_only: false,
                 corrupted: Corrupted::No,
                 preset,
@@ -4904,7 +4963,7 @@ mod tests {
                 let opts = SearchOptions {
                     six_link: false,
                     unidentified: false,
-                    orbs_only: false,
+                    currency: Currency::Any,
                     base_only: false,
                     corrupted: Corrupted::No,
                     preset,
@@ -4932,7 +4991,7 @@ mod tests {
         let opts = SearchOptions {
             six_link: false,
             unidentified: false,
-            orbs_only: false,
+            currency: Currency::Any,
             base_only: false,
             corrupted: Corrupted::No,
             preset: Preset::Normal,
@@ -4971,7 +5030,7 @@ mod tests {
         let opts = SearchOptions {
             six_link: false,
             unidentified: false,
-            orbs_only: false,
+            currency: Currency::Any,
             base_only: false,
             corrupted: Corrupted::Any,
             preset: Preset::Normal,
@@ -5007,7 +5066,7 @@ mod tests {
         let opts = SearchOptions {
             six_link: false,
             unidentified: false,
-            orbs_only: false,
+            currency: Currency::Any,
             base_only: true,
             corrupted: Corrupted::Any,
             preset: Preset::Normal,
@@ -5059,7 +5118,7 @@ mod tests {
         let opts = SearchOptions {
             six_link: false,
             unidentified: false,
-            orbs_only: false,
+            currency: Currency::Any,
             base_only: true,
             corrupted: Corrupted::Any,
             preset: Preset::Normal,
@@ -5092,7 +5151,7 @@ mod tests {
         let opts = SearchOptions {
             six_link: true,
             unidentified: false,
-            orbs_only: false,
+            currency: Currency::Any,
             base_only: true,
             corrupted: Corrupted::No,
             preset: Preset::Base,
@@ -5125,7 +5184,7 @@ mod tests {
         let opts = SearchOptions {
             six_link: false,
             unidentified: false,
-            orbs_only: false,
+            currency: Currency::Any,
             base_only: true,
             corrupted: Corrupted::No,
             preset: Preset::Base,
@@ -5203,7 +5262,7 @@ mod tests {
             SearchOptions {
                 six_link: false,
                 unidentified: false,
-                orbs_only: false,
+                currency: Currency::Any,
                 base_only: false,
                 corrupted: Corrupted::Any,
                 preset: Preset::Normal,
@@ -5224,7 +5283,7 @@ mod tests {
             SearchOptions {
                 six_link: false,
                 unidentified: false,
-                orbs_only: false,
+                currency: Currency::Any,
                 base_only: false,
                 corrupted: Corrupted::Any,
                 preset: Preset::Normal,
@@ -5408,7 +5467,7 @@ mod tests {
         let opts = SearchOptions {
             six_link: false,
             unidentified: false,
-            orbs_only: false,
+            currency: Currency::Any,
             base_only: false,
             corrupted: Corrupted::Any,
             preset: Preset::Normal,
@@ -5536,7 +5595,7 @@ mod tests {
         let options = SearchOptions {
             six_link: false,
             unidentified: false,
-            orbs_only: false,
+            currency: Currency::Any,
             base_only: false,
             corrupted: Corrupted::No,
             preset: Preset::Normal,
@@ -5669,7 +5728,7 @@ mod tests {
         let opts = SearchOptions {
             six_link: false,
             unidentified: false,
-            orbs_only: false,
+            currency: Currency::Any,
             base_only: false,
             corrupted: Corrupted::Any,
             preset: Preset::Normal,
@@ -5714,7 +5773,7 @@ mod tests {
         let opts = SearchOptions {
             six_link: false,
             unidentified: false,
-            orbs_only: false,
+            currency: Currency::Any,
             base_only: false,
             corrupted: Corrupted::Any,
             preset: Preset::Normal,
@@ -5794,7 +5853,7 @@ mod tests {
         let options = SearchOptions {
             six_link: false,
             unidentified: false,
-            orbs_only: false,
+            currency: Currency::Any,
             base_only: false,
             corrupted: Corrupted::No,
             preset: Preset::Normal,
@@ -5901,7 +5960,7 @@ mod tests {
         let options = SearchOptions {
             six_link: false,
             unidentified: false,
-            orbs_only: false,
+            currency: Currency::Any,
             base_only: false,
             corrupted: Corrupted::No,
             preset: Preset::Normal,
@@ -5961,7 +6020,7 @@ mod tests {
             SearchOptions {
                 six_link: false,
                 unidentified: false,
-                orbs_only: false,
+                currency: Currency::Any,
                 base_only: false,
                 corrupted: Corrupted::No,
                 preset: Preset::Normal,
@@ -5992,7 +6051,7 @@ mod tests {
         let opts = SearchOptions {
             six_link: false,
             unidentified: false,
-            orbs_only: false,
+            currency: Currency::Any,
             base_only: false,
             corrupted: Corrupted::No,
             preset: Preset::Normal,

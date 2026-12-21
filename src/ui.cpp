@@ -247,6 +247,12 @@ struct UiColumn {
     Rml::String name, full;
 };
 
+// An exchange rate in the panel's rates line: "1 [div] = 380 [ex]". An icon
+// id is set only once the icon is in; until then, the short name shows.
+struct UiRate {
+    Rml::String amount, icon, name, unit_icon, unit_name;
+};
+
 struct UiMapStat {
     Rml::String label, value;
 };
@@ -299,12 +305,15 @@ struct Model {
     bool has_base = false, corrupted_on = false;
     bool six_link_offered = false, six_link_on = false;  // the 6-link chip
     bool unid_offered = false, unid_on = false;          // the unidentified chip
-    // Listings in the small unit or divines only: the "Price" header shows
-    // their icons (small_unit: the small unit's id, for the hover text). An
-    // icon id is set only once the icon is in: an <img> drawn before that
-    // stays blank, and so does every other one with the same source.
-    bool orbs_only = false;
-    Rml::String small_unit, orbs_icon_small, orbs_icon_divine;
+    // The listings' currency (orbs | small | divine | chaos | any): the
+    // "Price" header shows the icons of the currencies it keeps to, and
+    // says on hover what a click switches to. An icon id is set only once
+    // the icon is in: an <img> drawn before that stays blank, and so does
+    // every other one with the same source.
+    Rml::String currency, currency_tip;
+    Rml::Vector<Rml::String> currency_icons;
+    // The main currencies' exchange rates, under the title.
+    Rml::Vector<UiRate> rates;
     bool base_preset = false, preset_base = false;  // offered / active
     bool base_only = false, searched = false, stale = false;
     // The price card, and its source line when poe.ninja alone prices the item
@@ -391,6 +400,32 @@ Rml::String amount_text(double v) { return v < 10 ? format("%.1f", v) : thousand
 
 // In the game's small unit: "93c", PoE2's "93ex".
 Rml::String chaos_text(double chaos) { return amount_text(chaos) + small_unit_suffix(); }
+
+// A currency's short name, for a rate whose icon hasn't come in: "div", "ex".
+Rml::String currency_short(const std::string& id) {
+    if (id == "divine") return "div";
+    if (id == small_unit_id()) return small_unit_suffix();
+    return id;
+}
+
+// What a choice of the listings' currency keeps to: "Only exalted and divine".
+Rml::String currency_label(const std::string& c) {
+    Rml::String small = small_unit_id();
+    if (c == "orbs") return "Only " + small + " and divine";
+    if (c == "small") return "Only " + small;
+    if (c == "divine") return "Only divine";
+    if (c == "chaos") return "Only chaos";
+    return "Any currency";
+}
+
+// The icons the "Price" header shows for a choice of the listings' currency.
+std::vector<const char*> currency_icon_ids(const std::string& c) {
+    if (c == "orbs") return {small_unit_id(), "divine"};
+    if (c == "small") return {small_unit_id()};
+    if (c == "divine") return {"divine"};
+    if (c == "chaos") return {"chaos"};
+    return {};
+}
 
 // "stack of 28" -> "Stack of 28"
 Rml::String capitalized(Rml::String s) {
@@ -831,6 +866,14 @@ void OverlayUi::Impl::bind_model() {
         h.RegisterMember("full", &UiColumn::full);
     }
     c.RegisterArray<Rml::Vector<UiColumn>>();
+    if (auto h = c.RegisterStruct<UiRate>()) {
+        h.RegisterMember("amount", &UiRate::amount);
+        h.RegisterMember("icon", &UiRate::icon);
+        h.RegisterMember("name", &UiRate::name);
+        h.RegisterMember("unit_icon", &UiRate::unit_icon);
+        h.RegisterMember("unit_name", &UiRate::unit_name);
+    }
+    c.RegisterArray<Rml::Vector<UiRate>>();
     c.RegisterArray<Rml::Vector<UiPriceRow>>();
     c.RegisterArray<Rml::Vector<UiFilter>>();
     if (auto h = c.RegisterStruct<UiGroup>()) {
@@ -928,10 +971,10 @@ void OverlayUi::Impl::bind_model() {
     c.Bind("gem_quality_col", &model.gem_quality_col);
     c.Bind("list_cols", &model.list_cols);
     c.Bind("list_more", &model.list_more);
-    c.Bind("orbs_only", &model.orbs_only);
-    c.Bind("small_unit", &model.small_unit);
-    c.Bind("orbs_icon_small", &model.orbs_icon_small);
-    c.Bind("orbs_icon_divine", &model.orbs_icon_divine);
+    c.Bind("currency", &model.currency);
+    c.Bind("currency_tip", &model.currency_tip);
+    c.Bind("currency_icons", &model.currency_icons);
+    c.Bind("rates", &model.rates);
     c.Bind("debug_lines", &model.debug_lines);
     c.Bind("can_switch", &model.can_switch);
     c.Bind("map_price", &model.map_price);
@@ -1005,8 +1048,8 @@ void OverlayUi::Impl::bind_model() {
     c.BindEventCallback("toggle_unidentified", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
         if (price_check) price_check->toggle_unidentified();
     });
-    c.BindEventCallback("toggle_orbs_only", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
-        if (price_check) price_check->toggle_orbs_only();
+    c.BindEventCallback("cycle_currency", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+        if (price_check) price_check->cycle_currency();
     });
     c.BindEventCallback("week_range", [this](Rml::DataModelHandle, Rml::Event& ev, const Rml::VariantList& args) {
         if (price_check && !args.empty()) price_check->cycle_week_range(args[0].Get<Rml::String>());
@@ -1382,10 +1425,10 @@ void OverlayUi::Impl::sync(PriceCheck& pc) {
         m.six_link_on = reply->six_link;
         m.unid_offered = reply->unidentified_offered;
         m.unid_on = reply->unidentified;
-        m.orbs_only = reply->orbs_only;
-        m.small_unit = small_unit_id();
-        if (m.orbs_only && icons_get(small_unit_id())) m.orbs_icon_small = small_unit_id();
-        if (m.orbs_only && icons_get("divine")) m.orbs_icon_divine = "divine";
+        m.currency = reply->currency;
+        m.currency_tip = currency_label(reply->currency) + " \u00b7 click for " + currency_label(next_currency(reply->currency));
+        for (const char* id : currency_icon_ids(reply->currency))
+            if (icons_get(id)) m.currency_icons.push_back(id);
         m.corrupted_kind = reply->item_corrupted ? "yes" : "no";
         m.corrupted_label = reply->item_corrupted ? "Corrupted" : "Uncorrupted";
         // A unique's poe.ninja price, which doesn't know its rolls, above the
@@ -1590,6 +1633,18 @@ void OverlayUi::Impl::sync(PriceCheck& pc) {
         m.status = !reply->message.empty() ? reply->message : reply->status;
         m.status_error = reply->status == "error";
     }
+
+    if (reply && (m.state == "prices" || m.state == "trade"))
+        for (const PriceReply::Rate& r : reply->rates) {
+            if (r.amount <= 0) continue;
+            UiRate u;
+            u.amount = amount_text(r.amount);
+            u.name = currency_short(r.currency);
+            u.unit_name = currency_short(r.unit);
+            if (icons_get(r.currency)) u.icon = r.currency;
+            if (icons_get(r.unit)) u.unit_icon = r.unit;
+            m.rates.push_back(u);
+        }
 
     model = std::move(m);
     handle.DirtyAllVariables();

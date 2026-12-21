@@ -8,11 +8,11 @@
 use serde::{Deserialize, Serialize};
 use std::io;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, Ordering};
+use std::sync::atomic::{AtomicU8, AtomicU32, Ordering};
 
 use crate::mapcheck::{ModEffect, PROFILES};
 use crate::maproll::RollSettings;
-use crate::trade::Status;
+use crate::trade::{Currency, Status};
 
 /// League settings that follow poe.ninja into each new league rather than
 /// name one: the current challenge league, and its hardcore twin.
@@ -39,7 +39,7 @@ pub const KEYS: &[&str] = &[
     "startup_notice",
     "copy_check",
     "compact_graph",
-    "orbs_only",
+    "currency",
     "map_effect.1",
     "map_effect.2",
     "map_effect.3",
@@ -89,10 +89,15 @@ pub struct Settings {
     /// The price panel draws a single price's week as a small graph in its
     /// row, as it does with several, instead of the large graph under it.
     pub compact_graph: bool,
-    /// Searches start with only listings in chaos or divines (PoE2:
-    /// exalted or divines). Not on the settings page: the price panel's
-    /// "Price" header switches it, and the last choice is kept.
-    pub orbs_only: bool,
+    /// Which currencies a search's listings may be priced in: orbs (the
+    /// small unit or divines), small, divine, chaos (PoE2) or any. Not on
+    /// the settings page: the price panel's "Price" header cycles it, and
+    /// the last choice is kept.
+    pub currency: String,
+    /// Before `currency`: on was "orbs", off "any". Read from older files
+    /// only.
+    #[serde(skip_serializing)]
+    pub orbs_only: Option<bool>,
     /// The atlas tree's increased effect of explicit modifiers, per map
     /// check profile: the map check scales its drop bonuses by it.
     pub map_effects: [ModEffect; PROFILES],
@@ -136,7 +141,8 @@ impl Default for Settings {
             startup_notice: true,
             copy_check: false,
             compact_graph: false,
-            orbs_only: true,
+            currency: "orbs".to_string(),
+            orbs_only: None,
             map_effects: [ModEffect::default(); PROFILES],
             map_rolls: [RollSettings::default(); PROFILES],
         }
@@ -177,7 +183,7 @@ impl Default for Hotkeys {
 // What searches read: set from the loaded settings and on each change.
 static MIN_PERCENT: AtomicU32 = AtomicU32::new(90);
 static STATUS: AtomicU8 = AtomicU8::new(0);
-static ORBS_ONLY: AtomicBool = AtomicBool::new(true);
+static CURRENCY: AtomicU8 = AtomicU8::new(0);
 
 /// The default filter minimum, as a fraction of the item's roll.
 pub fn min_fraction() -> f64 {
@@ -193,9 +199,10 @@ pub fn default_status() -> Status {
     }
 }
 
-/// Whether a search starts with only chaos and divine listings.
-pub fn default_orbs_only() -> bool {
-    ORBS_ONLY.load(Ordering::Relaxed)
+/// Which currencies a search's listings start with.
+pub fn default_currency() -> Currency {
+    let choices = [Currency::Orbs, Currency::Small, Currency::Divine, Currency::Chaos, Currency::Any];
+    choices.get(CURRENCY.load(Ordering::Relaxed) as usize).copied().unwrap_or_default()
 }
 
 impl Settings {
@@ -239,14 +246,26 @@ impl Settings {
             Status::Any => 2,
         };
         STATUS.store(status, Ordering::Relaxed);
-        ORBS_ONLY.store(self.orbs_only, Ordering::Relaxed);
+        let currency = match Currency::parse(&self.currency).unwrap_or_default() {
+            Currency::Orbs => 0,
+            Currency::Small => 1,
+            Currency::Divine => 2,
+            Currency::Chaos => 3,
+            Currency::Any => 4,
+        };
+        CURRENCY.store(currency, Ordering::Relaxed);
     }
 
     /// A hand-edited file's bad values replaced by the defaults.
     fn validated(self) -> Settings {
         let mut out = Settings::default();
+        // An older file's "orbs_only": false is any currency.
+        let mut this = self;
+        if this.orbs_only == Some(false) && this.currency == out.currency {
+            this.currency = "any".to_string();
+        }
         for key in KEYS {
-            let value = self.get(key);
+            let value = this.get(key);
             if let Err(e) = out.set(key, &value) {
                 eprintln!("settings.json: {key}: {e}; using the default");
             }
@@ -276,7 +295,7 @@ impl Settings {
             "startup_notice" => if self.startup_notice { "on" } else { "off" }.to_string(),
             "copy_check" => if self.copy_check { "on" } else { "off" }.to_string(),
             "compact_graph" => if self.compact_graph { "on" } else { "off" }.to_string(),
-            "orbs_only" => if self.orbs_only { "on" } else { "off" }.to_string(),
+            "currency" => self.currency.clone(),
             _ => match (effect_profile(key), roll_profile(key)) {
                 (Some(p), _) => self.map_effects[p].format(),
                 (_, Some(p)) => self.map_rolls[p].format(),
@@ -362,10 +381,9 @@ impl Settings {
                 "off" => self.compact_graph = false,
                 _ => return Err("The compact price graph is on or off".to_string()),
             },
-            "orbs_only" => match value {
-                "on" => self.orbs_only = true,
-                "off" => self.orbs_only = false,
-                _ => return Err("Chaos and divine only is on or off".to_string()),
+            "currency" => match Currency::parse(value) {
+                Some(c) => self.currency = c.as_str().to_string(),
+                None => return Err("The listings' currency is orbs, small, divine, chaos or any".to_string()),
             },
             "tracking" => {
                 if !["gpu", "cpu"].contains(&value) {
@@ -490,6 +508,10 @@ mod tests {
         s.set("compact_graph", "on").unwrap();
         assert!(s.compact_graph);
         assert_eq!(s.get("compact_graph"), "on");
+        s.set("currency", "divine").unwrap();
+        assert_eq!(s.get("currency"), "divine");
+        s.set("currency", "chaos").unwrap();
+        assert_eq!(s.get("currency"), "small", "PoE1's chaos is its small unit");
         assert_eq!(s.get("tracking"), "cpu");
         assert_eq!(s.auto_watch_areas, ["Zealot's Vault", "Arkhon's Vault"]);
         assert_eq!(s.get("auto_watch_areas"), "Zealot's Vault;Arkhon's Vault");
@@ -531,6 +553,7 @@ mod tests {
             ("startup_notice", "maybe"),
             ("copy_check", "maybe"),
             ("compact_graph", "maybe"),
+            ("currency", "exalted"),
             ("map_effect.1", "10,5,2"),
             ("map_effect.1", "10,5,2,4"),
             ("map_effect.0", "10,5,2,3"),
@@ -566,6 +589,14 @@ mod tests {
         let old: Settings = serde_json::from_str(r#"{"hotkeys": {"map_alias": "alt+32"}}"#).unwrap();
         assert_eq!(old.validated().hotkeys.map_roll, "alt+32", "the old map check key's file still loads");
         assert_eq!(s.map_rolls, [RollSettings::default(); PROFILES]);
+
+        assert_eq!(s.currency, "orbs", "missing from older files: orbs");
+        let old: Settings = serde_json::from_str(r#"{"orbs_only": false}"#).unwrap();
+        assert_eq!(old.validated().currency, "any", "an older file's orbs_only off is any currency");
+        let old: Settings = serde_json::from_str(r#"{"orbs_only": true}"#).unwrap();
+        let old = old.validated();
+        assert_eq!(old.currency, "orbs");
+        assert!(!serde_json::to_string(&old).unwrap().contains("orbs_only"), "not written back");
 
         let s: Settings = serde_json::from_str(r#"{"stash_scroll": false}"#).unwrap();
         assert!(!s.validated().stash_scroll);

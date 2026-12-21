@@ -13,6 +13,19 @@
         <div class="subtitle" data-if="subtitle != ''">{{subtitle}}</div>
     </handle>
 
+    <!-- poe.ninja's exchange rates of the main currencies: "1 [div] = 380 [ex]". -->
+    <div class="rates" data-if="rates.size > 0 &amp;&amp; (state == 'prices' || state == 'trade')">
+        <div class="rate" data-for="r : rates">
+            <span>1</span>
+            <img class="rate-icon" data-if="r.icon != ''" data-attr-src="'icon:' + r.icon"/>
+            <span class="rate-name" data-if="r.icon == ''">{{r.name}}</span>
+            <span class="rate-eq">=</span>
+            <span class="rate-amount">{{r.amount}}</span>
+            <img class="rate-icon" data-if="r.unit_icon != ''" data-attr-src="'icon:' + r.unit_icon"/>
+            <span class="rate-name" data-if="r.unit_icon == ''">{{r.unit_name}}</span>
+        </div>
+    </div>
+
     <div class="status" data-if="state == 'status'" data-class-error="status_error">{{status}}</div>
 
     <div class="price-card" data-class-alone="state == 'prices'" data-if="(state == 'prices' || state == 'trade') &amp;&amp; price_rows.size > 0">
@@ -115,12 +128,11 @@
             <div data-if="searched">
                 <div class="stale-note" data-if="stale">Filters changed. Search again to update.</div>
                 <div data-attr-class="stale ? 'listings stale' : 'listings'">
-                    <div class="list-head" data-if="listings.size > 0 || orbs_only">
-                        <div class="amount"><div class="price-head" data-event-click="toggle_orbs_only">
+                    <div class="list-head" data-if="listings.size > 0 || currency != 'any'">
+                        <div class="amount"><div class="price-head" data-event-click="cycle_currency">
                             <div>Price</div>
-                            <img class="head-icon" data-if="orbs_icon_small != ''" data-attr-src="'icon:' + orbs_icon_small"/>
-                            <img class="head-icon" data-if="orbs_icon_divine != ''" data-attr-src="'icon:' + orbs_icon_divine"/>
-                            <div class="col-full">{{orbs_only ? 'Only ' + small_unit + ' and divine · click for any currency' : 'Any currency · click for ' + small_unit + ' and divine only'}}</div>
+                            <img class="head-icon" data-for="i : currency_icons" data-attr-src="'icon:' + i"/>
+                            <div class="col-full">{{currency_tip}}</div>
                         </div></div>
                         <div class="col gem" data-if="gem_level_col">Level</div>
                         <div class="col gem" data-if="gem_quality_col">Quality</div>

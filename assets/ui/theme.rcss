@@ -81,6 +81,14 @@ body {
 .title { font-family: Cinzel; font-size: 17dp; letter-spacing: 0.5dp; }
 .base { font-family: Cinzel; font-size: 13dp; }
 .subtitle { font-size: 11dp; color: $text-muted; margin-top: 3dp; }
+/* The main currencies' exchange rates, a quiet line under the title. */
+.rates { display: flex; flex-wrap: wrap; justify-content: center; padding: 6dp 14dp; font-size: 13dp;
+         color: $text-faint; border-bottom: 1dp $divider; }
+.rate { display: flex; align-items: center; margin: 0 7dp; white-space: nowrap; }
+.rate-icon { width: 17dp; height: 17dp; margin-left: 3dp; }
+.rate-name { margin-left: 3dp; }
+.rate-eq { margin: 0 4dp; }
+.rate-amount { color: $text-muted; }
 
 .normal { color: $normal; }
 .magic { color: $magic; }
@@ -352,8 +360,8 @@ sparkline { display: block; color: $mod; }
     color: $text;
 }
 .head-col:hover .col-full { display: block; }
-/* The "Price" header switches the listings between the small unit and
-   divines only (their icons) and any currency. */
+/* The "Price" header cycles the listings' currency: the small unit or
+   divines, either alone, PoE2's chaos, any (the icons of those it keeps to). */
 .price-head { position: relative; display: flex; align-items: center; cursor: pointer; }
 .price-head:hover { color: $text-muted; }
 .price-head .col-full { right: auto; left: 0; }
