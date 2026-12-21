@@ -13,8 +13,9 @@
         <div class="subtitle" data-if="subtitle != ''">{{subtitle}}</div>
     </handle>
 
-    <!-- poe.ninja's exchange rates of the main currencies: "1 [div] = 380 [ex]". -->
-    <div class="rates" data-if="rates.size > 0 &amp;&amp; (state == 'prices' || state == 'trade')">
+    <!-- poe.ninja's exchange rates of the orbs, "1 [div] = 380 [ex]", whatever
+         the item; a click shows or hides a mirror's (faint at the end when hidden). -->
+    <div class="rates" data-if="rates.size > 0 &amp;&amp; (state == 'prices' || state == 'trade')" data-event-click="toggle_mirror">
         <div class="rate" data-for="r : rates">
             <span>1</span>
             <img class="rate-icon" data-if="r.icon != ''" data-attr-src="'icon:' + r.icon"/>
@@ -23,6 +24,10 @@
             <span class="rate-amount">{{r.amount}}</span>
             <img class="rate-icon" data-if="r.unit_icon != ''" data-attr-src="'icon:' + r.unit_icon"/>
             <span class="rate-name" data-if="r.unit_icon == ''">{{r.unit_name}}</span>
+        </div>
+        <div class="rate rate-more" data-if="rates_more != ''">
+            <img class="rate-icon" data-if="rates_more_icon != ''" data-attr-src="'icon:' + rates_more_icon"/>
+            <span class="rate-name" data-if="rates_more_icon == ''">+ {{rates_more}}</span>
         </div>
     </div>
 
@@ -41,7 +46,9 @@
                 </div>
             </div>
             <sparkline class="spark-mini" data-if="r.week_mini" data-attr-points="r.week" data-attr-labels="r.week_labels" data-attr-dashed="r.week_dashed ? '1' : ''"/>
-            <div class="pr-value" data-if="r.main != ''">
+            <!-- Clicked: the trade estimate searches again in the listings' next
+                 currency; poe.ninja's prices are converted (as priced, ex, chaos, div). -->
+            <div class="pr-value" data-if="r.main != ''" data-event-click="price_click(r.trade)">
                 <!-- poe.ninja's warning on a price from few listings, explained on hover. -->
                 <div data-if="r.conf != ''" data-attr-class="'conf ' + r.conf">!<div class="conf-tip"><span class="conf-head">{{r.conf_head}}</span> {{r.conf_tip}}</div></div>
                 <div class="pr-amount">{{r.main}}</div>

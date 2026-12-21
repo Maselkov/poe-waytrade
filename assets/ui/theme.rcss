@@ -89,6 +89,9 @@ body {
 .rate-name { margin-left: 3dp; }
 .rate-eq { margin: 0 4dp; }
 .rate-amount { color: $text-muted; }
+.rates { cursor: pointer; }
+.rate-more { opacity: 0.4; }
+.rates:hover .rate-more { opacity: 0.8; }
 
 .normal { color: $normal; }
 .magic { color: $magic; }
@@ -216,7 +219,7 @@ body {
 .price-row.pick:hover .pr-label { color: $text-strong; }
 .pr-text { flex: 1; min-width: 0; margin-right: 10dp; }
 .pr-label { color: $text-muted; }
-.pr-value { display: flex; align-items: center; flex-shrink: 0; }
+.pr-value { display: flex; align-items: center; flex-shrink: 0; cursor: pointer; }
 .pr-amount { font-size: 14dp; font-weight: 500; color: $price; }
 /* Every row's icon centred in one column, whatever its size, and a little
    lower than the line box's middle: digits sit low in Inter's line box. */

@@ -192,6 +192,13 @@ struct UiPriceRow {
     // whether it's being fetched.
     Rml::String history_ref;
     bool week_cycles = false, week_loading = false;
+    // For a conversion (reprice_row): the price's worth in the small unit,
+    // and the id of the currency it's shown in.
+    double worth = -1;
+    Rml::String shown;
+    // The trade search's estimate: a click on its price searches again in
+    // the next currency (real listings); on poe.ninja's, it converts.
+    bool trade = false;
 };
 struct UiFilter {
     int index = 0;
@@ -314,6 +321,9 @@ struct Model {
     Rml::Vector<Rml::String> currency_icons;
     // The main currencies' exchange rates, under the title.
     Rml::Vector<UiRate> rates;
+    // A rate the line hides (a mirror's), shown faint: its name, and its
+    // icon id once that's in.
+    Rml::String rates_more, rates_more_icon;
     bool base_preset = false, preset_base = false;  // offered / active
     bool base_only = false, searched = false, stale = false;
     // The price card, and its source line when poe.ninja alone prices the item
@@ -406,6 +416,31 @@ Rml::String currency_short(const std::string& id) {
     if (id == "divine") return "div";
     if (id == small_unit_id()) return small_unit_suffix();
     return id;
+}
+
+// A poe.ninja price row in `unit` (a currency id) rather than as priced,
+// converted from its worth in the small unit by `rates` ("≈ 4.8 [chaos]");
+// as priced if the rate is unknown. The trade estimate isn't converted:
+// its currency is the listings'.
+void reprice_row(UiPriceRow& r, const std::string& unit, const std::vector<PriceReply::Rate>& rates) {
+    if (r.trade || r.worth <= 0 || unit.empty() || unit == r.shown) return;
+    double each = unit == small_unit_id() ? 1 : 0;
+    for (const PriceReply::Rate& rate : rates)
+        if (rate.currency == unit && rate.unit == small_unit_id()) each = rate.amount;
+    if (each <= 0) return;
+    Rml::String amount = "\u2248 " + amount_text(r.worth / each);
+    r.icon = icons_get(unit.c_str()) ? unit : "";
+    r.main = r.icon.empty() ? amount + " " + currency_short(unit) : amount;
+    r.sub = unit == small_unit_id() ? "" : chaos_text(r.worth);
+    r.shown = unit;
+}
+
+// Whether the rates line shows a rate: the orbs' always, whatever the item
+// (a divine in the small unit, and PoE2's in chaos and chaos in exalted);
+// a mirror's on a currency's page, or once the line is clicked
+// (PriceCheck::show_mirror).
+bool wanted_rate(const PriceReply::Rate& r, bool mirror) {
+    return r.currency != "mirror" || mirror;
 }
 
 // What a choice of the listings' currency keeps to: "Only exalted and divine".
@@ -508,6 +543,7 @@ UiPriceRow ninja_row(const PriceLine& p) {
         r.main = amount + (divine ? " div" : small_unit_suffix());
     }
     if (divine) r.sub = chaos_text(p.chaos);
+    r.worth = p.chaos, r.shown = divine ? "divine" : small_unit_id();
     // Graded as poe.ninja grades it, worded as its own warning is.
     if (p.confidence == "low") {
         r.conf = "low";
@@ -785,6 +821,7 @@ void OverlayUi::Impl::bind_model() {
         h.RegisterMember("conf", &UiPriceRow::conf);
         h.RegisterMember("conf_head", &UiPriceRow::conf_head);
         h.RegisterMember("conf_tip", &UiPriceRow::conf_tip);
+        h.RegisterMember("trade", &UiPriceRow::trade);
         h.RegisterMember("answer", &UiPriceRow::answer);
         h.RegisterMember("rule", &UiPriceRow::rule);
         h.RegisterMember("stale", &UiPriceRow::stale);
@@ -975,6 +1012,8 @@ void OverlayUi::Impl::bind_model() {
     c.Bind("currency_tip", &model.currency_tip);
     c.Bind("currency_icons", &model.currency_icons);
     c.Bind("rates", &model.rates);
+    c.Bind("rates_more", &model.rates_more);
+    c.Bind("rates_more_icon", &model.rates_more_icon);
     c.Bind("debug_lines", &model.debug_lines);
     c.Bind("can_switch", &model.can_switch);
     c.Bind("map_price", &model.map_price);
@@ -1050,6 +1089,16 @@ void OverlayUi::Impl::bind_model() {
     });
     c.BindEventCallback("cycle_currency", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
         if (price_check) price_check->cycle_currency();
+    });
+    c.BindEventCallback("toggle_mirror", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+        if (price_check) price_check->toggle_mirror();
+    });
+    // A click on a price: the trade estimate's searches again in the next
+    // currency; poe.ninja's are converted to it.
+    c.BindEventCallback("price_click", [this](Rml::DataModelHandle, Rml::Event& ev, const Rml::VariantList& args) {
+        bool trade = !args.empty() && args[0].Get<bool>();
+        if (price_check) trade ? price_check->cycle_currency() : price_check->cycle_price_unit();
+        ev.StopPropagation();
     });
     c.BindEventCallback("week_range", [this](Rml::DataModelHandle, Rml::Event& ev, const Rml::VariantList& args) {
         if (price_check && !args.empty()) price_check->cycle_week_range(args[0].Get<Rml::String>());
@@ -1582,6 +1631,7 @@ void OverlayUi::Impl::sync(PriceCheck& pc) {
         UiPriceRow trade;
         trade.label = "Trade";
         trade.answer = true;
+        trade.trade = true;
         trade.rule = !m.price_rows.empty();
         if (reply->summary) {
             const TradeSummary& s = *reply->summary;
@@ -1594,6 +1644,7 @@ void OverlayUi::Impl::sync(PriceCheck& pc) {
                 trade.main = amount + " " + s.currency;
             }
             if (s.chaos >= 0.1 && s.currency != small_unit_name()) trade.sub = chaos_text(s.chaos);
+            trade.worth = s.chaos, trade.shown = s.currency_id;
             // "15–19 Chaos Orb" -> "15–19": the icon above names the currency.
             Rml::String range = s.range;
             Rml::String suffix = " " + s.currency;
@@ -1634,9 +1685,29 @@ void OverlayUi::Impl::sync(PriceCheck& pc) {
         m.status_error = reply->status == "error";
     }
 
-    if (reply && (m.state == "prices" || m.state == "trade"))
+    if (reply && (m.state == "prices" || m.state == "trade")) {
+        for (UiPriceRow& r : m.price_rows) reprice_row(r, pc.price_unit(), reply->rates);
+        double divine = 0, chaos = 0;  // in the small unit
         for (const PriceReply::Rate& r : reply->rates) {
-            if (r.amount <= 0) continue;
+            if (r.currency == "divine" && r.unit == small_unit_id()) divine = r.amount;
+            if (r.currency == "chaos" && r.unit == small_unit_id()) chaos = r.amount;
+        }
+        // PoE2: a divine in chaos too, from the two rates in exalted.
+        std::vector<PriceReply::Rate> rates;
+        for (const PriceReply::Rate& r : reply->rates) {
+            rates.push_back(r);
+            if (r.currency == "divine" && divine > 0 && chaos > 0) rates.push_back({"divine", "chaos", divine / chaos});
+        }
+        bool mirror = pc.show_mirror() || (m.state == "prices" && m.rarity == "currency");
+        for (const PriceReply::Rate& r : rates) {
+            if (r.amount <= 0 || !wanted_rate(r, mirror)) {
+                // Hidden: a faint mirror at the line's end says a click shows it.
+                if (r.currency == "mirror" && r.amount > 0) {
+                    m.rates_more = currency_short(r.currency);
+                    if (icons_get(r.currency)) m.rates_more_icon = r.currency;
+                }
+                continue;
+            }
             UiRate u;
             u.amount = amount_text(r.amount);
             u.name = currency_short(r.currency);
@@ -1645,6 +1716,7 @@ void OverlayUi::Impl::sync(PriceCheck& pc) {
             if (icons_get(r.unit)) u.unit_icon = r.unit;
             m.rates.push_back(u);
         }
+    }
 
     model = std::move(m);
     handle.DirtyAllVariables();

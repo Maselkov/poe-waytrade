@@ -91,8 +91,17 @@ gets no graph. Click the change under the large graph to see the last 30
 days or the whole league, and again to go back.
 
 Under the item's name, the panel shows poe.ninja's exchange rates of the
-main currencies: a Divine Orb in chaos (PoE2: in exalted, and a Chaos Orb
-too) and a Mirror of Kalandra in divines.
+orbs, whatever the item: a Divine Orb in chaos (PoE2: in exalted and in
+chaos, and a Chaos Orb in exalted). Click the line to add a Mirror of
+Kalandra in divines (faint at its end until then), and again to hide it;
+a currency's own page always shows it.
+
+Click a price on the card to see it in another currency. poe.ninja's
+prices are converted by those rates ("≈ 4.8 chaos"): as priced, then in
+the small unit, PoE2's chaos, and divines; the choice holds for the next
+checks. The trade estimate's price searches again with listings in the
+next currency instead (as the listings' "Price" header does), so it's what
+sellers really ask in it.
 
 ## Trade search
 

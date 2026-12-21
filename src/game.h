@@ -43,6 +43,15 @@ inline const char* small_unit_suffix() { return is_poe2() ? "ex" : "c"; }
 // Currency), in the order the price panel's "Price" header cycles them:
 // orbs (the small unit or divines), small, divine, chaos (PoE2's: PoE1's is
 // the small unit), any.
+// The price card's currency after `unit`: as priced (""), the small unit,
+// PoE2's chaos, divines, and round again.
+inline const char* next_price_unit(const std::string& unit) {
+    if (unit.empty()) return small_unit_id();
+    if (unit == small_unit_id()) return is_poe2() ? "chaos" : "divine";
+    if (unit == "chaos") return "divine";
+    return "";
+}
+
 inline const char* next_currency(const std::string& c) {
     if (c == "orbs") return "small";
     if (c == "small") return "divine";

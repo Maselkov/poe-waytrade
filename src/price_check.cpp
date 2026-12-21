@@ -956,6 +956,11 @@ void PriceCheck::cycle_currency() {
     search();
 }
 
+void PriceCheck::cycle_price_unit() {
+    price_unit_ = next_price_unit(price_unit_);
+    changed();
+}
+
 std::vector<TradeFilter> PriceCheck::enabled_filters() const {
     std::vector<TradeFilter> enabled;
     for (const TradeFilter& f : reply_->filters)
