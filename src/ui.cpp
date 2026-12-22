@@ -1082,8 +1082,10 @@ void OverlayUi::Impl::bind_model() {
     c.BindEventCallback("toggle_unidentified", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
         if (price_check) price_check->toggle_unidentified();
     });
-    c.BindEventCallback("cycle_currency", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
-        if (price_check) price_check->cycle_currency();
+    // Bound to mousedown: left button cycles forward, right button back.
+    c.BindEventCallback("cycle_currency", [this](Rml::DataModelHandle, Rml::Event& ev, const Rml::VariantList&) {
+        int button = ev.GetParameter<int>("button", 0);
+        if (price_check && button <= 1) price_check->cycle_currency(button == 1);
     });
     // A click on a poe.ninja price converts it to the next currency it's not
     // priced in. Args: trade, pick, priced. Nothing on the trade estimate;

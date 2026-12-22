@@ -957,9 +957,9 @@ void PriceCheck::toggle_unidentified() {
     changed();
 }
 
-void PriceCheck::cycle_currency() {
+void PriceCheck::cycle_currency(bool backward) {
     if (!reply_ || reply_->status != "trade" || !reply_->searched || daemon_.busy()) return;
-    reply_->currency = next_currency(reply_->currency);
+    reply_->currency = backward ? prev_currency(reply_->currency) : next_currency(reply_->currency);
     currency_search_at_ = Clock::now() + kCurrencyDelay;
     currency_check_ = check_id_;
     changed();

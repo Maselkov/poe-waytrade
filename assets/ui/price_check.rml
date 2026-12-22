@@ -145,8 +145,8 @@
             <div data-if="searched">
                 <div class="stale-note" data-if="stale">Filters changed. Search again to update.</div>
                 <div data-attr-class="stale ? 'listings stale' : 'listings'">
-                    <div class="list-head" data-if="listings.size > 0 || currency != 'any'">
-                        <div class="amount"><div class="price-head" data-event-click="cycle_currency">
+                    <div class="list-head">
+                        <div class="amount"><div class="price-head" data-event-mousedown="cycle_currency">
                             <div>Price</div>
                             <img class="head-icon" data-for="i : currency_icons" data-attr-src="'icon:' + i"/>
                             <div class="col-full">{{currency_tip}}</div>

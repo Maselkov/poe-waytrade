@@ -50,6 +50,14 @@ inline const char* next_currency(const std::string& c) {
     if (c == "chaos") return "any";
     return "orbs";
 }
+// The one before it, for a right click.
+inline const char* prev_currency(const std::string& c) {
+    if (c == "orbs") return "any";
+    if (c == "any") return is_poe2() ? "chaos" : "divine";
+    if (c == "chaos") return "divine";
+    if (c == "divine") return "small";
+    return "orbs";
+}
 
 // The price card's currency after `unit`: as priced (""), the small unit,
 // PoE2's chaos, divines, and round again.

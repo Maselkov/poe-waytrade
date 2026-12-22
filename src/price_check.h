@@ -157,11 +157,11 @@ public:
     void toggle_corrupted();  // the item's own state <-> any
     void toggle_six_link();   // 6-linked only <-> any links
     void toggle_unidentified();  // unidentified only <-> any (an unidentified item's)
-    // The listings' currency, to the next choice (next_currency): the
-    // listings' "Price" header. Searches again once the clicks stop, so that
+    // The listings' currency, to the next choice (next_currency) or the one
+    // before: the listings' "Price" header. Searches again once the clicks stop, so that
     // clicking past a choice costs no request; the daemon keeps
     // orbs and any as the next items' default.
-    void cycle_currency();
+    void cycle_currency(bool backward);
     // Which currency the price card shows its prices in: "" (as priced: the
     // small unit, or divines from one up), or a currency id. A click on a
     // price moves it on (next_price_unit); it holds from check to check.

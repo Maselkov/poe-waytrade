@@ -375,8 +375,9 @@ sparkline { display: block; color: $mod; }
    divines, either alone, PoE2's chaos, any (the icons of those it keeps to). */
 /* Not positioned: its hover text is placed in .list-head, as an absolute box
    gets no wider than the one it's in, and the text ran out of its border.
-   As high with no icon (any currency) as with one, or the listings shift. */
-.price-head { display: flex; height: 13dp; align-items: center; cursor: pointer; }
+   As high with no icon (any currency) as with one, or the listings shift;
+   as wide as with two, or clicks on an icon stop landing once it's gone. */
+.price-head { display: flex; height: 13dp; min-width: 58dp; align-items: center; cursor: pointer; }
 .price-head:hover { color: $text-muted; }
 .price-head .col-full { right: auto; left: 0; }
 .price-head:hover .col-full { display: block; }
