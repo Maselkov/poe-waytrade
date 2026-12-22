@@ -44,7 +44,7 @@
             <sparkline class="spark-mini" data-if="r.week_mini" data-attr-points="r.week" data-attr-labels="r.week_labels" data-attr-dashed="r.week_dashed ? '1' : ''"/>
             <!-- Clicked: the trade estimate searches again in the listings' next
                  currency; poe.ninja's prices are converted (as priced, ex, chaos, div). -->
-            <div class="pr-value" data-if="r.main != ''" data-event-click="price_click(r.trade)">
+            <div class="pr-value" data-if="r.main != ''" data-event-click="price_click(r.trade, r.pick, r.priced)">
                 <!-- poe.ninja's warning on a price from few listings, explained on hover. -->
                 <div data-if="r.conf != ''" data-attr-class="'conf ' + r.conf">!<div class="conf-tip"><span class="conf-head">{{r.conf_head}}</span> {{r.conf_tip}}</div></div>
                 <div class="pr-amount">{{r.main}}</div>

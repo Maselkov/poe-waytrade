@@ -956,8 +956,9 @@ void PriceCheck::cycle_currency() {
     search();
 }
 
-void PriceCheck::cycle_price_unit() {
+void PriceCheck::cycle_price_unit(const std::string& priced) {
     price_unit_ = next_price_unit(price_unit_);
+    if (price_unit_ == priced) price_unit_ = next_price_unit(price_unit_);
     changed();
 }
 

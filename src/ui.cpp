@@ -196,6 +196,7 @@ struct UiPriceRow {
     // and the id of the currency it's shown in.
     double worth = -1;
     Rml::String shown;
+    Rml::String priced;  // the currency it's priced in, before conversion
     // The trade search's estimate: a click on its price searches again in
     // the next currency (real listings); on poe.ninja's, it converts.
     bool trade = false;
@@ -420,12 +421,15 @@ Rml::String currency_short(const std::string& id) {
 // as priced if the rate is unknown. The trade estimate isn't converted:
 // its currency is the listings'.
 void reprice_row(UiPriceRow& r, const std::string& unit, const std::vector<PriceReply::Rate>& rates) {
+    r.priced = r.shown;
     if (r.trade || r.worth <= 0 || unit.empty() || unit == r.shown) return;
     double each = unit == small_unit_id() ? 1 : 0;
     for (const PriceReply::Rate& rate : rates)
         if (rate.currency == unit && rate.unit == small_unit_id()) each = rate.amount;
-    if (each <= 0) return;
-    Rml::String amount = "\u2248 " + amount_text(r.worth / each);
+    // Too little to read in it ("≈ 0.00 div"): as priced.
+    double n = each > 0 ? r.worth / each : 0;
+    if (n < 0.005) return;
+    Rml::String amount = "\u2248 " + (n < 1 ? format("%.2f", n) : amount_text(n));
     r.icon = icons_get(unit.c_str()) ? unit : "";
     r.main = r.icon.empty() ? amount + " " + currency_short(unit) : amount;
     r.sub = unit == small_unit_id() ? "" : chaos_text(r.worth);
@@ -819,6 +823,7 @@ void OverlayUi::Impl::bind_model() {
         h.RegisterMember("conf_head", &UiPriceRow::conf_head);
         h.RegisterMember("conf_tip", &UiPriceRow::conf_tip);
         h.RegisterMember("trade", &UiPriceRow::trade);
+        h.RegisterMember("priced", &UiPriceRow::priced);
         h.RegisterMember("answer", &UiPriceRow::answer);
         h.RegisterMember("rule", &UiPriceRow::rule);
         h.RegisterMember("stale", &UiPriceRow::stale);
@@ -1089,10 +1094,13 @@ void OverlayUi::Impl::bind_model() {
         if (price_check) price_check->toggle_mirror();
     });
     // A click on a price: the trade estimate's searches again in the next
-    // currency; poe.ninja's are converted to it.
+    // currency; poe.ninja's are converted to the next one they're not priced
+    // in. Args: trade, pick, priced. An unidentified unique's candidate
+    // leaves the click to its row, which picks it.
     c.BindEventCallback("price_click", [this](Rml::DataModelHandle, Rml::Event& ev, const Rml::VariantList& args) {
-        bool trade = !args.empty() && args[0].Get<bool>();
-        if (price_check) trade ? price_check->cycle_currency() : price_check->cycle_price_unit();
+        if (args.size() < 3 || !price_check || args[1].Get<int>() >= 0) return;
+        if (args[0].Get<bool>()) price_check->cycle_currency();
+        else price_check->cycle_price_unit(args[2].Get<Rml::String>());
         ev.StopPropagation();
     });
     c.BindEventCallback("week_range", [this](Rml::DataModelHandle, Rml::Event& ev, const Rml::VariantList& args) {

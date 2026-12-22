@@ -166,7 +166,9 @@ public:
     // small unit, or divines from one up), or a currency id. A click on a
     // price moves it on (next_price_unit); it holds from check to check.
     const std::string& price_unit() const { return price_unit_; }
-    void cycle_price_unit();
+    // `priced`: the clicked price's own currency, which the cycle skips (it
+    // would show the same).
+    void cycle_price_unit(const std::string& priced);
     // Whether the rates line shows a mirror's too; a click on the line
     // toggles it, and it holds from check to check.
     bool show_mirror() const { return show_mirror_; }
