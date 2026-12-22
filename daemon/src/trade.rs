@@ -412,10 +412,18 @@ fn crafting_value_in(item: &Item, game: game::Game) -> bool {
     match game {
         game::Game::Poe1 => shared || (!jewel && ilvl >= 82),
         game::Game::Poe2 => {
-            // EE2's maxUsefulItemLevel: wands and staves top out at 81.
-            let max_useful = if matches!(item.class.as_str(), "Wands" | "Staves") { 81 } else { 82 };
-            shared || (!jewel && ilvl + 15 >= max_useful) || item.quality > 20 || exceptional(item)
+            shared || (!jewel && ilvl + 15 >= max_useful_ilvl(item, game)) || item.quality > 20 || exceptional(item)
         }
+    }
+}
+
+/// The item level past which a base rolls no better mods: 86 in PoE1 (like
+/// APT); in PoE2 82, or 81 for wands and staves (EE2's maxUsefulItemLevel).
+fn max_useful_ilvl(item: &Item, game: game::Game) -> u32 {
+    match game {
+        game::Game::Poe1 => 86,
+        game::Game::Poe2 if matches!(item.class.as_str(), "Wands" | "Staves") => 81,
+        game::Game::Poe2 => 82,
     }
 }
 
@@ -2514,14 +2522,15 @@ fn base_filters(item: &Item, data: &TradeData) -> Vec<Filter> {
         roll: None,
     };
     if let Some(ilvl) = item.item_level {
-        // Higher item levels don't add mod tiers (APT caps at 86). For a
-        // linked base without crafting value, it hardly matters.
-        let min = ilvl.min(86) as f64;
+        // Higher item levels don't add mod tiers. For a linked base without
+        // crafting value, it hardly matters.
+        let cap = max_useful_ilvl(item, game::current());
+        let min = ilvl.min(cap) as f64;
         filters.push(Filter {
             label: format!("Item level {ilvl}"),
             target: Target::Property("misc_filters", "ilvl"),
             min: Some(min),
-            slider: Some((min.min(60.0), 86.0)),
+            slider: Some((min.min(60.0), cap as f64)),
             draw_slider: true,
             step: 1.0,
             max_roll: false,
@@ -2556,8 +2565,12 @@ fn base_filters(item: &Item, data: &TradeData) -> Vec<Filter> {
             ModKind::Fractured => (true, Section::Fractured),
             ModKind::Enchant => (true, Section::Mod),
             ModKind::Implicit if implicits => (valuable, Section::Mod),
-            // A magic base's top-tier mods are part of its value.
-            ModKind::Explicit if item.rarity == "Magic" => (m.tier.is_some_and(|t| t <= 2), Section::Mod),
+            // A magic base's top-tier mods are part of its value (like APT).
+            // In PoE2 a fractured one's is its fractured mod, like EE2.
+            ModKind::Explicit if item.rarity == "Magic" => {
+                let fractured_poe2 = item.fractured_item && game::current() == game::Game::Poe2;
+                (!fractured_poe2 && m.tier.is_some_and(|t| t <= 2), Section::Mod)
+            }
             _ => continue,
         };
         filters.extend(mod_filter(m, data, local, on, section));
@@ -6418,6 +6431,9 @@ mod tests {
         assert!(!crafting_value_in(&low, Game::Poe2));
         let wand = Item { class: "Wands".into(), item_level: Some(66), rarity: "Magic".into(), ..low.clone() };
         assert!(crafting_value_in(&wand, Game::Poe2), "wands top out at 81");
+        assert_eq!(max_useful_ilvl(&item, Game::Poe2), 82);
+        assert_eq!(max_useful_ilvl(&wand, Game::Poe2), 81);
+        assert_eq!(max_useful_ilvl(&item, Game::Poe1), 86);
         let quality = Item { quality: 23, ..low.clone() };
         assert!(crafting_value_in(&quality, Game::Poe2));
 

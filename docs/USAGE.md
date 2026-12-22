@@ -377,7 +377,9 @@ Turn it off on the settings page's Hotkeys tab.
   item level 67 (66 for wands and staves), with more than 20% quality, or
   as an exceptional base, besides fractured items and magic jewels. A magic
   item's Base item search finds only magic items, so rares with the same
-  totals from several mods don't set its price.
+  totals from several mods don't set its price. Its item level is searched
+  up to 82 (81 for wands and staves), past which no better mods roll; on a
+  fractured magic item only the fractured mod starts ticked.
 - **Waystone check:** waystones open the map check, with its own marks for
   PoE2's waystone mods. Its settings tab is called "Waystone check".
 - **Runeshape Combinations:** the panel can't be copied, so with it open,
