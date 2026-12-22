@@ -321,9 +321,6 @@ struct Model {
     Rml::Vector<Rml::String> currency_icons;
     // The main currencies' exchange rates, under the title.
     Rml::Vector<UiRate> rates;
-    // A rate the line hides (a mirror's), shown faint: its name, and its
-    // icon id once that's in.
-    Rml::String rates_more, rates_more_icon;
     bool base_preset = false, preset_base = false;  // offered / active
     bool base_only = false, searched = false, stale = false;
     // The price card, and its source line when poe.ninja alone prices the item
@@ -1012,8 +1009,6 @@ void OverlayUi::Impl::bind_model() {
     c.Bind("currency_tip", &model.currency_tip);
     c.Bind("currency_icons", &model.currency_icons);
     c.Bind("rates", &model.rates);
-    c.Bind("rates_more", &model.rates_more);
-    c.Bind("rates_more_icon", &model.rates_more_icon);
     c.Bind("debug_lines", &model.debug_lines);
     c.Bind("can_switch", &model.can_switch);
     c.Bind("map_price", &model.map_price);
@@ -1700,14 +1695,7 @@ void OverlayUi::Impl::sync(PriceCheck& pc) {
         }
         bool mirror = pc.show_mirror() || (m.state == "prices" && m.rarity == "currency");
         for (const PriceReply::Rate& r : rates) {
-            if (r.amount <= 0 || !wanted_rate(r, mirror)) {
-                // Hidden: a faint mirror at the line's end says a click shows it.
-                if (r.currency == "mirror" && r.amount > 0) {
-                    m.rates_more = currency_short(r.currency);
-                    if (icons_get(r.currency)) m.rates_more_icon = r.currency;
-                }
-                continue;
-            }
+            if (r.amount <= 0 || !wanted_rate(r, mirror)) continue;
             UiRate u;
             u.amount = amount_text(r.amount);
             u.name = currency_short(r.currency);

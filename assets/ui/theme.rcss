@@ -85,13 +85,11 @@ body {
 .rates { display: flex; flex-wrap: wrap; justify-content: center; padding: 6dp 14dp; font-size: 13dp;
          color: $text-faint; border-bottom: 1dp $divider; }
 .rate { display: flex; align-items: center; margin: 0 7dp; white-space: nowrap; }
-.rate-icon { width: 17dp; height: 17dp; margin-left: 3dp; }
+.rate-icon { width: 21dp; height: 21dp; margin-left: 3dp; }
 .rate-name { margin-left: 3dp; }
 .rate-eq { margin: 0 4dp; }
 .rate-amount { color: $text-muted; }
 .rates { cursor: pointer; }
-.rate-more { opacity: 0.4; }
-.rates:hover .rate-more { opacity: 0.8; }
 
 .normal { color: $normal; }
 .magic { color: $magic; }

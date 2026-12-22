@@ -14,7 +14,7 @@
     </handle>
 
     <!-- poe.ninja's exchange rates of the orbs, "1 [div] = 380 [ex]", whatever
-         the item; a click shows or hides a mirror's (faint at the end when hidden). -->
+         the item; a click shows or hides a mirror's. -->
     <div class="rates" data-if="rates.size > 0 &amp;&amp; (state == 'prices' || state == 'trade')" data-event-click="toggle_mirror">
         <div class="rate" data-for="r : rates">
             <span>1</span>
@@ -24,10 +24,6 @@
             <span class="rate-amount">{{r.amount}}</span>
             <img class="rate-icon" data-if="r.unit_icon != ''" data-attr-src="'icon:' + r.unit_icon"/>
             <span class="rate-name" data-if="r.unit_icon == ''">{{r.unit_name}}</span>
-        </div>
-        <div class="rate rate-more" data-if="rates_more != ''">
-            <img class="rate-icon" data-if="rates_more_icon != ''" data-attr-src="'icon:' + rates_more_icon"/>
-            <span class="rate-name" data-if="rates_more_icon == ''">+ {{rates_more}}</span>
         </div>
     </div>
 

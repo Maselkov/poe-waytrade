@@ -93,7 +93,7 @@ days or the whole league, and again to go back.
 Under the item's name, the panel shows poe.ninja's exchange rates of the
 orbs, whatever the item: a Divine Orb in chaos (PoE2: in exalted and in
 chaos, and a Chaos Orb in exalted). Click the line to add a Mirror of
-Kalandra in divines (faint at its end until then), and again to hide it;
+Kalandra in divines, and again to hide it;
 a currency's own page always shows it.
 
 Click a price on the card to see it in another currency. poe.ninja's
