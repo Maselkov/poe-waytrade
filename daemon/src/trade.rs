@@ -378,7 +378,15 @@ pub fn base_preset_available(item: &Item) -> bool {
     let gear = category(item).is_some()
         && !matches!(
             class,
-            "Maps" | "Flasks" | "Tinctures" | "Life Flasks" | "Mana Flasks" | "Hybrid Flasks" | "Utility Flasks"
+            "Maps"
+                | "Waystones"
+                | "Relics"
+                | "Flasks"
+                | "Tinctures"
+                | "Life Flasks"
+                | "Mana Flasks"
+                | "Hybrid Flasks"
+                | "Utility Flasks"
         )
         && !is_tablet(item);
     if !gear {
@@ -2504,6 +2512,11 @@ fn imbued_filters(item: &Item, data: &TradeData) -> Vec<Filter> {
 }
 
 fn base_filters(item: &Item, data: &TradeData) -> Vec<Filter> {
+    base_filters_in(item, data, game::current())
+}
+
+fn base_filters_in(item: &Item, data: &TradeData, game: game::Game) -> Vec<Filter> {
+    let poe2 = game == game::Game::Poe2;
     let local = Local::of(item);
     let mut filters = Vec::new();
     let flag = |label: String, key: &'static str| Filter {
@@ -2521,10 +2534,13 @@ fn base_filters(item: &Item, data: &TradeData) -> Vec<Filter> {
         max: None,
         roll: None,
     };
-    if let Some(ilvl) = item.item_level {
+    // PoE2 jewels' mods don't depend on item level (EE2 leaves it out).
+    let jewel_poe2 = poe2 && item.class.contains("Jewel");
+    if let Some(ilvl) = item.item_level.filter(|_| !jewel_poe2) {
         // Higher item levels don't add mod tiers. For a linked base without
-        // crafting value, it hardly matters.
-        let cap = max_useful_ilvl(item, game::current());
+        // crafting value, it hardly matters; a charm's few mods hardly
+        // differ by it (unticked, like EE2).
+        let cap = max_useful_ilvl(item, game);
         let min = ilvl.min(cap) as f64;
         filters.push(Filter {
             label: format!("Item level {ilvl}"),
@@ -2534,12 +2550,32 @@ fn base_filters(item: &Item, data: &TradeData) -> Vec<Filter> {
             draw_slider: true,
             step: 1.0,
             max_roll: false,
-            default_on: crafting_value(item),
+            default_on: crafting_value_in(item, game) && item.class != "Charms",
             section: Section::Base,
             tier: None,
             increased: None,
             max: None,
             roll: Some(ilvl as f64),
+        });
+    }
+    // In PoE2 quality over 20 is part of a base's value (see
+    // `crafting_value`): ticked on white and magic items, like EE2.
+    if poe2 && item.quality > 20 {
+        let quality = item.quality as f64;
+        filters.push(Filter {
+            label: format!("Quality {}%", item.quality),
+            target: Target::Property("misc_filters", "quality"),
+            min: Some(quality),
+            slider: Some((20.0, quality.max(30.0))),
+            draw_slider: true,
+            step: 1.0,
+            max_roll: false,
+            default_on: matches!(item.rarity.as_str(), "Normal" | "Magic"),
+            section: Section::Base,
+            tier: None,
+            increased: None,
+            max: None,
+            roll: Some(quality),
         });
     }
     if item.fractured_item {
@@ -2556,7 +2592,7 @@ fn base_filters(item: &Item, data: &TradeData) -> Vec<Filter> {
     // Influenced and fractured bases' implicits vary too much to match; a
     // linked base without crafting value is worth its links, not its rolls.
     let implicits = item.influences.is_empty() && !item.fractured_item;
-    let valuable = crafting_value(item);
+    let valuable = crafting_value_in(item, game);
     for (i, m) in item.mods.iter().enumerate() {
         if picked.contains(&i) {
             continue;
@@ -2568,7 +2604,7 @@ fn base_filters(item: &Item, data: &TradeData) -> Vec<Filter> {
             // A magic base's top-tier mods are part of its value (like APT).
             // In PoE2 a fractured one's is its fractured mod, like EE2.
             ModKind::Explicit if item.rarity == "Magic" => {
-                let fractured_poe2 = item.fractured_item && game::current() == game::Game::Poe2;
+                let fractured_poe2 = item.fractured_item && poe2;
                 (!fractured_poe2 && m.tier.is_some_and(|t| t <= 2), Section::Mod)
             }
             _ => continue,
@@ -6442,6 +6478,42 @@ mod tests {
         assert_eq!(rarity_option(&item, Preset::Base, Game::Poe1), "nonunique");
         let rare = Item { rarity: "Rare".into(), ..item.clone() };
         assert_eq!(rarity_option(&rare, Preset::Base, Game::Poe2), "nonunique");
+    }
+
+    /// PoE2's Base item filters: quality over 20 searched, no item level for
+    /// jewels, unticked for charms; no Base item for waystones and relics.
+    #[test]
+    fn poe2_base_filters() {
+        use crate::game::Game;
+        let data = real_data();
+        let poe2 = |name: &str| {
+            let path = format!("{}/fixtures/poe2/items/{name}.txt", env!("CARGO_MANIFEST_DIR"));
+            crate::item::parse(&std::fs::read_to_string(path).unwrap()).unwrap()
+        };
+        let robe = crate::item::parse(
+            "Item Class: Body Armours\nRarity: Magic\nVile Robe\n--------\nQuality: +28% (augmented)\n--------\n\
+             Item Level: 40\n--------\n+30 to maximum Life\n",
+        )
+        .unwrap();
+        assert!(crafting_value_in(&robe, Game::Poe2));
+        let filters = base_filters_in(&robe, &data, Game::Poe2);
+        let quality = filters.iter().find(|f| f.label == "Quality 28%").expect("quality filter");
+        assert_eq!((quality.default_on, quality.min), (true, Some(28.0)));
+        assert_eq!(quality.target, Target::Property("misc_filters", "quality"));
+        let rare = Item { rarity: "Rare".into(), ..robe.clone() };
+        assert!(
+            !base_filters_in(&rare, &data, Game::Poe2).iter().find(|f| f.label == "Quality 28%").unwrap().default_on
+        );
+        assert!(base_filters_in(&robe, &data, Game::Poe1).iter().all(|f| !f.label.starts_with("Quality")));
+
+        let charm = poe2("charm-magic");
+        let ilvl = base_filters_in(&charm, &data, Game::Poe2).into_iter().find(|f| f.label.starts_with("Item level"));
+        assert_eq!(ilvl.map(|f| f.default_on), Some(false));
+        let jewel = Item { class: "Jewels".into(), ..charm.clone() };
+        assert!(base_filters_in(&jewel, &data, Game::Poe2).iter().all(|f| !f.label.starts_with("Item level")));
+
+        assert!(!base_preset_available(&poe2("waystone-rare")));
+        assert!(!base_preset_available(&poe2("relic-magic")));
     }
 
     /// An exceptional base (more rune sockets than its class gets) has
