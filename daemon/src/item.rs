@@ -62,6 +62,7 @@ pub struct Item {
     /// Weapon properties: average damage per hit by type, attacks per second.
     pub physical_damage: Option<f64>,
     pub elemental_damage: f64,
+    pub chaos_damage: f64,
     pub attacks_per_second: Option<f64>,
     /// "Critical Strike Chance: 6.50%" (PoE2: "Critical Hit Chance"), in
     /// percent.
@@ -637,6 +638,8 @@ pub fn parse(text: &str) -> Option<Item> {
             .or_else(|| line.strip_prefix("Lightning Damage: "))
         {
             item.elemental_damage += average_damage(v);
+        } else if let Some(v) = line.strip_prefix("Chaos Damage: ") {
+            item.chaos_damage = average_damage(v);
         } else if let Some(v) = line.strip_prefix("Attacks per Second: ") {
             item.attacks_per_second = v.trim_end_matches(" (augmented)").parse().ok();
         } else if let Some(v) = line.strip_prefix("Armour: ") {
@@ -1059,6 +1062,11 @@ pub(crate) mod tests {
         assert_eq!(item.physical_damage, Some(150.0));
         assert_eq!(item.elemental_damage, 25.0);
         assert_eq!(item.attacks_per_second, Some(1.3));
+        let item = parse(
+            &text.replace("Elemental Damage: 10-20 (augmented), 5-15 (augmented)", "Chaos Damage: 1-59 (augmented)"),
+        )
+        .unwrap();
+        assert_eq!((item.elemental_damage, item.chaos_damage), (0.0, 30.0));
     }
 
     #[test]
