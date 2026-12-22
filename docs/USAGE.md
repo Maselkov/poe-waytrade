@@ -192,8 +192,8 @@ in-person sellers, or any listing), and only listings priced in **chaos or
 divines** (PoE2: exalted or divines), since odd currencies are mostly bait.
 Click the listings' **Price** header to cycle the currency: chaos or
 divines, chaos only, divines only, any (PoE2: exalted or divines, exalted
-only, divines only, chaos only, any). It searches again, and the choice is
-kept for the next searches.
+only, divines only, chaos only, any). It searches again once you stop
+clicking, and the choice is kept for the next searches.
 
 The results show:
 

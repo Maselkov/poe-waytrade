@@ -26,6 +26,8 @@ constexpr auto kClipboardSaveWait = std::chrono::milliseconds(150);
 constexpr float kQuickCloseDistance = 40.0f;
 // A pinned panel closes once the pointer has been off it this long.
 constexpr auto kPinnedLeaveGrace = std::chrono::milliseconds(250);
+// A click on the listings' currency searches this long after the last one.
+constexpr auto kCurrencyDelay = std::chrono::milliseconds(600);
 
 // The item text with a name line, as the game copies an identified unique:
 // an unidentified one whose art matched is then checked (and searched) by
@@ -295,6 +297,7 @@ void PriceCheck::update(WaylandInput& input, Clock::time_point now, int frame_he
         outbox_.pop_front();
     }
     poll_history();
+    poll_currency_search(now);
     if (icon_client_.poll(&reply)) {
         if (reply.status == "ok" && !reply.png.empty()) {
             icons_put(icon_pending_, base64_decode(reply.png));
@@ -953,7 +956,19 @@ void PriceCheck::toggle_unidentified() {
 void PriceCheck::cycle_currency() {
     if (!reply_ || reply_->status != "trade" || !reply_->searched || daemon_.busy()) return;
     reply_->currency = next_currency(reply_->currency);
-    search();
+    currency_search_at_ = Clock::now() + kCurrencyDelay;
+    currency_check_ = check_id_;
+    changed();
+}
+
+// Waits while the panel is hidden, shows the item's map check, or a filter
+// is being typed in; another item, or its filters started over, drops it.
+void PriceCheck::poll_currency_search(Clock::time_point now) {
+    if (!currency_search_at_) return;
+    if (currency_check_ != check_id_) return currency_search_at_.reset();
+    if (now < *currency_search_at_ || !visible_ || edit_ || daemon_.busy() || !reply_ || reply_->status != "trade") return;
+    currency_search_at_.reset();
+    if (reply_->searched) search();
 }
 
 void PriceCheck::cycle_price_unit(const std::string& priced) {
@@ -972,6 +987,7 @@ std::vector<TradeFilter> PriceCheck::enabled_filters() const {
 void PriceCheck::search() {
     apply_edit();
     if (!reply_ || reply_->status != "trade" || daemon_.busy()) return;
+    currency_search_at_.reset();  // this is it
     std::vector<TradeFilter> enabled = enabled_filters();
     status_.clear();
     daemon_.request_trade(enabled, reply_->base_only, reply_->corrupted, reply_->preset, reply_->listing_status,

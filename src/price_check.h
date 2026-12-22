@@ -158,7 +158,8 @@ public:
     void toggle_six_link();   // 6-linked only <-> any links
     void toggle_unidentified();  // unidentified only <-> any (an unidentified item's)
     // The listings' currency, to the next choice (next_currency): the
-    // listings' "Price" header. Searches again; the daemon keeps it as the
+    // listings' "Price" header. Searches again once the clicks stop, so that
+    // clicking past a choice costs no request; the daemon keeps it as the
     // next searches' default.
     void cycle_currency();
     // Which currency the price card shows its prices in: "" (as priced: the
@@ -297,6 +298,9 @@ private:
     float anchor_x_ = 0, anchor_y_ = 0;
     bool visible_ = false;
     bool stale_ = false;
+    // cycle_currency's search: when, and the check_id_ it's for.
+    std::optional<Clock::time_point> currency_search_at_;
+    uint64_t currency_check_ = 0;
     bool demo_ = false;  // POE_WAYTRADE_DEMO_ITEM: stays open for design work
     // When the pointer left a pinned panel; it closes once that's long enough
     // ago, so slipping over the edge or the panel resizing doesn't close it.
@@ -356,6 +360,7 @@ private:
     int demo_range_clicks_ = 0;  // POE_WAYTRADE_DEMO_RANGE
     void advance_week_range();
     void poll_history();
+    void poll_currency_search(Clock::time_point now);
 
     // Checks the item again as the unique `name` (a name line added to its text).
     void check_as(const std::string& name);
