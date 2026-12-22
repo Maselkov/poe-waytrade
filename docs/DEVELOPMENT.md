@@ -182,6 +182,11 @@ an item to an image, in a nested, invisible KWin with its own daemon, using
 `POE_WAYTRADE_DEMO_ITEM` and `POE_WAYTRADE_SNAPSHOT`. Pass a copy of an older
 `assets/` as `ui dir` for a before/after comparison.
 
+Both scripts here run their KWin on a private D-Bus session that starts no
+services (`tests/private-bus.conf`) and without your desktop's display, so no
+KWallet or portal prompt can appear on your screen, and at a low priority.
+Start any new script that nests a KWin the same way.
+
 `tests/clipboard-kwin.sh [text|image]` uses `POE_WAYTRADE_TEST_COPY` in a
 nested, invisible KWin to check that the clipboard is restored.
 `tests/clipboard-kwin.sh roller` checks that the map roller's Copy puts its

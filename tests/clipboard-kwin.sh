@@ -13,7 +13,12 @@
 # frames.
 set -eu
 if [ -z "${WAYTRADE_IN_DBUS:-}" ]; then
-    WAYTRADE_IN_DBUS=1 exec dbus-run-session -- "$0" "$@"
+    # Keep off the real desktop: no way to open a window on it, no services
+    # started on the private bus (private-bus.conf), and a lower priority.
+    # --no-new-privs drops KWin's file capability (cap_sys_nice), or the
+    # nested one would run at realtime priority like the real one.
+    WAYTRADE_IN_DBUS=1 exec env -u DISPLAY -u WAYLAND_DISPLAY setpriv --no-new-privs nice -n 10 \
+        dbus-run-session --config-file="$(dirname "$0")/private-bus.conf" -- "$0" "$@"
 fi
 mode=${1:-text}
 repo=$(cd "$(dirname "$0")/.." && pwd)
