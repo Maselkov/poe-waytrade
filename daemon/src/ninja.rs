@@ -334,6 +334,29 @@ impl PriceDb {
         chaos * self.divine_rate
     }
 
+    /// The main currencies' exchange rates, for the price panel's header:
+    /// (currency, amount, unit), "one Divine Orb is 380 exalted". `small`:
+    /// the game's small unit's trade id. A Divine Orb in the small unit, a
+    /// Chaos Orb too where it isn't the small unit (PoE2), and a Mirror of
+    /// Kalandra in divines; each only once poe.ninja has it.
+    pub fn rates(&self, small: &'static str) -> Vec<(&'static str, f64, &'static str)> {
+        let mut out = Vec::new();
+        if self.divine_rate > 0.0 {
+            out.push(("divine", 1.0 / self.divine_rate, small));
+        }
+        if small != "chaos"
+            && let Some(&chaos) = self.exchange.get("Chaos Orb")
+        {
+            out.push(("chaos", chaos, small));
+        }
+        if self.divine_rate > 0.0
+            && let Some(&mirror) = self.exchange.get("Mirror of Kalandra")
+        {
+            out.push(("mirror", self.to_divine(mirror), "divine"));
+        }
+        out
+    }
+
     /// `kind`: the poe.ninja type the overview is of ("Currency").
     /// `small`: the game's small unit, the values' unit here.
     fn add_exchange(&mut self, kind: &str, ov: ExchangeOverview, small: &str) {
@@ -831,6 +854,10 @@ pub(crate) mod tests {
         assert!((db.exchange["Divine Orb"] - per_divine).abs() < 0.01 * per_divine);
         assert!((db.to_divine(db.exchange["Divine Orb"]) - 1.0).abs() < 0.01);
         assert!(db.exchange["Chaos Orb"] > db.exchange["Exalted Orb"]);
+        let rates = db.rates("exalted");
+        assert_eq!(rates[0].0, "divine");
+        assert!((rates[0].1 - db.exchange["Divine Orb"]).abs() < 0.01 * rates[0].1);
+        assert_eq!(rates[1], ("chaos", db.exchange["Chaos Orb"], "exalted"), "PoE2's chaos, in exalted");
     }
 
     #[test]
@@ -854,6 +881,10 @@ pub(crate) mod tests {
         let divine = db.exchange["Divine Orb"];
         assert!((db.to_divine(divine) - 1.0).abs() < 0.05, "a divine is {} divines", db.to_divine(divine));
         assert!(db.exchange["Mirror of Kalandra"] > divine);
+        let rates = db.rates("chaos");
+        assert_eq!(rates.iter().map(|r| (r.0, r.2)).collect::<Vec<_>>(), [("divine", "chaos"), ("mirror", "divine")]);
+        assert!((rates[0].1 - divine).abs() < 0.05 * divine, "a divine is {}c", rates[0].1);
+        assert!((rates[1].1 - db.to_divine(db.exchange["Mirror of Kalandra"])).abs() < 1e-9);
     }
 
     #[test]

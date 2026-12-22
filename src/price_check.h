@@ -157,10 +157,18 @@ public:
     void toggle_corrupted();  // the item's own state <-> any
     void toggle_six_link();   // 6-linked only <-> any links
     void toggle_unidentified();  // unidentified only <-> any (an unidentified item's)
-    // Listings in chaos or divines only (PoE2: exalted) <-> any currency:
-    // the listings' "Price" header. Searches again; the daemon keeps it as
-    // the next searches' default.
-    void toggle_orbs_only();
+    // The listings' currency, to the next choice (next_currency) or the one
+    // before: the listings' "Price" header. Searches again once the clicks stop, so that
+    // clicking past a choice costs no request; the daemon keeps
+    // orbs and any as the next items' default.
+    void cycle_currency(bool backward);
+    // Which currency the price card shows its prices in: "" (as priced: the
+    // small unit, or divines from one up), or a currency id. A click on a
+    // price moves it on (next_price_unit); it holds from check to check.
+    const std::string& price_unit() const { return price_unit_; }
+    // `priced`: the clicked price's own currency, which the cycle skips (it
+    // would show the same).
+    void cycle_price_unit(const std::string& priced);
     // An unidentified unique's list of candidates: check the item as the
     // unique of the price at this index (its trade search, like an
     // identified one's). Locks the panel, since you're using it.
@@ -290,6 +298,9 @@ private:
     float anchor_x_ = 0, anchor_y_ = 0;
     bool visible_ = false;
     bool stale_ = false;
+    // cycle_currency's search: when, and the check_id_ it's for.
+    std::optional<Clock::time_point> currency_search_at_;
+    uint64_t currency_check_ = 0;
     bool demo_ = false;  // POE_WAYTRADE_DEMO_ITEM: stays open for design work
     // When the pointer left a pinned panel; it closes once that's long enough
     // ago, so slipping over the edge or the panel resizing doesn't close it.
@@ -343,11 +354,13 @@ private:
     std::string history_ref_, history_pending_;
     std::optional<PriceHistory> history_;
     int week_range_ = 0;
+    std::string price_unit_;
     uint64_t week_check_ = 0;  // the check_id_ week_range_ was set for
     bool advance_on_history_ = false;
     int demo_range_clicks_ = 0;  // POE_WAYTRADE_DEMO_RANGE
     void advance_week_range();
     void poll_history();
+    void poll_currency_search(Clock::time_point now);
 
     // Checks the item again as the unique `name` (a name line added to its text).
     void check_as(const std::string& name);

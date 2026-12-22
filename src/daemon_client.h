@@ -121,6 +121,13 @@ struct PriceReply {
     std::string title;
     std::string league;
     int age_minutes = -1;
+    // The main currencies' exchange rates: one `currency` is `amount` of
+    // `unit` (trade ids: "divine", 380, "exalted").
+    struct Rate {
+        std::string currency, unit;
+        double amount = 0;
+    };
+    std::vector<Rate> rates;
     std::vector<PriceLine> prices;
     // An unidentified unique whose base has uniques with different art: its
     // size in cells, for MATCHART (0: nothing to tell apart).
@@ -149,7 +156,9 @@ struct PriceReply {
     bool six_link = false;          // search 6-linked items only
     bool unidentified_offered = false;  // an unidentified item: the panel shows its chip
     bool unidentified = false;          // search unidentified items only
-    bool orbs_only = true;  // only listings in the small unit or divines
+    // Which currencies listings may be priced in: orbs (the small unit or
+    // divines) | small | divine | chaos (PoE2) | any
+    std::string currency = "orbs";
     bool searched = false;
     // status "map"
     std::string subtitle;
@@ -215,18 +224,18 @@ public:
     // `enabled`: the filters to search with, by index, with their min/max.
     void request_trade(const std::vector<TradeFilter>& enabled, bool base_only,
                        const std::string& corrupted, const std::string& preset,
-                       const std::string& listing_status, bool six_link, bool unidentified, bool orbs_only,
+                       const std::string& listing_status, bool six_link, bool unidentified, const std::string& currency,
                        const std::string& item_text) {
         start("TRADE\n" + trade_body(enabled, base_only, corrupted, preset, listing_status, six_link, unidentified,
-                                     orbs_only, item_text));
+                                     currency, item_text));
     }
     // Open the same search on the trade site in the user's browser, without
     // searching.
     void open_trade(const std::vector<TradeFilter>& enabled, bool base_only, const std::string& corrupted,
                     const std::string& preset, const std::string& listing_status, bool six_link, bool unidentified,
-                    bool orbs_only, const std::string& item_text) {
+                    const std::string& currency, const std::string& item_text) {
         start("TRADEOPEN\n" + trade_body(enabled, base_only, corrupted, preset, listing_status, six_link,
-                                         unidentified, orbs_only, item_text));
+                                         unidentified, currency, item_text));
     }
     // Trade filters for a preset (normal | base), without searching.
     void request_prepare(const std::string& preset, const std::string& item_text) {
@@ -247,7 +256,7 @@ private:
     static std::string trade_body(const std::vector<TradeFilter>& enabled, bool base_only,
                                   const std::string& corrupted, const std::string& preset,
                                   const std::string& listing_status, bool six_link, bool unidentified,
-                                  bool orbs_only, const std::string& item_text);
+                                  const std::string& currency, const std::string& item_text);
     void start(const std::string& body);
     bool fail(PriceReply* out, const std::string& message);
     void close_socket();

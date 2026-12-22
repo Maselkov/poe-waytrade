@@ -90,6 +90,17 @@ low-confidence price, is drawn dashed; one with fewer than three days
 gets no graph. Click the change under the large graph to see the last 30
 days or the whole league, and again to go back.
 
+Hover a price, on the card or in the listings, for what it's worth in the
+other currencies, and poe.ninja's exchange rates: a Divine Orb in chaos
+(PoE2: in exalted and in chaos, and a Chaos Orb in exalted), and a Mirror of
+Kalandra in divines for an item worth a tenth of one or more. A currency's
+own page shows them all under its name.
+
+Click poe.ninja's price on the card to see it in another currency, converted
+by those rates ("≈ 4.8 chaos"): as priced, then in the small unit, PoE2's
+chaos, and divines; the choice holds for the next checks. For what sellers
+ask in another currency, click the listings' "Price" header (see below).
+
 ## Trade search
 
 Rare and magic items, identified uniques (alongside their poe.ninja price,
@@ -178,8 +189,11 @@ against GGG's rate limit. By default a search counts only **instant
 buyout** listings, which can't be price-fixed (the settings can add
 in-person sellers, or any listing), and only listings priced in **chaos or
 divines** (PoE2: exalted or divines), since odd currencies are mostly bait.
-Click the listings' **Price** header to switch to any currency; the choice
-is kept.
+Click the listings' **Price** header to cycle the currency: chaos or
+divines, chaos only, divines only, any (PoE2: exalted or divines, exalted
+only, divines only, chaos only, any); right-click goes back. It searches
+again once you stop clicking. A single currency is for this item only, since the next one may
+have no fair listings in it; the other choices are kept for the next items.
 
 The results show:
 

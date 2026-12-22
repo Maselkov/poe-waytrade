@@ -26,6 +26,8 @@ constexpr auto kClipboardSaveWait = std::chrono::milliseconds(150);
 constexpr float kQuickCloseDistance = 40.0f;
 // A pinned panel closes once the pointer has been off it this long.
 constexpr auto kPinnedLeaveGrace = std::chrono::milliseconds(250);
+// A click on the listings' currency searches this long after the last one.
+constexpr auto kCurrencyDelay = std::chrono::milliseconds(600);
 
 // The item text with a name line, as the game copies an identified unique:
 // an unidentified one whose art matched is then checked (and searched) by
@@ -194,6 +196,10 @@ void PriceCheck::update(WaylandInput& input, Clock::time_point now, int frame_he
             status_ = reply.message;
         } else {
             if (edit_) end_edit(false);
+            // The same item's other preset: its listings' currency stays, as
+            // the daemon may not keep it (cycle_currency).
+            if (reply_ && reply_->status == "trade" && reply.status == "trade" && !reply.searched)
+                reply.currency = reply_->currency;
             reply_ = std::move(reply);
             stale_ = false;
             request_icons();
@@ -295,6 +301,7 @@ void PriceCheck::update(WaylandInput& input, Clock::time_point now, int frame_he
         outbox_.pop_front();
     }
     poll_history();
+    poll_currency_search(now);
     if (icon_client_.poll(&reply)) {
         if (reply.status == "ok" && !reply.png.empty()) {
             icons_put(icon_pending_, base64_decode(reply.png));
@@ -830,9 +837,10 @@ void PriceCheck::request_icons() {
     // poe.ninja prices: their own card, or the one on a unique's trade panel
     for (const PriceLine& p : reply_->prices) want(price_icon(p), price_icon(p));
     for (const TradeListing& l : reply_->listings) want(l.currency_id, l.currency_id);
-    // The listings' "Price" header names the two currencies it keeps to.
+    for (const PriceReply::Rate& r : reply_->rates) want(r.currency, r.currency), want(r.unit, r.unit);
+    // The listings' "Price" header names the currencies it keeps to.
     if (reply_->status == "trade" && reply_->searched)
-        for (const char* id : {small_unit_id(), "divine"}) want(id, id);
+        for (const char* id : {small_unit_id(), "divine", "chaos"}) want(id, id);
     // Listed items' images, and the socket sprite sheet, for their previews:
     // after the prices' icons.
     for (const TradeListing& l : reply_->listings)
@@ -949,10 +957,28 @@ void PriceCheck::toggle_unidentified() {
     changed();
 }
 
-void PriceCheck::toggle_orbs_only() {
+void PriceCheck::cycle_currency(bool backward) {
     if (!reply_ || reply_->status != "trade" || !reply_->searched || daemon_.busy()) return;
-    reply_->orbs_only = !reply_->orbs_only;
-    search();
+    reply_->currency = backward ? prev_currency(reply_->currency) : next_currency(reply_->currency);
+    currency_search_at_ = Clock::now() + kCurrencyDelay;
+    currency_check_ = check_id_;
+    changed();
+}
+
+// Waits while the panel is hidden, shows the item's map check, or a filter
+// is being typed in; another item, or its filters started over, drops it.
+void PriceCheck::poll_currency_search(Clock::time_point now) {
+    if (!currency_search_at_) return;
+    if (currency_check_ != check_id_) return currency_search_at_.reset();
+    if (now < *currency_search_at_ || !visible_ || edit_ || daemon_.busy() || !reply_ || reply_->status != "trade") return;
+    currency_search_at_.reset();
+    if (reply_->searched) search();
+}
+
+void PriceCheck::cycle_price_unit(const std::string& priced) {
+    price_unit_ = next_price_unit(price_unit_);
+    if (price_unit_ == priced) price_unit_ = next_price_unit(price_unit_);
+    changed();
 }
 
 std::vector<TradeFilter> PriceCheck::enabled_filters() const {
@@ -965,10 +991,11 @@ std::vector<TradeFilter> PriceCheck::enabled_filters() const {
 void PriceCheck::search() {
     apply_edit();
     if (!reply_ || reply_->status != "trade" || daemon_.busy()) return;
+    currency_search_at_.reset();  // this is it
     std::vector<TradeFilter> enabled = enabled_filters();
     status_.clear();
     daemon_.request_trade(enabled, reply_->base_only, reply_->corrupted, reply_->preset, reply_->listing_status,
-                          reply_->six_link, reply_->unidentified, reply_->orbs_only, item_text_);
+                          reply_->six_link, reply_->unidentified, reply_->currency, item_text_);
     changed();
 }
 
@@ -998,5 +1025,5 @@ void PriceCheck::open_trade() {
     apply_edit();
     if (!reply_ || reply_->status != "trade") return;
     opener_.open_trade(enabled_filters(), reply_->base_only, reply_->corrupted, reply_->preset, reply_->listing_status,
-                       reply_->six_link, reply_->unidentified, reply_->orbs_only, item_text_);
+                       reply_->six_link, reply_->unidentified, reply_->currency, item_text_);
 }

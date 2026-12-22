@@ -81,6 +81,35 @@ body {
 .title { font-family: Cinzel; font-size: 17dp; letter-spacing: 0.5dp; }
 .base { font-family: Cinzel; font-size: 13dp; }
 .subtitle { font-size: 11dp; color: $text-muted; margin-top: 3dp; }
+/* The main currencies' exchange rates, a quiet line under a currency's title. */
+.rates { display: flex; flex-wrap: wrap; justify-content: center; padding: 6dp 14dp; font-size: 13dp;
+         color: $text-faint; border-bottom: 1dp $divider; }
+.rate { display: flex; align-items: center; margin: 0 7dp; white-space: nowrap; }
+.rate-icon { width: 21dp; height: 21dp; margin-left: 3dp; }
+.rate-name { margin-left: 3dp; }
+.rate-eq { margin: 0 4dp; }
+.rate-amount { color: $text-muted; }
+/* The same rates on any other item, on hover over a price, under its worth
+   in the other currencies. The width is
+   set: an absolute box gets no wider than the price. Like the other tips, it
+   ignores the mouse: moving onto it would keep it open over what's under it. */
+.rate-hover { position: relative; display: flex; align-items: center; }
+.rate-tip { display: none; position: absolute; right: -10dp; bottom: 100%; margin-bottom: 2dp; width: 150dp;
+            padding: 4dp 7dp; background-color: $chip; border: 1dp $panel-border; border-radius: 6dp;
+            font-size: 13dp; font-weight: normal; color: $text-muted; z-index: 10;
+            pointer-events: none; }
+.rate-tip .rate { margin: 1dp 0; }
+.rate-tip .rate-icon { width: 18dp; height: 18dp; }
+/* The price's worth in the other currencies, on one line: the tip opens
+   upwards, and a taller one would leave the screen with the panel at its
+   top (16dp from it), for an item worth a mirror's rate too. */
+.rate-values { display: flex; flex-wrap: wrap; align-items: center; margin-bottom: 2dp; padding-bottom: 2dp;
+               border-bottom: 1dp $panel-border; }
+.rate-values .rate-eq { margin-left: 0; }
+.rate-tip .rate-values .rate { margin-right: 8dp; }
+.rate-tip .rate-amount { color: $text; }
+.listing .rate-tip { right: auto; left: -10dp; }
+.rate-hover:hover .rate-tip { display: block; }
 
 .normal { color: $normal; }
 .magic { color: $magic; }
@@ -209,6 +238,7 @@ body {
 .pr-text { flex: 1; min-width: 0; margin-right: 10dp; }
 .pr-label { color: $text-muted; }
 .pr-value { display: flex; align-items: center; flex-shrink: 0; }
+.pr-value.converts { cursor: pointer; }
 .pr-amount { font-size: 14dp; font-weight: 500; color: $price; }
 /* Every row's icon centred in one column, whatever its size, and a little
    lower than the line box's middle: digits sit low in Inter's line box. */
@@ -229,7 +259,7 @@ body {
 .conf.medium { color: $caution; border-color: $caution; }
 .conf-tip { display: none; position: absolute; right: -10dp; bottom: 100%; margin-bottom: 7dp; width: 220dp;
             padding: 7dp 10dp; border: 1dp; border-radius: 8dp; color: $text; font-size: 11dp;
-            font-weight: normal; text-align: left; z-index: 10; }
+            font-weight: normal; text-align: left; z-index: 10; pointer-events: none; }
 .conf.low .conf-tip { background-color: $danger-bg; border-color: $danger; }
 .conf.medium .conf-tip { background-color: $caution-bg; border-color: $caution; }
 .conf-head { font-weight: bold; }
@@ -328,7 +358,7 @@ sparkline { display: block; color: $mod; }
 .results { border-top: 1dp $divider; padding: 8dp 14dp 12dp; }
 /* The listings as a table: price, a gem's level and quality, what each has
    of the searched filters (three at most), how many, and when listed. */
-.list-head { display: flex; align-items: center; padding: 0 0 3dp; font-size: 10dp; color: $text-faint; }
+.list-head { position: relative; display: flex; align-items: center; padding: 0 0 3dp; font-size: 10dp; color: $text-faint; }
 .listing { display: flex; align-items: center; padding: 5dp 0; border-top: 1dp #1a1d23; }
 .amount { flex: 1; min-width: 0; display: flex; align-items: center; }
 .col { flex-shrink: 0; width: 48dp; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -340,6 +370,7 @@ sparkline { display: block; color: $mod; }
 /* A cut name in full, over the header, on hover. */
 .col-full {
     display: none;
+    pointer-events: none;
     position: absolute;
     right: 0;
     bottom: 100%;
@@ -352,9 +383,13 @@ sparkline { display: block; color: $mod; }
     color: $text;
 }
 .head-col:hover .col-full { display: block; }
-/* The "Price" header switches the listings between the small unit and
-   divines only (their icons) and any currency. */
-.price-head { position: relative; display: flex; align-items: center; cursor: pointer; }
+/* The "Price" header cycles the listings' currency: the small unit or
+   divines, either alone, PoE2's chaos, any (the icons of those it keeps to). */
+/* Not positioned: its hover text is placed in .list-head, as an absolute box
+   gets no wider than the one it's in, and the text ran out of its border.
+   As high with no icon (any currency) as with one, or the listings shift;
+   as wide as with two, or clicks on an icon stop landing once it's gone. */
+.price-head { display: flex; height: 13dp; min-width: 58dp; align-items: center; cursor: pointer; }
 .price-head:hover { color: $text-muted; }
 .price-head .col-full { right: auto; left: 0; }
 .price-head:hover .col-full { display: block; }

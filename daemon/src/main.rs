@@ -20,6 +20,10 @@
 //!              HISTORY ("item:<type>:<id>", "exchange:<type>:<details>")
 //!     league   <name>
 //!     age      <minutes since prices were fetched>
+//!     rate     <currency id> <amount> <unit currency id>   (0+, the main
+//!              currencies' exchange rates: "rate divine 380 exalted" is
+//!              one Divine Orb for 380 Exalted Orbs; also sent with status
+//!              trade, once prices are loaded)
 //!     art      <width> <height>   (an unidentified unique whose base has
 //!              uniques with different art: MATCHART can tell which it is;
 //!              its size in cells)
@@ -114,8 +118,10 @@
 //!     option   six_link <1|0>   (only 6-linked items; sent for a 6-link only)
 //!     option   unidentified <1|0>   (only unidentified items; sent for an
 //!                                   unidentified item only)
-//!     option   orbs_only <1|0>   (only listings in chaos or divines; PoE2:
-//!                                exalted or divines)
+//!     option   currency <orbs|small|divine|chaos|any>   (which currencies
+//!              listings may be priced in: orbs is chaos or divines, PoE2's
+//!              exalted or divines; small is chaos, PoE2's exalted; chaos is
+//!              PoE2's only)
 //!     searched <1|0>
 //!   and, once searched:
 //!     summary  <amount> <currency name> <currency id> <chaos|""> <range>
@@ -135,9 +141,10 @@
 //!             "base" or "category" + "\n" + any|no|yes + "\n" +
 //!             normal|base (preset) + "\n" + instant|available|any (status)
 //!             + "\n" + "6" (6-linked only) or "any" + "\n" + "unid"
-//!             (unidentified only) or "any" + "\n" + "orbs" (chaos or
-//!             divine listings only, kept as the next searches' default) or
-//!             "any" + "\n" + item text: search with those filters and options.
+//!             (unidentified only) or "any" + "\n" + the listings' currency
+//!             (as "option currency"; orbs and any are kept as the
+//!             next items' default)
+//!             + "\n" + item text: search with those filters and options.
 //!   request:  "TRADEOPEN\n" + the same as "TRADE": opens that search on
 //!             the trade site in the browser (the query in its address,
 //!             unticked filters there unticked), without searching.
@@ -512,11 +519,11 @@ fn handle(state: &State, mut stream: UnixStream) -> io::Result<()> {
         respond(state, text, None, trade::Preset::parse(preset))
     } else if let Some(rest) = request.strip_prefix("TRADE\n") {
         let (search, text) = trade_request(rest);
-        remember_orbs_only(state, search.options.orbs_only);
+        remember_currency(state, search.options.currency);
         respond(state, text, Some(&search), search.options.preset)
     } else if let Some(rest) = request.strip_prefix("TRADEOPEN\n") {
         let (search, text) = trade_request(rest);
-        remember_orbs_only(state, search.options.orbs_only);
+        remember_currency(state, search.options.currency);
         open_trade_search(state, &search, text)
     } else if let Some(rest) = request.strip_prefix("MATCHART\n") {
         match_art(state, rest)
@@ -618,10 +625,11 @@ fn settings_reply(state: &State) -> String {
     out
 }
 
-/// The listings' currency switch is kept as the next searches' default.
-fn remember_orbs_only(state: &State, on: bool) {
-    if state.settings.lock().unwrap().orbs_only != on {
-        change_settings(state, &format!("orbs_only\t{}\n", if on { "on" } else { "off" }));
+/// The listings' currency switch is kept as the next items' default, but
+/// for the choices that are about one item (Currency::is_kept).
+fn remember_currency(state: &State, currency: trade::Currency) {
+    if currency.is_kept() && state.settings.lock().unwrap().currency != currency.as_str() {
+        change_settings(state, &format!("currency\t{}\n", currency.as_str()));
     }
 }
 
@@ -816,7 +824,7 @@ fn map_roll(state: &State, rest: &str) -> String {
 /// A "TRADE" or "TRADEOPEN" request's filters and options, and its item text.
 fn trade_request(rest: &str) -> (TradeRequest, &str) {
     let mut parts = rest.splitn(9, '\n');
-    let (indices, base, corrupted, preset, status, links, identified, orbs, text) = (
+    let (indices, base, corrupted, preset, status, links, identified, currency, text) = (
         parts.next().unwrap_or(""),
         parts.next().unwrap_or(""),
         parts.next().unwrap_or(""),
@@ -845,7 +853,7 @@ fn trade_request(rest: &str) -> (TradeRequest, &str) {
             status: trade::Status::parse(status),
             six_link: links == "6",
             unidentified: identified == "unid",
-            orbs_only: orbs == "orbs",
+            currency: trade::Currency::parse(currency).unwrap_or(trade::Currency::Any),
         },
     };
     (search, text)
@@ -964,7 +972,7 @@ fn trade_response(
     if item.unidentified {
         let _ = writeln!(out, "option\tunidentified\t{}", options.unidentified as u8);
     }
-    let _ = writeln!(out, "option\torbs_only\t{}", options.orbs_only as u8);
+    let _ = writeln!(out, "option\tcurrency\t{}", options.currency.as_str());
 
     let Some(search) = search else {
         let _ = writeln!(out, "searched\t0");
@@ -1033,6 +1041,7 @@ fn respond(state: &State, text: &str, trade_search: Option<&TradeRequest>, prese
         let mut out = trade_response(state, &item, None, preset, db.as_deref());
         if let Some(db) = &db {
             write_base_prices(&mut out, db, &item);
+            write_rates(&mut out, db);
         }
         return out;
     }
@@ -1088,6 +1097,7 @@ fn respond(state: &State, text: &str, trade_search: Option<&TradeRequest>, prese
     }
     let _ = writeln!(out, "league\t{}", clean(&db.league));
     let _ = writeln!(out, "age\t{}", db.fetched_at.elapsed().as_secs() / 60);
+    write_rates(&mut out, &db);
     out
 }
 
@@ -1186,7 +1196,15 @@ fn match_art(state: &State, request: &str) -> String {
     }
     let _ = writeln!(out, "league\t{}", clean(&db.league));
     let _ = writeln!(out, "age\t{}", db.fetched_at.elapsed().as_secs() / 60);
+    write_rates(&mut out, &db);
     out
+}
+
+/// "rate" lines: the main currencies' exchange rates (ninja::PriceDb::rates).
+fn write_rates(out: &mut String, db: &ninja::PriceDb) {
+    for (currency, amount, unit) in db.rates(game::current().small_unit()) {
+        let _ = writeln!(out, "rate\t{currency}\t{amount:.4}\t{unit}");
+    }
 }
 
 /// A base's or cluster jewel's poe.ninja price next to its trade filters.
