@@ -394,14 +394,49 @@ pub fn base_preset_available(item: &Item) -> bool {
 }
 
 /// Fractured, synthesised, influenced, cluster or magic jewels, item level 82+.
+/// In PoE2, like Exiled Exchange 2: item level within 15 of its category's
+/// useful maximum, quality over 20, or an exceptional base (more rune
+/// sockets than its category normally gets).
 fn crafting_value(item: &Item) -> bool {
+    crafting_value_in(item, game::current())
+}
+
+fn crafting_value_in(item: &Item, game: game::Game) -> bool {
     let jewel = item.class.contains("Jewel");
-    item.fractured_item
+    let ilvl = item.item_level.unwrap_or(0);
+    let shared = item.fractured_item
         || item.synthesised
         || !item.influences.is_empty()
         || item.base.contains("Cluster Jewel")
-        || (jewel && item.rarity == "Magic")
-        || (!jewel && item.item_level.unwrap_or(0) >= 82)
+        || (jewel && item.rarity == "Magic");
+    match game {
+        game::Game::Poe1 => shared || (!jewel && ilvl >= 82),
+        game::Game::Poe2 => {
+            // EE2's maxUsefulItemLevel: wands and staves top out at 81.
+            let max_useful = if matches!(item.class.as_str(), "Wands" | "Staves") { 81 } else { 82 };
+            shared || (!jewel && ilvl + 15 >= max_useful) || item.quality > 20 || exceptional(item)
+        }
+    }
+}
+
+/// How many rune sockets a PoE2 base of this class gets without an
+/// exceptional roll (EE2's getMaxSockets).
+fn normal_rune_sockets(item: &Item) -> u32 {
+    if matches!(item.base.as_str(), "Grasping Ring" | "Corona Amulet" | "Stalking Belt") {
+        return 1;
+    }
+    match item.class.as_str() {
+        "Body Armours" | "Two Hand Axes" | "Two Hand Maces" | "Two Hand Swords" | "Crossbows" | "Bows"
+        | "Quarterstaves" | "Staves" | "Talismans" | "Traps" => 2,
+        "Helmets" | "Gloves" | "Boots" | "One Hand Axes" | "One Hand Maces" | "One Hand Swords" | "Claws"
+        | "Daggers" | "Foci" | "Spears" | "Flails" | "Wands" | "Bucklers" | "Sceptres" | "Shields" => 1,
+        _ => 0,
+    }
+}
+
+/// An exceptional PoE2 base: more rune sockets than its class normally gets.
+fn exceptional(item: &Item) -> bool {
+    item.rune_sockets > normal_rune_sockets(item)
 }
 
 /// The preset a price check starts with: a white or magic 5/6-link is
@@ -1335,7 +1370,8 @@ fn poe2_category(item: &Item) -> Option<(&'static str, &'static str)> {
     })
 }
 
-/// PoE2's spirit (sceptres) and rune sockets, as unticked filters.
+/// PoE2's spirit (sceptres) and rune sockets, as filters (rune sockets
+/// ticked on exceptional or corrupted bases).
 fn poe2_filters_for(item: &Item) -> Vec<Filter> {
     let mut filters = Vec::new();
     if let Some(spirit) = item.spirit.filter(|v| *v > 0.0) {
@@ -1345,7 +1381,10 @@ fn poe2_filters_for(item: &Item) -> Vec<Filter> {
     if item.rune_sockets > 0 {
         let n = item.rune_sockets as f64;
         let target = Target::Property("equipment_filters", "rune_sockets");
-        let mut f = Filter::new(format!("Rune sockets {n}"), target, n, None, false, Section::Base);
+        // Like EE2: ticked on an exceptional base (or a corrupted one, whose
+        // sockets can't change), where they're the point.
+        let on = exceptional(item) || item.corrupted;
+        let mut f = Filter::new(format!("Rune sockets {n}"), target, n, None, on, Section::Base);
         // A socket count isn't a roll: the item's own, not a fraction of it.
         f.min = Some(n);
         f.slider = None;
@@ -3446,13 +3485,25 @@ pub fn tick_room(filters: &mut [Filter], room: &str) {
     }
 }
 
+/// The trade site's rarity option. A PoE2 magic item searched as a base
+/// (EE2's "Base item" preset) is compared with magic items only: rares with
+/// the same totals from several mods are no use as its base.
+fn rarity_option(item: &Item, preset: Preset, game: game::Game) -> &'static str {
+    match item.rarity.as_str() {
+        "Unique" => "unique",
+        "Magic" if preset == Preset::Base && game == game::Game::Poe2 => "magic",
+        _ => "nonunique",
+    }
+}
+
 /// `chosen[i]`: whether filter i is used, and its bounds.
 fn query(item: &Item, filters: &[Filter], chosen: &[Option<Bounds>], options: SearchOptions) -> Value {
     let mut stats = Vec::new();
     let unique = item.rarity == "Unique";
+    let rarity = rarity_option(item, options.preset, game::current());
     let mut q = json!({
         "status": { "option": options.status.option() },
-        "filters": { "type_filters": { "filters": { "rarity": { "option": if unique { "unique" } else { "nonunique" } } } } },
+        "filters": { "type_filters": { "filters": { "rarity": { "option": rarity } } } },
     });
     let mut any_of = Vec::new();
     let mut none_of = Vec::new();
@@ -6350,5 +6401,60 @@ mod tests {
         limiter.record("search", &reply(429, &[("retry-after", "120")]));
         let err = limiter.check("search").unwrap_err();
         assert!(err.contains("in 120s") || err.contains("in 121s"), "{err}");
+    }
+
+    /// PoE2 magic bases, like Exiled Exchange 2: crafting value from item
+    /// level within 15 of the useful maximum, or from an exceptional base;
+    /// searched as a base among magic items only.
+    #[test]
+    fn poe2_magic_base() {
+        use crate::game::Game;
+        let text = "Item Class: Amulets\nRarity: Magic\nMarchioness' Lunar Amulet of the Multiverse\n--------\n\
+                    Item Level: 80\n--------\n+43 to Spirit\n+21 to all Attributes\n";
+        let item = crate::item::parse(text).unwrap();
+        assert!(!crafting_value_in(&item, Game::Poe1), "PoE1 still wants item level 82");
+        assert!(crafting_value_in(&item, Game::Poe2));
+        let low = crate::item::parse(&text.replace("Item Level: 80", "Item Level: 66")).unwrap();
+        assert!(!crafting_value_in(&low, Game::Poe2));
+        let wand = Item { class: "Wands".into(), item_level: Some(66), rarity: "Magic".into(), ..low.clone() };
+        assert!(crafting_value_in(&wand, Game::Poe2), "wands top out at 81");
+        let quality = Item { quality: 23, ..low.clone() };
+        assert!(crafting_value_in(&quality, Game::Poe2));
+
+        assert_eq!(rarity_option(&item, Preset::Base, Game::Poe2), "magic");
+        assert_eq!(rarity_option(&item, Preset::Normal, Game::Poe2), "nonunique");
+        assert_eq!(rarity_option(&item, Preset::Base, Game::Poe1), "nonunique");
+        let rare = Item { rarity: "Rare".into(), ..item.clone() };
+        assert_eq!(rarity_option(&rare, Preset::Base, Game::Poe2), "nonunique");
+    }
+
+    /// An exceptional base (more rune sockets than its class gets) has
+    /// crafting value, and its rune sockets filter starts ticked.
+    #[test]
+    fn exceptional_rune_sockets() {
+        use crate::game::Game;
+        let chest = |sockets: &str, corrupted: bool| {
+            let text = format!(
+                "Item Class: Body Armours\nRarity: Magic\nVile Robe\n--------\nSockets: {sockets}\n--------\n\
+                 Item Level: 40\n--------\n+30 to maximum Life\n{}",
+                if corrupted { "--------\nCorrupted\n" } else { "" }
+            );
+            crate::item::parse(&text).unwrap()
+        };
+        let sockets_on = |item: &Item| {
+            poe2_filters_for(item).iter().find(|f| f.label.starts_with("Rune sockets")).map(|f| f.default_on)
+        };
+        let normal = chest("S S", false);
+        assert_eq!(normal.rune_sockets, 2);
+        assert!(!exceptional(&normal) && !crafting_value_in(&normal, Game::Poe2));
+        assert_eq!(sockets_on(&normal), Some(false));
+        let three = chest("S S S", false);
+        assert!(exceptional(&three) && crafting_value_in(&three, Game::Poe2));
+        assert_eq!(sockets_on(&three), Some(true));
+        assert_eq!(sockets_on(&chest("S S", true)), Some(true));
+        let ring = Item { class: "Rings".into(), base: "Grasping Ring".into(), rune_sockets: 1, ..normal.clone() };
+        assert!(!exceptional(&ring));
+        let amulet = Item { class: "Amulets".into(), base: "Lunar Amulet".into(), rune_sockets: 1, ..normal };
+        assert!(exceptional(&amulet));
     }
 }
