@@ -90,11 +90,13 @@ body {
 .rate-eq { margin: 0 4dp; }
 .rate-amount { color: $text-muted; }
 /* The same rates on any other item, on hover over a price. The width is
-   set: an absolute box gets no wider than the price. */
+   set: an absolute box gets no wider than the price. Like the other tips, it
+   ignores the mouse: moving onto it would keep it open over what's under it. */
 .rate-hover { position: relative; display: flex; align-items: center; }
 .rate-tip { display: none; position: absolute; right: -10dp; bottom: 100%; margin-bottom: 4dp; width: 124dp;
             padding: 5dp 7dp; background-color: $chip; border: 1dp $panel-border; border-radius: 6dp;
-            font-size: 13dp; font-weight: normal; color: $text-muted; z-index: 10; }
+            font-size: 13dp; font-weight: normal; color: $text-muted; z-index: 10;
+            pointer-events: none; }
 .rate-tip .rate { margin: 2dp 0; }
 .rate-tip .rate-amount { color: $text; }
 .listing .rate-tip { right: auto; left: -10dp; }
@@ -248,7 +250,7 @@ body {
 .conf.medium { color: $caution; border-color: $caution; }
 .conf-tip { display: none; position: absolute; right: -10dp; bottom: 100%; margin-bottom: 7dp; width: 220dp;
             padding: 7dp 10dp; border: 1dp; border-radius: 8dp; color: $text; font-size: 11dp;
-            font-weight: normal; text-align: left; z-index: 10; }
+            font-weight: normal; text-align: left; z-index: 10; pointer-events: none; }
 .conf.low .conf-tip { background-color: $danger-bg; border-color: $danger; }
 .conf.medium .conf-tip { background-color: $caution-bg; border-color: $caution; }
 .conf-head { font-weight: bold; }
@@ -359,6 +361,7 @@ sparkline { display: block; color: $mod; }
 /* A cut name in full, over the header, on hover. */
 .col-full {
     display: none;
+    pointer-events: none;
     position: absolute;
     right: 0;
     bottom: 100%;
