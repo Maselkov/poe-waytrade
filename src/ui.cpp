@@ -255,7 +255,7 @@ struct UiColumn {
     Rml::String name, full;
 };
 
-// An exchange rate in the panel's rates line: "1 [div] = 380 [ex]". An icon
+// An exchange rate of the panel's: "1 [div] = 380 [ex]". An icon
 // id is set only once the icon is in; until then, the short name shows.
 struct UiRate {
     Rml::String amount, icon, name, unit_icon, unit_name;
@@ -320,8 +320,10 @@ struct Model {
     // every other one with the same source.
     Rml::String currency, currency_tip;
     Rml::Vector<Rml::String> currency_icons;
-    // The main currencies' exchange rates, under the title.
+    // The main currencies' exchange rates: a row under the title on a
+    // currency's page (rates_row), else on hover over a price.
     Rml::Vector<UiRate> rates;
+    bool rates_row = false;
     bool base_preset = false, preset_base = false;  // offered / active
     bool base_only = false, searched = false, stale = false;
     // The price card, and its source line when poe.ninja alone prices the item
@@ -434,14 +436,6 @@ void reprice_row(UiPriceRow& r, const std::string& unit, const std::vector<Price
     r.main = r.icon.empty() ? amount + " " + currency_short(unit) : amount;
     r.sub = unit == small_unit_id() ? "" : chaos_text(r.worth);
     r.shown = unit;
-}
-
-// Whether the rates line shows a rate: the orbs' always, whatever the item
-// (a divine in the small unit, and PoE2's in chaos and chaos in exalted);
-// a mirror's on a currency's page, or once the line is clicked
-// (PriceCheck::show_mirror).
-bool wanted_rate(const PriceReply::Rate& r, bool mirror) {
-    return r.currency != "mirror" || mirror;
 }
 
 // What a choice of the listings' currency keeps to: "Only exalted and divine".
@@ -1014,6 +1008,7 @@ void OverlayUi::Impl::bind_model() {
     c.Bind("currency_tip", &model.currency_tip);
     c.Bind("currency_icons", &model.currency_icons);
     c.Bind("rates", &model.rates);
+    c.Bind("rates_row", &model.rates_row);
     c.Bind("debug_lines", &model.debug_lines);
     c.Bind("can_switch", &model.can_switch);
     c.Bind("map_price", &model.map_price);
@@ -1089,9 +1084,6 @@ void OverlayUi::Impl::bind_model() {
     });
     c.BindEventCallback("cycle_currency", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
         if (price_check) price_check->cycle_currency();
-    });
-    c.BindEventCallback("toggle_mirror", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
-        if (price_check) price_check->toggle_mirror();
     });
     // A click on a price: the trade estimate's searches again in the next
     // currency; poe.ninja's are converted to the next one they're not priced
@@ -1478,7 +1470,9 @@ void OverlayUi::Impl::sync(PriceCheck& pc) {
         m.unid_offered = reply->unidentified_offered;
         m.unid_on = reply->unidentified;
         m.currency = reply->currency;
-        m.currency_tip = currency_label(reply->currency) + " \u00b7 click for " + currency_label(next_currency(reply->currency));
+        Rml::String next = currency_label(next_currency(reply->currency));
+        next[0] = (char)(next[0] - 'A' + 'a');  // mid-sentence
+        m.currency_tip = currency_label(reply->currency) + " \u00b7 click for " + next;
         for (const char* id : currency_icon_ids(reply->currency))
             if (icons_get(id)) m.currency_icons.push_back(id);
         m.corrupted_kind = reply->item_corrupted ? "yes" : "no";
@@ -1701,11 +1695,17 @@ void OverlayUi::Impl::sync(PriceCheck& pc) {
             rates.push_back(r);
             if (r.currency == "divine" && divine > 0 && chaos > 0) rates.push_back({"divine", "chaos", divine / chaos});
         }
-        bool mirror = pc.show_mirror() || (m.state == "prices" && m.rarity == "currency");
+        m.rates_row = m.state == "prices" && m.rarity == "currency";
+        // A mirror's says something only about a price in its range: from a
+        // tenth of one.
+        double top = 0;
+        for (const UiPriceRow& r : m.price_rows) top = std::max(top, r.worth);
         for (const PriceReply::Rate& r : rates) {
-            if (r.amount <= 0 || !wanted_rate(r, mirror)) continue;
+            if (r.amount <= 0) continue;
+            if (r.currency == "mirror" && !m.rates_row && top < r.amount * divine / 10) continue;
             UiRate u;
-            u.amount = amount_text(r.amount);
+            // "11.8": a whole number would be a few percent off.
+            u.amount = r.amount < 100 ? format("%.1f", r.amount) : amount_text(r.amount);
             u.name = currency_short(r.currency);
             u.unit_name = currency_short(r.unit);
             if (icons_get(r.currency)) u.icon = r.currency;

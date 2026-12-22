@@ -13,9 +13,9 @@
         <div class="subtitle" data-if="subtitle != ''">{{subtitle}}</div>
     </handle>
 
-    <!-- poe.ninja's exchange rates of the orbs, "1 [div] = 380 [ex]", whatever
-         the item; a click shows or hides a mirror's. -->
-    <div class="rates" data-if="rates.size > 0 &amp;&amp; (state == 'prices' || state == 'trade')" data-event-click="toggle_mirror">
+    <!-- poe.ninja's exchange rates, "1 [div] = 380 [ex]", on a currency's page;
+         elsewhere they show on hover over a price (rate-tip). -->
+    <div class="rates" data-if="rates_row &amp;&amp; rates.size > 0">
         <div class="rate" data-for="r : rates">
             <span>1</span>
             <img class="rate-icon" data-if="r.icon != ''" data-attr-src="'icon:' + r.icon"/>
@@ -47,9 +47,23 @@
             <div class="pr-value" data-if="r.main != ''" data-event-click="price_click(r.trade, r.pick, r.priced)">
                 <!-- poe.ninja's warning on a price from few listings, explained on hover. -->
                 <div data-if="r.conf != ''" data-attr-class="'conf ' + r.conf">!<div class="conf-tip"><span class="conf-head">{{r.conf_head}}</span> {{r.conf_tip}}</div></div>
-                <div class="pr-amount">{{r.main}}</div>
-                <div class="pr-icon-box" data-if="r.icon != ''"><img class="pr-icon" data-attr-src="'icon:' + r.icon"/></div>
-                <div class="pr-sub" data-if="r.sub != ''">· {{r.sub}}</div>
+                <!-- The price, with poe.ninja's exchange rates on hover. -->
+                <div class="rate-hover">
+                    <div class="pr-amount">{{r.main}}</div>
+                    <div class="pr-icon-box" data-if="r.icon != ''"><img class="pr-icon" data-attr-src="'icon:' + r.icon"/></div>
+                    <div class="pr-sub" data-if="r.sub != ''">· {{r.sub}}</div>
+                    <div class="rate-tip" data-if="!rates_row &amp;&amp; rates.size > 0">
+                        <div class="rate" data-for="t : rates">
+                            <span>1</span>
+                            <img class="rate-icon" data-if="t.icon != ''" data-attr-src="'icon:' + t.icon"/>
+                            <span class="rate-name" data-if="t.icon == ''">{{t.name}}</span>
+                            <span class="rate-eq">=</span>
+                            <span class="rate-amount">{{t.amount}}</span>
+                            <img class="rate-icon" data-if="t.unit_icon != ''" data-attr-src="'icon:' + t.unit_icon"/>
+                            <span class="rate-name" data-if="t.unit_icon == ''">{{t.unit_name}}</span>
+                        </div>
+                    </div>
+                </div>
             </div>
             <div class="pr-note" data-if="r.main == ''">{{r.note}}</div>
         </div>
@@ -148,9 +162,22 @@
                     </div>
                     <div class="listing" data-for="l : listings">
                         <div class="amount">
-                            <div class="amount-value">{{l.price}}</div>
-                            <img class="cur-icon" data-if="l.icon != ''" data-attr-src="'icon:' + l.icon"/>
-                            <div class="amount-sub" data-if="l.sub != ''">· {{l.sub}}</div>
+                            <div class="rate-hover">
+                                <div class="amount-value">{{l.price}}</div>
+                                <img class="cur-icon" data-if="l.icon != ''" data-attr-src="'icon:' + l.icon"/>
+                                <div class="amount-sub" data-if="l.sub != ''">· {{l.sub}}</div>
+                                <div class="rate-tip" data-if="!rates_row &amp;&amp; rates.size > 0">
+                                    <div class="rate" data-for="t : rates">
+                                        <span>1</span>
+                                        <img class="rate-icon" data-if="t.icon != ''" data-attr-src="'icon:' + t.icon"/>
+                                        <span class="rate-name" data-if="t.icon == ''">{{t.name}}</span>
+                                        <span class="rate-eq">=</span>
+                                        <span class="rate-amount">{{t.amount}}</span>
+                                        <img class="rate-icon" data-if="t.unit_icon != ''" data-attr-src="'icon:' + t.unit_icon"/>
+                                        <span class="rate-name" data-if="t.unit_icon == ''">{{t.unit_name}}</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                         <div class="col gem" data-if="gem_level_col">{{l.gem_level}}</div>
                         <div class="col gem" data-if="gem_quality_col">{{l.gem_quality}}</div>

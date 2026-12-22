@@ -157,10 +157,9 @@ public:
     void toggle_corrupted();  // the item's own state <-> any
     void toggle_six_link();   // 6-linked only <-> any links
     void toggle_unidentified();  // unidentified only <-> any (an unidentified item's)
-    // Listings in chaos or divines only (PoE2: exalted) <-> any currency:
-    // the listings' "Price" header. Searches again; the daemon keeps it as
-    // the next searches' default.
-    // The listings' currency, to the next choice (next_currency), searching again.
+    // The listings' currency, to the next choice (next_currency): the
+    // listings' "Price" header. Searches again; the daemon keeps it as the
+    // next searches' default.
     void cycle_currency();
     // Which currency the price card shows its prices in: "" (as priced: the
     // small unit, or divines from one up), or a currency id. A click on a
@@ -169,10 +168,6 @@ public:
     // `priced`: the clicked price's own currency, which the cycle skips (it
     // would show the same).
     void cycle_price_unit(const std::string& priced);
-    // Whether the rates line shows a mirror's too; a click on the line
-    // toggles it, and it holds from check to check.
-    bool show_mirror() const { return show_mirror_; }
-    void toggle_mirror() { show_mirror_ = !show_mirror_, changed(); }
     // An unidentified unique's list of candidates: check the item as the
     // unique of the price at this index (its trade search, like an
     // identified one's). Locks the panel, since you're using it.
@@ -356,7 +351,6 @@ private:
     std::optional<PriceHistory> history_;
     int week_range_ = 0;
     std::string price_unit_;
-    bool show_mirror_ = false;
     uint64_t week_check_ = 0;  // the check_id_ week_range_ was set for
     bool advance_on_history_ = false;
     int demo_range_clicks_ = 0;  // POE_WAYTRADE_DEMO_RANGE

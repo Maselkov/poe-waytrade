@@ -1198,7 +1198,6 @@ fn match_art(state: &State, request: &str) -> String {
     out
 }
 
-/// A base's or cluster jewel's poe.ninja price next to its trade filters.
 /// "rate" lines: the main currencies' exchange rates (ninja::PriceDb::rates).
 fn write_rates(out: &mut String, db: &ninja::PriceDb) {
     for (currency, amount, unit) in db.rates(game::current().small_unit()) {
@@ -1206,6 +1205,7 @@ fn write_rates(out: &mut String, db: &ninja::PriceDb) {
     }
 }
 
+/// A base's or cluster jewel's poe.ninja price next to its trade filters.
 fn write_base_prices(out: &mut String, db: &ninja::PriceDb, item: &item::Item) {
     if out.starts_with("status\ttrade") {
         write_prices(out, lookup::base_prices(db, item));
