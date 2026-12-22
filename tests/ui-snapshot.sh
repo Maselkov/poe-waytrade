@@ -19,7 +19,12 @@
 # A .png needs ImageMagick (magick).
 set -eu
 if [ -z "${WAYTRADE_IN_DBUS:-}" ]; then
-    WAYTRADE_IN_DBUS=1 exec dbus-run-session -- "$0" "$@"
+    # Keep off the real desktop: no way to open a window on it, no services
+    # started on the private bus (private-bus.conf), and a lower priority.
+    # --no-new-privs drops KWin's file capability (cap_sys_nice), or the
+    # nested one would run at realtime priority like the real one.
+    WAYTRADE_IN_DBUS=1 exec env -u DISPLAY -u WAYLAND_DISPLAY setpriv --no-new-privs nice -n 10 \
+        dbus-run-session --config-file="$(dirname "$0")/private-bus.conf" -- "$0" "$@"
 fi
 [ $# -ge 2 ] || { sed -n 's/^# \{0,1\}//; 2,15p' "$0"; exit 2; }
 repo=$(cd "$(dirname "$0")/.." && pwd)
@@ -37,23 +42,10 @@ kwin_wayland --virtual --no-lockscreen --socket "$sock" --width "${width:-1280}"
 kwin=$!
 POE_WAYTRADE_SOCKET=$daemon_sock "$repo/daemon/target/debug/poe-waytrade-daemon" >"$tmp/daemon.log" 2>&1 &
 daemon=$!
-# KWin's D-Bus-activated services (knighttimed) outlive the private bus and
-# hold this script's stdout, which hangs a pipe reading it: stop everything
-# started on that bus.
-bus_children() {
-    for env in /proc/[0-9]*/environ; do
-        [ -r "$env" ] || continue  # only our own processes'
-        tr '\0' '\n' 2>/dev/null <"$env" | grep -qxF "DBUS_SESSION_BUS_ADDRESS=$DBUS_SESSION_BUS_ADDRESS" || continue
-        pid=${env#/proc/}; pid=${pid%/environ}
-        [ "$pid" = $$ ] || echo "$pid"
-    done
-}
 cleanup() {
     kill "$daemon" "$kwin" 2>/dev/null || true
     for _ in 1 2 3 4 5 6 7 8 9 10; do kill -0 "$kwin" 2>/dev/null || break; sleep 0.2; done
     kill -KILL "$kwin" 2>/dev/null || true
-    # shellcheck disable=SC2046
-    kill $(bus_children) 2>/dev/null || true
     rm -rf "$tmp"
 }
 trap cleanup EXIT
