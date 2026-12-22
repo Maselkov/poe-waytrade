@@ -89,15 +89,24 @@ body {
 .rate-name { margin-left: 3dp; }
 .rate-eq { margin: 0 4dp; }
 .rate-amount { color: $text-muted; }
-/* The same rates on any other item, on hover over a price. The width is
+/* The same rates on any other item, on hover over a price, under its worth
+   in the other currencies. The width is
    set: an absolute box gets no wider than the price. Like the other tips, it
    ignores the mouse: moving onto it would keep it open over what's under it. */
 .rate-hover { position: relative; display: flex; align-items: center; }
-.rate-tip { display: none; position: absolute; right: -10dp; bottom: 100%; margin-bottom: 4dp; width: 124dp;
-            padding: 5dp 7dp; background-color: $chip; border: 1dp $panel-border; border-radius: 6dp;
+.rate-tip { display: none; position: absolute; right: -10dp; bottom: 100%; margin-bottom: 2dp; width: 150dp;
+            padding: 4dp 7dp; background-color: $chip; border: 1dp $panel-border; border-radius: 6dp;
             font-size: 13dp; font-weight: normal; color: $text-muted; z-index: 10;
             pointer-events: none; }
-.rate-tip .rate { margin: 2dp 0; }
+.rate-tip .rate { margin: 1dp 0; }
+.rate-tip .rate-icon { width: 18dp; height: 18dp; }
+/* The price's worth in the other currencies, on one line: the tip opens
+   upwards, and a taller one would leave the screen with the panel at its
+   top (16dp from it), for an item worth a mirror's rate too. */
+.rate-values { display: flex; flex-wrap: wrap; align-items: center; margin-bottom: 2dp; padding-bottom: 2dp;
+               border-bottom: 1dp $panel-border; }
+.rate-values .rate-eq { margin-left: 0; }
+.rate-tip .rate-values .rate { margin-right: 8dp; }
 .rate-tip .rate-amount { color: $text; }
 .listing .rate-tip { right: auto; left: -10dp; }
 .rate-hover:hover .rate-tip { display: block; }

@@ -159,6 +159,11 @@ private:
 
 // ---- the data model ---------------------------------------------------------
 
+// An exchange rate of the panel's: "1 [div] = 380 [ex]". An icon
+// id is set only once the icon is in; until then, the short name shows.
+struct UiRate {
+    Rml::String amount, icon, name, unit_icon, unit_name;
+};
 // A row of the price card: a label on the left, the price on the right
 // ("93" and the chaos icon), and a faint line under it about where the price
 // comes from. poe.ninja's rows come first; the last row is the answer
@@ -196,6 +201,7 @@ struct UiPriceRow {
     // and the id of the currency it's shown in.
     double worth = -1;
     Rml::String shown;
+    Rml::Vector<UiRate> values;  // on hover: its worth in the others (other_values)
     Rml::String priced;  // the currency it's priced in, before conversion
     // The trade search's estimate: not converted on a click, as
     // poe.ninja's prices are (its currency is the listings').
@@ -247,6 +253,11 @@ struct UiListing {
     float icon_w = 0, icon_h = 0;  // dp
     Rml::Vector<UiSprite> sockets;  // then the links, drawn over them
     Rml::Vector<UiPreviewLine> lines;
+    // For its hover: its worth in the small unit, the id of the currency
+    // it's in, and its worth in the others (other_values).
+    double worth = -1;
+    Rml::String shown;
+    Rml::Vector<UiRate> values;
 };
 
 // A column over the listings: a searched filter's short name, and its label
@@ -255,11 +266,6 @@ struct UiColumn {
     Rml::String name, full;
 };
 
-// An exchange rate of the panel's: "1 [div] = 380 [ex]". An icon
-// id is set only once the icon is in; until then, the short name shows.
-struct UiRate {
-    Rml::String amount, icon, name, unit_icon, unit_name;
-};
 
 struct UiMapStat {
     Rml::String label, value;
@@ -408,6 +414,9 @@ Rml::String thousands(const std::string& digits) {
 // "3.3", "93", "29,400"
 Rml::String amount_text(double v) { return v < 10 ? format("%.1f", v) : thousands(format("%.0f", v)); }
 
+// "0.13", "3.7", "57,536"
+Rml::String converted_text(double n) { return n < 1 ? format("%.2f", n) : amount_text(n); }
+
 // In the game's small unit: "93c", PoE2's "93ex".
 Rml::String chaos_text(double chaos) { return amount_text(chaos) + small_unit_suffix(); }
 
@@ -431,11 +440,38 @@ void reprice_row(UiPriceRow& r, const std::string& unit, const std::vector<Price
     // Too little to read in it ("≈ 0.00 div"): as priced.
     double n = each > 0 ? r.worth / each : 0;
     if (n < 0.005) return;
-    Rml::String amount = "\u2248 " + (n < 1 ? format("%.2f", n) : amount_text(n));
+    Rml::String amount = "\u2248 " + converted_text(n);
     r.icon = icons_get(unit.c_str()) ? unit : "";
     r.main = r.icon.empty() ? amount + " " + currency_short(unit) : amount;
     r.sub = unit == small_unit_id() ? "" : chaos_text(r.worth);
     r.shown = unit;
+}
+
+// A price's worth (in the small unit) in the main currencies, for its hover:
+// not in the one it's `shown` in, nor the small unit if that's beside it
+// already (`sub`), nor where there's too little to read ("0.00 div").
+Rml::Vector<UiRate> other_values(double worth, const Rml::String& shown, const Rml::String& sub,
+                                 const std::vector<PriceReply::Rate>& rates, bool mirror) {
+    Rml::Vector<UiRate> out;
+    auto add = [&](const std::string& id, double each) {
+        if (id == shown || each <= 0 || worth / each < 0.005) return;
+        UiRate v;
+        v.amount = converted_text(worth / each);
+        v.unit_name = currency_short(id);
+        if (icons_get(id.c_str())) v.unit_icon = id;
+        out.push_back(v);
+    };
+    if (sub.empty()) add(small_unit_id(), 1);
+    for (const char* id : {"chaos", "divine", "mirror"}) {
+        if (id == std::string(small_unit_id()) || (id == std::string("mirror") && !mirror)) continue;
+        double divine = 0;
+        for (const PriceReply::Rate& r : rates)
+            if (r.currency == "divine" && r.unit == small_unit_id()) divine = r.amount;
+        // A mirror's rate is in divines.
+        for (const PriceReply::Rate& r : rates)
+            if (r.currency == id) add(id, r.unit == small_unit_id() ? r.amount : r.unit == "divine" ? r.amount * divine : 0);
+    }
+    return out;
 }
 
 // What a choice of the listings' currency keeps to: "Only exalted and divine".
@@ -806,7 +842,16 @@ bool OverlayUi::Impl::init(RmlRenderer* renderer) {
 
 void OverlayUi::Impl::bind_model() {
     Rml::DataModelConstructor c = context->CreateDataModel("ui");
+    if (auto h = c.RegisterStruct<UiRate>()) {
+        h.RegisterMember("amount", &UiRate::amount);
+        h.RegisterMember("icon", &UiRate::icon);
+        h.RegisterMember("name", &UiRate::name);
+        h.RegisterMember("unit_icon", &UiRate::unit_icon);
+        h.RegisterMember("unit_name", &UiRate::unit_name);
+    }
+    c.RegisterArray<Rml::Vector<UiRate>>();
     if (auto h = c.RegisterStruct<UiPriceRow>()) {
+        h.RegisterMember("values", &UiPriceRow::values);
         h.RegisterMember("label", &UiPriceRow::label);
         h.RegisterMember("main", &UiPriceRow::main);
         h.RegisterMember("icon", &UiPriceRow::icon);
@@ -885,6 +930,7 @@ void OverlayUi::Impl::bind_model() {
         h.RegisterMember("icon_h", &UiListing::icon_h);
         h.RegisterMember("lines", &UiListing::lines);
         h.RegisterMember("price", &UiListing::price);
+        h.RegisterMember("values", &UiListing::values);
         h.RegisterMember("sub", &UiListing::sub);
         h.RegisterMember("age", &UiListing::age);
         h.RegisterMember("count", &UiListing::count);
@@ -899,14 +945,6 @@ void OverlayUi::Impl::bind_model() {
         h.RegisterMember("full", &UiColumn::full);
     }
     c.RegisterArray<Rml::Vector<UiColumn>>();
-    if (auto h = c.RegisterStruct<UiRate>()) {
-        h.RegisterMember("amount", &UiRate::amount);
-        h.RegisterMember("icon", &UiRate::icon);
-        h.RegisterMember("name", &UiRate::name);
-        h.RegisterMember("unit_icon", &UiRate::unit_icon);
-        h.RegisterMember("unit_name", &UiRate::unit_name);
-    }
-    c.RegisterArray<Rml::Vector<UiRate>>();
     c.RegisterArray<Rml::Vector<UiPriceRow>>();
     c.RegisterArray<Rml::Vector<UiFilter>>();
     if (auto h = c.RegisterStruct<UiGroup>()) {
@@ -1589,6 +1627,7 @@ void OverlayUi::Impl::sync(PriceCheck& pc) {
             else u.price += " " + l.currency;
             // Skip conversions too small to read ("0.0c").
             if (l.chaos >= 0.1 && l.currency != small_unit_name()) u.sub = chaos_text(l.chaos);
+            u.worth = l.chaos, u.shown = l.currency_id;
             u.age = l.age;
             if (l.count > 1) u.count = "×" + std::to_string(l.count);
             // A gem's level and quality ("Level 20 · 23%"), each in its column.
@@ -1700,6 +1739,7 @@ void OverlayUi::Impl::sync(PriceCheck& pc) {
         // A mirror's says something only about a price in its range: from a
         // tenth of one.
         double top = 0;
+        bool mirror = false;  // its rate shows
         for (const UiPriceRow& r : m.price_rows) top = std::max(top, r.worth);
         for (const PriceReply::Rate& r : rates) {
             if (r.amount <= 0) continue;
@@ -1712,6 +1752,11 @@ void OverlayUi::Impl::sync(PriceCheck& pc) {
             if (icons_get(r.currency)) u.icon = r.currency;
             if (icons_get(r.unit)) u.unit_icon = r.unit;
             m.rates.push_back(u);
+            if (r.currency == "mirror") mirror = true;
+        }
+        if (!m.rates_row) {
+            for (UiPriceRow& r : m.price_rows) r.values = other_values(r.worth, r.shown, r.sub, reply->rates, mirror);
+            for (UiListing& l : m.listings) l.values = other_values(l.worth, l.shown, l.sub, reply->rates, mirror);
         }
     }
 
