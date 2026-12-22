@@ -365,9 +365,12 @@ sparkline { display: block; color: $mod; }
 .col.gem { width: 44dp; color: $gem; }
 .col.value { color: $mod; }
 .list-head .col.gem { color: $text-faint; }
-.head-col { position: relative; overflow: visible; }
+.head-col { overflow: visible; }
 .col-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* A cut name in full, over the header, on hover. */
+/* A cut name in full, over the header, on hover. It's placed in .list-head,
+   not in its column (which so isn't positioned): an absolute box gets no
+   wider than the one it's in, and the text ran out of its border. A name too
+   long for the panel wraps. */
 .col-full {
     display: none;
     pointer-events: none;
@@ -376,7 +379,8 @@ sparkline { display: block; color: $mod; }
     bottom: 100%;
     margin-bottom: 2dp;
     padding: 2dp 6dp;
-    white-space: nowrap;
+    white-space: normal;
+    text-align: left;
     background-color: #1b1f26;
     border: 1dp $panel-border;
     border-radius: 6dp;
@@ -385,10 +389,9 @@ sparkline { display: block; color: $mod; }
 .head-col:hover .col-full { display: block; }
 /* The "Price" header cycles the listings' currency: the small unit or
    divines, either alone, PoE2's chaos, any (the icons of those it keeps to). */
-/* Not positioned: its hover text is placed in .list-head, as an absolute box
-   gets no wider than the one it's in, and the text ran out of its border.
-   As high with no icon (any currency) as with one, or the listings shift;
-   as wide as with two, or clicks on an icon stop landing once it's gone. */
+/* Not positioned, for its hover text (.col-full). As high with no icon (any
+   currency) as with one, or the listings shift; as wide as with two, or
+   clicks on an icon stop landing once it's gone. */
 .price-head { display: flex; height: 13dp; min-width: 58dp; align-items: center; cursor: pointer; }
 .price-head:hover { color: $text-muted; }
 .price-head .col-full { right: auto; left: 0; }

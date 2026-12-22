@@ -162,9 +162,12 @@
                         </div></div>
                         <div class="col gem" data-if="gem_level_col">Level</div>
                         <div class="col gem" data-if="gem_quality_col">Quality</div>
-                        <div class="col head-col" data-for="c : list_cols">
+                        <div class="col head-col" data-for="c, i : list_cols">
                             <div class="col-name">{{c.name}}</div>
-                            <div class="col-full">{{c.full}}</div>
+                            <!-- Ends where its column does (after it: the other columns, 48dp each,
+                                 then the count and the age, 92dp), and starts within the list (340dp). -->
+                            <div class="col-full" data-style-right="(92 + 48 * (list_cols.size - 1 - i)) + 'dp'"
+                                 data-style-max-width="(234 - 48 * (list_cols.size - 1 - i)) + 'dp'">{{c.full}}</div>
                         </div>
                         <div class="count-cell">{{list_more}}</div>
                         <div class="age">Listed</div>
