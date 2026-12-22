@@ -226,7 +226,8 @@ body {
 .price-row.pick:hover .pr-label { color: $text-strong; }
 .pr-text { flex: 1; min-width: 0; margin-right: 10dp; }
 .pr-label { color: $text-muted; }
-.pr-value { display: flex; align-items: center; flex-shrink: 0; cursor: pointer; }
+.pr-value { display: flex; align-items: center; flex-shrink: 0; }
+.pr-value.converts { cursor: pointer; }
 .pr-amount { font-size: 14dp; font-weight: 500; color: $price; }
 /* Every row's icon centred in one column, whatever its size, and a little
    lower than the line box's middle: digits sit low in Inter's line box. */

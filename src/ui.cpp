@@ -197,8 +197,8 @@ struct UiPriceRow {
     double worth = -1;
     Rml::String shown;
     Rml::String priced;  // the currency it's priced in, before conversion
-    // The trade search's estimate: a click on its price searches again in
-    // the next currency (real listings); on poe.ninja's, it converts.
+    // The trade search's estimate: not converted on a click, as
+    // poe.ninja's prices are (its currency is the listings').
     bool trade = false;
 };
 struct UiFilter {
@@ -1085,14 +1085,13 @@ void OverlayUi::Impl::bind_model() {
     c.BindEventCallback("cycle_currency", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
         if (price_check) price_check->cycle_currency();
     });
-    // A click on a price: the trade estimate's searches again in the next
-    // currency; poe.ninja's are converted to the next one they're not priced
-    // in. Args: trade, pick, priced. An unidentified unique's candidate
-    // leaves the click to its row, which picks it.
+    // A click on a poe.ninja price converts it to the next currency it's not
+    // priced in. Args: trade, pick, priced. Nothing on the trade estimate;
+    // an unidentified unique's candidate leaves the click to its row, which
+    // picks it.
     c.BindEventCallback("price_click", [this](Rml::DataModelHandle, Rml::Event& ev, const Rml::VariantList& args) {
-        if (args.size() < 3 || !price_check || args[1].Get<int>() >= 0) return;
-        if (args[0].Get<bool>()) price_check->cycle_currency();
-        else price_check->cycle_price_unit(args[2].Get<Rml::String>());
+        if (args.size() < 3 || !price_check || args[0].Get<bool>() || args[1].Get<int>() >= 0) return;
+        price_check->cycle_price_unit(args[2].Get<Rml::String>());
         ev.StopPropagation();
     });
     c.BindEventCallback("week_range", [this](Rml::DataModelHandle, Rml::Event& ev, const Rml::VariantList& args) {

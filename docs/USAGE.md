@@ -90,17 +90,15 @@ low-confidence price, is drawn dashed; one with fewer than three days
 gets no graph. Click the change under the large graph to see the last 30
 days or the whole league, and again to go back.
 
-Hover a price, on the card or in the listings, for poe.ninja's exchange rates: a Divine Orb in chaos (PoE2: in exalted and in
-chaos, and a Chaos Orb in exalted), and a Mirror of Kalandra in divines for
-an item worth a tenth of one or more. A currency's own page shows them all
-under its name.
+Hover a price, on the card or in the listings, for poe.ninja's exchange
+rates: a Divine Orb in chaos (PoE2: in exalted and in chaos, and a Chaos Orb
+in exalted), and a Mirror of Kalandra in divines for an item worth a tenth
+of one or more. A currency's own page shows them all under its name.
 
-Click a price on the card to see it in another currency. poe.ninja's
-prices are converted by those rates ("≈ 4.8 chaos"): as priced, then in
-the small unit, PoE2's chaos, and divines; the choice holds for the next
-checks. The trade estimate's price searches again with listings in the
-next currency instead (as the listings' "Price" header does), so it's what
-sellers really ask in it.
+Click poe.ninja's price on the card to see it in another currency, converted
+by those rates ("≈ 4.8 chaos"): as priced, then in the small unit, PoE2's
+chaos, and divines; the choice holds for the next checks. For what sellers
+ask in another currency, click the listings' "Price" header (see below).
 
 ## Trade search
 
