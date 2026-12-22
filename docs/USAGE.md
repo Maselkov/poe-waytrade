@@ -193,7 +193,8 @@ divines** (PoE2: exalted or divines), since odd currencies are mostly bait.
 Click the listings' **Price** header to cycle the currency: chaos or
 divines, chaos only, divines only, any (PoE2: exalted or divines, exalted
 only, divines only, chaos only, any). It searches again once you stop
-clicking, and the choice is kept for the next searches.
+clicking. A single currency is for this item only, since the next one may
+have no fair listings in it; the other choices are kept for the next items.
 
 The results show:
 

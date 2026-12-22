@@ -159,8 +159,8 @@ public:
     void toggle_unidentified();  // unidentified only <-> any (an unidentified item's)
     // The listings' currency, to the next choice (next_currency): the
     // listings' "Price" header. Searches again once the clicks stop, so that
-    // clicking past a choice costs no request; the daemon keeps it as the
-    // next searches' default.
+    // clicking past a choice costs no request; the daemon keeps
+    // orbs and any as the next items' default.
     void cycle_currency();
     // Which currency the price card shows its prices in: "" (as priced: the
     // small unit, or divines from one up), or a currency id. A click on a

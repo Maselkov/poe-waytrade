@@ -309,6 +309,12 @@ impl Currency {
         };
         Some(if c == Currency::Chaos && game::current() == game::Game::Poe1 { Currency::Small } else { c })
     }
+    /// Whether a choice is kept for the next items. A single currency is a
+    /// question about one item: kept, it'd misprice the next (a 2c ring's
+    /// only divine listings ask 1 div).
+    pub fn is_kept(self) -> bool {
+        matches!(self, Currency::Orbs | Currency::Any)
+    }
     /// The trade API's price option; None: any currency.
     fn option(self) -> Option<&'static str> {
         let game = game::current();

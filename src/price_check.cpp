@@ -196,6 +196,10 @@ void PriceCheck::update(WaylandInput& input, Clock::time_point now, int frame_he
             status_ = reply.message;
         } else {
             if (edit_) end_edit(false);
+            // The same item's other preset: its listings' currency stays, as
+            // the daemon may not keep it (cycle_currency).
+            if (reply_ && reply_->status == "trade" && reply.status == "trade" && !reply.searched)
+                reply.currency = reply_->currency;
             reply_ = std::move(reply);
             stale_ = false;
             request_icons();

@@ -90,9 +90,9 @@ pub struct Settings {
     /// row, as it does with several, instead of the large graph under it.
     pub compact_graph: bool,
     /// Which currencies a search's listings may be priced in: orbs (the
-    /// small unit or divines), small, divine, chaos (PoE2) or any. Not on
-    /// the settings page: the price panel's "Price" header cycles it, and
-    /// the last choice is kept.
+    /// small unit or divines) or any. Not on the settings page: the price
+    /// panel's "Price" header cycles it, and the last of these is kept
+    /// (Currency::is_kept).
     pub currency: String,
     /// Before `currency`: on was "orbs", off "any". Read from older files
     /// only.
@@ -382,8 +382,8 @@ impl Settings {
                 _ => return Err("The compact price graph is on or off".to_string()),
             },
             "currency" => match Currency::parse(value) {
-                Some(c) => self.currency = c.as_str().to_string(),
-                None => return Err("The listings' currency is orbs, small, divine, chaos or any".to_string()),
+                Some(c) if c.is_kept() => self.currency = c.as_str().to_string(),
+                _ => return Err("The kept listings' currency is orbs or any".to_string()),
             },
             "tracking" => {
                 if !["gpu", "cpu"].contains(&value) {
@@ -508,10 +508,8 @@ mod tests {
         s.set("compact_graph", "on").unwrap();
         assert!(s.compact_graph);
         assert_eq!(s.get("compact_graph"), "on");
-        s.set("currency", "divine").unwrap();
-        assert_eq!(s.get("currency"), "divine");
-        s.set("currency", "chaos").unwrap();
-        assert_eq!(s.get("currency"), "small", "PoE1's chaos is its small unit");
+        s.set("currency", "any").unwrap();
+        assert_eq!(s.get("currency"), "any");
         assert_eq!(s.get("tracking"), "cpu");
         assert_eq!(s.auto_watch_areas, ["Zealot's Vault", "Arkhon's Vault"]);
         assert_eq!(s.get("auto_watch_areas"), "Zealot's Vault;Arkhon's Vault");
@@ -554,6 +552,9 @@ mod tests {
             ("copy_check", "maybe"),
             ("compact_graph", "maybe"),
             ("currency", "exalted"),
+            ("currency", "divine"),
+            ("currency", "small"),
+            ("currency", "chaos"),
             ("map_effect.1", "10,5,2"),
             ("map_effect.1", "10,5,2,4"),
             ("map_effect.0", "10,5,2,3"),
@@ -593,6 +594,8 @@ mod tests {
         assert_eq!(s.currency, "orbs", "missing from older files: orbs");
         let old: Settings = serde_json::from_str(r#"{"orbs_only": false}"#).unwrap();
         assert_eq!(old.validated().currency, "any", "an older file's orbs_only off is any currency");
+        let one: Settings = serde_json::from_str(r#"{"currency": "divine"}"#).unwrap();
+        assert_eq!(one.validated().currency, "orbs", "divines alone aren't kept");
         let old: Settings = serde_json::from_str(r#"{"orbs_only": true}"#).unwrap();
         let old = old.validated();
         assert_eq!(old.currency, "orbs");

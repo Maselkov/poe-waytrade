@@ -142,7 +142,8 @@
 //!             normal|base (preset) + "\n" + instant|available|any (status)
 //!             + "\n" + "6" (6-linked only) or "any" + "\n" + "unid"
 //!             (unidentified only) or "any" + "\n" + the listings' currency
-//!             (as "option currency", kept as the next searches' default)
+//!             (as "option currency"; orbs and any are kept as the
+//!             next items' default)
 //!             + "\n" + item text: search with those filters and options.
 //!   request:  "TRADEOPEN\n" + the same as "TRADE": opens that search on
 //!             the trade site in the browser (the query in its address,
@@ -624,9 +625,10 @@ fn settings_reply(state: &State) -> String {
     out
 }
 
-/// The listings' currency switch is kept as the next searches' default.
+/// The listings' currency switch is kept as the next items' default, but
+/// for the choices that are about one item (Currency::is_kept).
 fn remember_currency(state: &State, currency: trade::Currency) {
-    if state.settings.lock().unwrap().currency != currency.as_str() {
+    if currency.is_kept() && state.settings.lock().unwrap().currency != currency.as_str() {
         change_settings(state, &format!("currency\t{}\n", currency.as_str()));
     }
 }
