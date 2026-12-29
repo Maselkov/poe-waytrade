@@ -14,6 +14,9 @@ use std::time::{Duration, Instant, SystemTime};
 
 /// Stat/currency reference data is refetched after this long.
 const DATA_MAX_AGE: Duration = Duration::from_secs(24 * 3600);
+/// The list of leagues is refetched after this long if a league isn't in it:
+/// a new one may have started.
+const LEAGUES_RETRY: Duration = Duration::from_secs(300);
 /// The browser is closed after this long without a search.
 pub const BROWSER_IDLE: Duration = Duration::from_secs(10 * 60);
 /// How long a search's or fetch's reply is reused for the same request
@@ -845,12 +848,11 @@ impl Trade {
         let body = body.to_string();
         let league_path = ninja::encode(league);
 
-        let resp = self.request(
-            "search",
-            "POST",
-            &format!("{}/search/{league_path}", game::current().trade_api()),
-            Some(&body),
-        )?;
+        let path = format!("{}/search/{league_path}", game::current().trade_api());
+        let resp = self.request("search", "POST", &path, Some(&body)).map_err(|e| {
+            // The API says "Invalid query" to a league it doesn't have, too.
+            if e.starts_with("Trade API error 400") { refused(e, league, site_leagues(league).as_deref()) } else { e }
+        })?;
         let (id, total, hashes) = parse_search(&resp.body)?;
 
         // One entry per listing first, with what each has of the enabled
@@ -1021,6 +1023,53 @@ impl Trade {
         let _ = std::fs::create_dir_all(cache_dir());
         let _ = std::fs::write(&path, &resp.body);
         Ok(v)
+    }
+}
+
+/// The leagues anyone can search on the trade site, from the disk cache for
+/// a day, or for LEAGUES_RETRY if `wanted` isn't among them. None if the list
+/// can't be had. Needs no browser, and no `Trade`.
+pub fn site_leagues(wanted: &str) -> Option<Vec<String>> {
+    let path = cache_dir().join("trade-leagues.json");
+    let age = std::fs::metadata(&path)
+        .and_then(|m| m.modified())
+        .map_or(Duration::MAX, |t| SystemTime::now().duration_since(t).unwrap_or(Duration::MAX));
+    if age < DATA_MAX_AGE
+        && let Some(v) = std::fs::read_to_string(&path).ok().and_then(|s| serde_json::from_str(&s).ok())
+    {
+        let leagues = league_ids(&v);
+        if age < LEAGUES_RETRY || leagues.iter().any(|l| l == wanted) {
+            return Some(leagues).filter(|l| !l.is_empty());
+        }
+    }
+    let url = format!("https://www.pathofexile.com{}/data/leagues", game::current().trade_api());
+    match ninja::get::<Value>(&url) {
+        Ok(v) => {
+            let _ = std::fs::create_dir_all(cache_dir());
+            let _ = std::fs::write(&path, v.to_string());
+            Some(league_ids(&v)).filter(|l| !l.is_empty())
+        }
+        Err(e) => {
+            eprintln!("trade: league list: {e}");
+            None
+        }
+    }
+}
+
+/// The ids in a /api/trade/data/leagues reply (PoE1's once per platform).
+fn league_ids(v: &Value) -> Vec<String> {
+    v["result"].as_array().into_iter().flatten().filter_map(|l| l["id"].as_str().map(str::to_string)).collect()
+}
+
+/// The error for a refused search: `error`, unless it's the league that the
+/// trade site doesn't have for everyone (PoE2's "Early Access").
+fn refused(error: String, league: &str, site: Option<&[String]>) -> String {
+    match site {
+        Some(site) if !site.iter().any(|l| l == league) => {
+            eprintln!("trade: {error} (the trade site doesn't list the league {league})");
+            format!("Can't search {league} without logging in. Try Open on trade site, or another league in settings")
+        }
+        _ => error,
     }
 }
 
@@ -6174,6 +6223,22 @@ mod tests {
             assert!(ids.contains(id), "{id} isn't a trade stat");
         }
         assert_eq!(searched[0], "pseudo.pseudo_total_life");
+    }
+
+    #[test]
+    fn refused_searches_name_an_unlisted_league() {
+        // The trade site's reply, trimmed.
+        let v = json!({ "result": [
+            { "id": "Conquerors of Wraeclast", "realm": "poe2", "text": "Conquerors of Wraeclast" },
+            { "id": "Standard", "realm": "poe2", "text": "Standard" },
+        ] });
+        let site = league_ids(&v);
+        assert_eq!(site, ["Conquerors of Wraeclast", "Standard"]);
+        let e = || "Trade API error 400: Invalid query".to_string();
+        assert!(refused(e(), "Early Access", Some(&site)).starts_with("Can't search Early Access"));
+        // Something else is wrong with the query, or there's no list to tell.
+        assert_eq!(refused(e(), "Standard", Some(&site)), e());
+        assert_eq!(refused(e(), "Early Access", None), e());
     }
 
     #[test]

@@ -570,6 +570,14 @@ pub fn pick_league(names: &[String], hardcore: bool) -> String {
     names.iter().find(|n| challenge(n)).cloned().unwrap_or_else(|| permanent.to_string())
 }
 
+/// The leagues "auto" may pick from: those the trade site has too (`site`,
+/// `trade::site_leagues`). poe.ninja keeps leagues that can't be searched
+/// (PoE2's "Early Access"), which would be picked between challenge leagues.
+/// All of them when the trade site's list isn't known.
+pub fn auto_leagues(names: &[String], site: Option<&[String]>) -> Vec<String> {
+    names.iter().filter(|n| site.is_none_or(|s| s.contains(n))).cloned().collect()
+}
+
 /// A league setting that wants hardcore: "auto-hardcore", or a hardcore
 /// league's name. When a named league ends, its "Current" stays hardcore.
 pub fn is_hardcore(setting: &str) -> bool {
@@ -840,6 +848,19 @@ pub(crate) mod tests {
         let names = only(&["Runes of Aldur", "HC Runes of Aldur", "Standard", "Hardcore"]);
         assert_eq!(pick_league(&names, false), "Runes of Aldur");
         assert_eq!(pick_league(&names, true), "HC Runes of Aldur");
+    }
+
+    #[test]
+    fn auto_skips_leagues_the_trade_site_lacks() {
+        let list = |names: &[&str]| names.iter().map(|n| n.to_string()).collect::<Vec<_>>();
+        // Between challenge leagues.
+        let names = list(&["Standard", "Hardcore", "Early Access", "HC Early Access"]);
+        let site = list(&["Standard", "Hardcore"]);
+        let auto = auto_leagues(&names, Some(&site));
+        assert_eq!(pick_league(&auto, false), "Standard");
+        assert_eq!(pick_league(&auto, true), "Hardcore");
+        // Without the trade site's list: poe.ninja's as it is.
+        assert_eq!(auto_leagues(&names, None), names);
     }
 
     /// PoE2's poe.ninja counts in divines: read as Exalted Orbs.
