@@ -276,6 +276,8 @@ struct State {
     settings: Mutex<settings::Settings>,
     /// The leagues poe.ninja lists, for the settings page's league picker.
     leagues: Mutex<Vec<String>>,
+    /// Those of them "auto" picks from (ninja::auto_leagues).
+    auto_leagues: Mutex<Vec<String>>,
     /// Set (and notified) to refresh prices now: the league was changed.
     refresh_now: (Mutex<bool>, Condvar),
     /// Started by systemd (logs in the journal) rather than the launcher.
@@ -332,6 +334,7 @@ fn main() {
         map_marks: Mutex::new(mapcheck::Decisions::load()),
         settings: Mutex::new(settings::Settings::load()),
         leagues: Mutex::new(Vec::new()),
+        auto_leagues: Mutex::new(Vec::new()),
         refresh_now: (Mutex::new(false), Condvar::new()),
         socket_activated: systemd.is_some(),
         scanned: Mutex::new(std::collections::HashMap::new()),
@@ -490,8 +493,11 @@ fn choose_league(state: &State, wanted: &str) -> Result<String, String> {
         Err(_) if !current => return Ok(wanted.to_string()),
         Err(e) => return Err(e),
     };
-    *state.leagues.lock().unwrap() = names.clone();
     let hardcore = ninja::is_hardcore(wanted);
+    let site = trade::site_leagues(&ninja::pick_league(&names, hardcore));
+    let auto = ninja::auto_leagues(&names, site.as_deref());
+    *state.auto_leagues.lock().unwrap() = auto.clone();
+    *state.leagues.lock().unwrap() = names.clone();
     if !current {
         if names.iter().any(|n| n == wanted) {
             return Ok(wanted.to_string());
@@ -499,7 +505,7 @@ fn choose_league(state: &State, wanted: &str) -> Result<String, String> {
         let which = if hardcore { "current hardcore" } else { "current" };
         eprintln!("poe.ninja has no {wanted} league (any more); using the {which} one");
     }
-    Ok(ninja::pick_league(&names, hardcore))
+    Ok(ninja::pick_league(&auto, hardcore))
 }
 
 fn handle(state: &State, mut stream: UnixStream) -> io::Result<()> {
@@ -601,8 +607,9 @@ fn settings_reply(state: &State) -> String {
         let _ = writeln!(out, "league_option\t{}", clean(name));
     }
     if !leagues.is_empty() {
+        let auto_leagues = state.auto_leagues.lock().unwrap().clone();
         for auto in settings::AUTO_LEAGUES {
-            let picked = ninja::pick_league(&leagues, *auto == "auto-hardcore");
+            let picked = ninja::pick_league(&auto_leagues, *auto == "auto-hardcore");
             let _ = writeln!(out, "league_current\t{auto}\t{}", clean(&picked));
         }
     }
