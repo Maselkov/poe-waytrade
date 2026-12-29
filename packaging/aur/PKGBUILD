@@ -12,7 +12,7 @@ arch=('x86_64')
 url="https://github.com/Maselkov/poe-waytrade"
 # The OCR models (item displays) are CC BY-SA 4.0: see ocrs-models-NOTICE.md.
 license=('GPL-3.0-or-later' 'CC-BY-SA-4.0')
-depends=('vulkan-icd-loader' 'wayland' 'freetype2' 'gcc-libs' 'glibc')
+depends=('vulkan-icd-loader' 'wayland' 'freetype2' 'libgcc' 'glibc')
 makedepends=('cmake' 'ninja' 'vulkan-headers' 'wayland-protocols' 'shaderc' 'cargo')
 optdepends=('chromium: trade search for rare items (or google-chrome)'
             'xdg-utils: open trade searches in your browser')
