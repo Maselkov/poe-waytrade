@@ -757,6 +757,74 @@ fn largest_link_group(sockets: &str) -> u32 {
     sockets.split_whitespace().map(|group| group.matches('-').count() as u32 + 1).max().unwrap_or(0)
 }
 
+/// An Inscribed Ultimatum ("Challenge: Survive", "Requires Sacrifice: Orb
+/// of Fusing x20", "Reward: Doubles sacrificed Currency"), with the trial's
+/// modifiers ("Stalking Ruin III") from the section after. Its reward is
+/// `Item::reward`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Ultimatum {
+    pub challenge: Option<String>,
+    pub area_level: Option<u32>,
+    /// What it takes: "Orb of Fusing", a unique, or "Mirrorable, Rare Item".
+    pub sacrifice: Option<String>,
+    /// How many ("x20"); 1 when it doesn't say.
+    pub count: u32,
+    pub mods: Vec<String>,
+}
+
+fn ultimatum(item: &Item, sections: &[Vec<&str>]) -> Option<Ultimatum> {
+    if item.base != "Inscribed Ultimatum" {
+        return None;
+    }
+    let at = sections.iter().position(|s| s.iter().any(|l| l.starts_with("Challenge: ")))?;
+    let mut u = Ultimatum { count: 1, ..Default::default() };
+    for line in &sections[at] {
+        if let Some(v) = line.strip_prefix("Challenge: ") {
+            u.challenge = Some(v.to_string());
+        } else if let Some(v) = line.strip_prefix("Area Level: ") {
+            u.area_level = leading_number(v);
+        } else if let Some(v) = line.strip_prefix("Requires Sacrifice: ") {
+            let (name, count) = match v.rsplit_once(" x") {
+                Some((name, n)) if n.parse::<u32>().is_ok() => (name, n.parse().unwrap()),
+                _ => (v, 1),
+            };
+            u.sacrifice = Some(name.to_string());
+            u.count = count;
+        }
+    }
+    u.mods = sections.get(at + 1).map(|s| s.iter().map(|l| l.to_string()).collect()).unwrap_or_default();
+    Some(u)
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Warrant {
+    pub build: String,
+    pub level: Option<u32>,
+    pub skills: Vec<String>,
+}
+
+/// A Mercenary Warrant: "Build:" and "Mercenary Level:" lines, then a
+/// section per skill (the skill, then its supports, "Return (Tier: 3)"),
+/// then its usage text.
+fn warrant(item: &Item, sections: &[Vec<&str>]) -> Option<Warrant> {
+    if item.base != "Mercenary Warrant" {
+        return None;
+    }
+    let at = sections.iter().position(|s| s.iter().any(|l| l.starts_with("Build: ")))?;
+    let mut warrant = Warrant::default();
+    for line in &sections[at] {
+        if let Some(v) = line.strip_prefix("Build: ") {
+            warrant.build = v.to_string();
+        } else if let Some(v) = line.strip_prefix("Mercenary Level: ") {
+            warrant.level = leading_number(v);
+        }
+    }
+    // Usage text and notes are sentences; skill names aren't.
+    let skills = sections[at + 1..].iter().filter(|s| !s.iter().any(|l| l.ends_with('.')));
+    warrant.skills = skills.flatten().map(|l| l.replace("(Tier: ", "(Tier ")).collect();
+    Some(warrant)
+}
+
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
@@ -1198,72 +1266,4 @@ pub(crate) mod tests {
             [("+60 to maximum Life", Some(20), vec!["Life".to_string()]), ("Grants Level 20 Aspect", None, vec![])]
         );
     }
-}
-
-/// An Inscribed Ultimatum ("Challenge: Survive", "Requires Sacrifice: Orb
-/// of Fusing x20", "Reward: Doubles sacrificed Currency"), with the trial's
-/// modifiers ("Stalking Ruin III") from the section after. Its reward is
-/// `Item::reward`.
-#[derive(Debug, Clone, Default, PartialEq)]
-pub struct Ultimatum {
-    pub challenge: Option<String>,
-    pub area_level: Option<u32>,
-    /// What it takes: "Orb of Fusing", a unique, or "Mirrorable, Rare Item".
-    pub sacrifice: Option<String>,
-    /// How many ("x20"); 1 when it doesn't say.
-    pub count: u32,
-    pub mods: Vec<String>,
-}
-
-fn ultimatum(item: &Item, sections: &[Vec<&str>]) -> Option<Ultimatum> {
-    if item.base != "Inscribed Ultimatum" {
-        return None;
-    }
-    let at = sections.iter().position(|s| s.iter().any(|l| l.starts_with("Challenge: ")))?;
-    let mut u = Ultimatum { count: 1, ..Default::default() };
-    for line in &sections[at] {
-        if let Some(v) = line.strip_prefix("Challenge: ") {
-            u.challenge = Some(v.to_string());
-        } else if let Some(v) = line.strip_prefix("Area Level: ") {
-            u.area_level = leading_number(v);
-        } else if let Some(v) = line.strip_prefix("Requires Sacrifice: ") {
-            let (name, count) = match v.rsplit_once(" x") {
-                Some((name, n)) if n.parse::<u32>().is_ok() => (name, n.parse().unwrap()),
-                _ => (v, 1),
-            };
-            u.sacrifice = Some(name.to_string());
-            u.count = count;
-        }
-    }
-    u.mods = sections.get(at + 1).map(|s| s.iter().map(|l| l.to_string()).collect()).unwrap_or_default();
-    Some(u)
-}
-
-#[derive(Debug, Clone, Default, PartialEq)]
-pub struct Warrant {
-    pub build: String,
-    pub level: Option<u32>,
-    pub skills: Vec<String>,
-}
-
-/// A Mercenary Warrant: "Build:" and "Mercenary Level:" lines, then a
-/// section per skill (the skill, then its supports, "Return (Tier: 3)"),
-/// then its usage text.
-fn warrant(item: &Item, sections: &[Vec<&str>]) -> Option<Warrant> {
-    if item.base != "Mercenary Warrant" {
-        return None;
-    }
-    let at = sections.iter().position(|s| s.iter().any(|l| l.starts_with("Build: ")))?;
-    let mut warrant = Warrant::default();
-    for line in &sections[at] {
-        if let Some(v) = line.strip_prefix("Build: ") {
-            warrant.build = v.to_string();
-        } else if let Some(v) = line.strip_prefix("Mercenary Level: ") {
-            warrant.level = leading_number(v);
-        }
-    }
-    // Usage text and notes are sentences; skill names aren't.
-    let skills = sections[at + 1..].iter().filter(|s| !s.iter().any(|l| l.ends_with('.')));
-    warrant.skills = skills.flatten().map(|l| l.replace("(Tier: ", "(Tier ")).collect();
-    Some(warrant)
 }
